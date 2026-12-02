@@ -1,0 +1,1607 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cooking Pomodoro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Cooking Pomodoro — 종이 주방
+   색은 전부 .paper 한 블록에 있다. 갈아엎을 때 여기만 바꾼다.
+   크기는 전부 cqw(컨테이너 폭의 1%)라 화면 크기와 무관하게 비율이 유지된다. */
+
+.paper{
+  --paper:#E6E1D0; --paper-dk:#CFC7AF;
+  --floor:#D3CAB2; --floor-ln:rgba(43,52,64,.07);
+  --sky:#BBD5D8;
+  --wood:#DCB37E; --wood-dk:#B98C56; --wood-ln:rgba(43,52,64,.08);
+  --wood2:#D9A96F; --wood2-dk:#B0813F;
+  --cloth:#F7F2E5; --cloth-dk:#E6DDC8;
+  --rug:#A9BFA4; --rug-dk:#8CA588;
+  --steel:#9AA5B0; --steel-dk:#7F8B97; --iron:#4A5560;
+  --tray:#F1EBDA; --plate:#FBF8EF;
+  --ink:#2B3440; --gold:#E0A32E;
+  --sw:2.5px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:#C8BFA6;color:var(--ink);
+  font-family:"Gaegu",cursive;
+  display:grid;place-items:center;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* 컬러 이모지는 text-stroke가 안 먹는다. drop-shadow 4방향으로 윤곽을 만든다.
+   픽셀 스프라이트로 갈아타면 통째로 사라질 임시 처리. */
+.inked{
+  filter:
+    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
+}
+
+.app{width:min(100vw, calc(100vh * 16 / 9));padding:0}
+
+
+/* ================================================================
+   시각. 방 하나가 시간을 따라간다.
+   창밖 색, 해와 달의 자리, 별, 등, 방 전체 색조가 전부 여기서 나온다.
+   ================================================================ */
+.stage{ --tint:transparent; --orb:#FBF3C8; --orb-y:16%; --orb-size:4.4cqw;
+        --star:0; --lamp:0; --wall-shade:transparent; }
+
+.stage[data-tod="dawn"]{
+  --sky:#F2CBB2; --tint:rgba(255,164,120,.13);
+  --orb:#F7A45E; --orb-y:64%; --orb-size:5cqw; --star:.15; --lamp:.55;
+}
+.stage[data-tod="morning"]{
+  --sky:#C6DDE2; --tint:rgba(255,244,214,.05);
+  --orb:#F9E9A8; --orb-y:26%; --orb-size:4.2cqw; --star:0; --lamp:0;
+}
+.stage[data-tod="day"]{
+  --sky:#A9CFE0; --tint:transparent;
+  --orb:#FCF6D2; --orb-y:15%; --orb-size:4cqw; --star:0; --lamp:0;
+}
+.stage[data-tod="dusk"]{
+  --sky:#E6A183; --tint:rgba(240,124,64,.15);
+  --orb:#DE5F36; --orb-y:68%; --orb-size:5.4cqw; --star:.25; --lamp:.8;
+}
+.stage[data-tod="night"]{
+  --sky:#2E3E63; --tint:rgba(26,38,78,.36);
+  --orb:#E9E6DA; --orb-y:20%; --orb-size:3.4cqw; --star:1; --lamp:1;
+}
+
+/* 방 전체를 덮는다. 오브젝트 위에 있어야 방 하나가 통째로 물든다. */
+.tint{
+  position:absolute;inset:0;z-index:48;pointer-events:none;
+  background:var(--tint);transition:background 2.5s ease;
+}
+
+/* 창밖 */
+.orb{
+  position:absolute;left:31%;top:var(--orb-y);transform:translate(-50%,-50%);
+  width:var(--orb-size);height:var(--orb-size);border-radius:50%;
+  background:var(--orb);border:2px solid var(--ink);
+  transition:top 2.5s ease, background 2.5s ease, width 2.5s ease, height 2.5s ease;
+}
+.stars{position:absolute;inset:0;opacity:var(--star);transition:opacity 2.5s ease}
+.stars i{position:absolute;width:.5cqw;height:.5cqw;border-radius:50%;background:#F7F2E5}
+.stars i:nth-child(1){left:18%;top:22%}
+.stars i:nth-child(2){left:74%;top:16%}
+.stars i:nth-child(3){left:62%;top:44%}
+.stars i:nth-child(4){left:30%;top:58%}
+
+/* 밤에 켜지는 등 */
+.lamp{
+  position:absolute;left:34cqw;top:0;width:0;z-index:12;
+  opacity:var(--lamp);transition:opacity 2.5s ease;pointer-events:none;
+}
+.lamp .cord{position:absolute;left:-.2cqw;top:0;width:.4cqw;height:9.4cqw;background:var(--ink)}
+.lamp .shade{
+  position:absolute;left:-3.4cqw;top:9cqw;width:6.8cqw;height:3.2cqw;
+  background:var(--gold);border:var(--sw) solid var(--ink);
+  border-radius:.5cqw .5cqw 3.4cqw 3.4cqw;
+}
+.lamp .shade::after{
+  content:"";position:absolute;left:50%;bottom:-.8cqw;transform:translateX(-50%);
+  width:1.6cqw;height:1.6cqw;border-radius:50%;background:#FFF3D2;
+  box-shadow:0 0 2cqw 1cqw rgba(255,224,160,.75);
+}
+.lamp .glow{
+  position:absolute;left:-8cqw;top:11.8cqw;width:16cqw;height:20cqw;
+  background:radial-gradient(ellipse at 50% 0%, rgba(246,201,132,.5), rgba(246,201,132,0) 68%);
+}
+
+/* 아침 여섯 시. 하루가 넘어가는 순간 창이 한 번 밝아진다. */
+.stage.daybreak .tint{background:rgba(255,246,214,.5);transition:background .5s ease}
+.stage.daybreak .win{box-shadow:inset 0 -2cqw 0 rgba(43,52,64,.06), 0 0 10cqw rgba(255,240,190,.9)}
+
+/* ---------- 무대 ---------- */
+.stage{
+  container-type:size;
+  position:relative;width:100%;aspect-ratio:16/9;
+  background:var(--floor);overflow:hidden;
+  border:var(--sw) solid var(--ink);
+}
+.wall{position:absolute;inset:0 0 auto 0;height:36%;background:var(--paper)}
+.base{position:absolute;left:0;right:0;top:34.4%;height:1.8%;background:var(--paper-dk)}
+.ground{
+  position:absolute;left:0;right:0;top:36%;bottom:0;
+  background-image:repeating-linear-gradient(90deg,transparent 0 5.4cqw,var(--floor-ln) 5.4cqw 5.7cqw);
+}
+.win{
+  position:absolute;left:4.5cqw;top:4.5cqw;width:16cqw;height:12cqw;
+  background:var(--sky);border:var(--sw) solid var(--ink);border-radius:1.2cqw;
+  box-shadow:inset 0 -2cqw 0 rgba(43,52,64,.06);
+  overflow:hidden;transition:background 2.5s ease, box-shadow 1.2s ease;
+}
+.win::after{
+  content:"";position:absolute;left:50%;top:.7cqw;bottom:.7cqw;width:.34cqw;
+  transform:translateX(-50%);background:var(--paper-dk);
+}
+
+/* 벽에 걸린 액자. 누르면 홀이 열린다. (D-07) */
+.frame{
+  position:absolute;right:5cqw;top:4cqw;width:15cqw;height:10.6cqw;
+  background:var(--wood-dk);border:var(--sw) solid var(--ink);border-radius:1cqw;
+  padding:.9cqw;cursor:pointer;
+  transition:transform .14s cubic-bezier(.16,1,.3,1);
+}
+.frame:hover{transform:translateY(-.4cqw) rotate(-1deg)}
+.frame:focus-visible{outline:.4cqw solid var(--ink);outline-offset:.4cqw}
+.frame .inner{
+  display:block;position:relative;width:100%;height:100%;
+  background:var(--paper);border:2px solid var(--ink);border-radius:.5cqw;overflow:hidden;
+}
+.frame .cap{
+  position:absolute;left:0;right:0;bottom:0;text-align:center;
+  font-size:1.6cqw;color:var(--ink);opacity:.75;
+  background:var(--paper);border-top:2px solid var(--ink);line-height:1.9;
+}
+.frame .diner{position:absolute;left:-8%;top:-6%;width:116%}
+
+/* ---------- 타이머 ---------- */
+.timer{position:absolute;left:50%;top:3.4cqw;transform:translateX(-50%);text-align:center}
+.timer .num{
+  font-size:7.4cqw;font-weight:700;line-height:1;letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;
+}
+.timer .cap{
+  font-family:"IBM Plex Sans KR",system-ui,sans-serif;
+  font-size:1.5cqw;letter-spacing:.24em;opacity:.5;margin-top:.5cqw;
+}
+.timer .doing{
+  font-size:2.6cqw;margin-top:.4cqw;min-height:3cqw;opacity:0;
+  transition:opacity .5s;
+}
+.timer .doing.show{opacity:.75}
+
+/* ---------- 조리대 ---------- */
+.island{position:absolute;left:50%;top:37.3%;transform:translateX(-50%);width:38cqw}
+.island .top{
+  position:relative;height:16cqw;background:var(--wood);
+  border:var(--sw) solid var(--ink);border-radius:1.4cqw 1.4cqw .4cqw .4cqw;
+  background-image:repeating-linear-gradient(90deg,transparent 0 3.2cqw,var(--wood-ln) 3.2cqw 3.45cqw);
+}
+.island .edge{
+  position:relative;margin:0 .8cqw;height:2.2cqw;background:var(--wood-dk);
+  border:var(--sw) solid var(--ink);border-top:0;border-radius:0 0 1.4cqw 1.4cqw;
+  display:flex;align-items:center;justify-content:center;gap:2.6cqw;
+}
+.knob{width:1.1cqw;height:1.1cqw;border-radius:50%;background:var(--ink);opacity:.45}
+.stovetop{
+  position:absolute;left:50%;top:1.5cqw;transform:translateX(-50%);
+  width:22cqw;height:13cqw;background:var(--steel);
+  border:var(--sw) solid var(--ink);border-radius:1.2cqw;
+  box-shadow:inset 0 -1.2cqw 0 var(--steel-dk);
+}
+.grate{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:15cqw;height:15cqw;border-radius:50%;background:var(--ink);opacity:.16;
+}
+/* 불. 시작을 누르면 화구가 켜진다 */
+.stage.cooking .grate{
+  background:var(--gold);opacity:.45;
+  animation:flame 1.9s infinite ease-in-out;
+}
+.stage.cooking .stovetop{box-shadow:inset 0 -1.2cqw 0 var(--steel-dk), 0 0 4cqw rgba(224,163,46,.45)}
+
+/* 조리 끝난 재료가 머무는 접시 */
+.rack{
+  position:absolute;left:64.2cqw;top:29.6cqw;transform:translate(-50%,-50%);
+  width:8.4cqw;height:5cqw;border-radius:50%;
+  background:var(--plate);border:var(--sw) solid var(--ink);
+  box-shadow:0 .6cqw 0 rgba(43,52,64,.14);
+}
+
+/* ---------- 팬 + 진행 링 ---------- */
+.cook{
+  position:absolute;left:50%;top:40%;transform:translateX(-50%);
+  width:13cqw;height:13cqw;filter:drop-shadow(0 .9cqw 0 rgba(43,52,64,.16));z-index:22;
+  transition:opacity .5s;
+}
+.ring{
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(var(--gold) 0 calc(var(--p,0) * 1turn), rgba(43,52,64,.14) calc(var(--p,0) * 1turn) 1turn);
+  border:var(--sw) solid var(--ink);
+}
+.pan{
+  position:absolute;inset:1.3cqw;border-radius:50%;
+  background:var(--iron);border:var(--sw) solid var(--ink);
+  box-shadow:inset 0 .5cqw 0 rgba(255,255,255,.10);
+}
+.handle{
+  position:absolute;left:-5.4cqw;top:50%;transform:translateY(-50%);
+  width:5.6cqw;height:1.4cqw;background:var(--iron);
+  border:var(--sw) solid var(--ink);border-right:0;border-radius:.3cqw 0 0 .3cqw;
+}
+.handle::after{
+  content:"";position:absolute;left:-.25cqw;top:-.25cqw;bottom:-.25cqw;width:2.4cqw;
+  background:var(--wood-dk);border:var(--sw) solid var(--ink);border-radius:.7cqw;
+}
+.steam{
+  position:absolute;left:50%;top:-3cqw;transform:translateX(-50%);
+  display:flex;gap:1cqw;opacity:0;transition:opacity .8s;z-index:23;
+}
+.steam.on{opacity:1}
+.steam i{
+  display:block;width:.45cqw;height:2.6cqw;border-radius:.4cqw;
+  background:var(--ink);opacity:.16;animation:rise 2.6s infinite ease-in-out;
+}
+.steam i:nth-child(2){animation-delay:.5s;height:3.4cqw}
+.steam i:nth-child(3){animation-delay:1s}
+
+.cook.off{opacity:0;pointer-events:none}
+
+/* ── 스프라이트 ──────────────────────────────────────────────
+   픽셀 아트는 보간하면 죽는다. 확대는 계단식으로.
+   스프라이트가 켜지면 이모지에 두르던 잉크 테두리는 필요 없다. */
+.art.sprite{
+  display:block;background-repeat:no-repeat;
+  image-rendering:pixelated;image-rendering:crisp-edges;
+}
+.stage.px .inked{filter:none}
+.stage.px img,.stage.px .art.sprite{image-rendering:pixelated}
+
+/* ---------- 재료 트레이 ---------- */
+.board{
+  position:absolute;left:3cqw;top:27cqw;width:23cqw;height:8cqw;
+  background:var(--tray);border:var(--sw) solid var(--ink);border-radius:1.1cqw;
+  transform:rotate(-2deg);box-shadow:0 .7cqw 0 rgba(43,52,64,.14);
+}
+.board::after{
+  content:"";position:absolute;right:-2.2cqw;top:50%;transform:translateY(-50%);
+  width:2.4cqw;height:3.2cqw;background:var(--tray);
+  border:var(--sw) solid var(--ink);border-left:0;border-radius:0 1cqw 1cqw 0;
+}
+
+/* 재료 토큰. 자리 사이를 옮겨 다닌다. */
+.ing{
+  position:absolute;transform:translate(-50%,-50%);
+  font-size:3.4cqw;line-height:1;z-index:26;
+  transition:left .95s cubic-bezier(.22,.9,.24,1), top .95s cubic-bezier(.22,.9,.24,1), opacity .45s;
+}
+.ing.instant{transition:none}
+.ing.gone{opacity:0}
+.ing.flip{animation:flipIng .8s ease}
+.ing.cut{animation:cutIng .7s ease}
+.ing.stir{animation:stirIng 1s ease}
+.ing.drop{animation:dropIng .7s ease}
+
+/* 완성물 + 접시 (플레이팅 연출) */
+.served{
+  position:absolute;transform:translate(-50%,-50%);z-index:40;
+  width:11cqw;height:6.8cqw;
+  transition:left 1.3s cubic-bezier(.3,.7,.2,1), top 1.3s cubic-bezier(.5,-0.2,.3,1), opacity .4s;
+}
+.served .plate{
+  position:absolute;inset:0;border-radius:50%;
+  background:var(--plate);border:var(--sw) solid var(--ink);
+  box-shadow:0 .7cqw 0 rgba(43,52,64,.16);
+}
+.served .food{
+  position:absolute;left:50%;bottom:34%;transform:translateX(-50%);
+  font-size:5.4cqw;line-height:1;
+}
+.served.pop{animation:popIn .5s cubic-bezier(.2,1.5,.4,1)}
+
+/* ---------- 요리책 ---------- */
+.book{
+  position:absolute;right:5cqw;top:39%;width:14cqw;height:9.6cqw;
+  display:flex;transform:rotate(3deg);cursor:pointer;
+  filter:drop-shadow(0 .7cqw 0 rgba(43,52,64,.14));
+  transition:transform .16s cubic-bezier(.16,1,.3,1);
+}
+.book:hover{transform:rotate(3deg) translateY(-.5cqw) scale(1.03)}
+.book:focus-visible{outline:.4cqw solid var(--ink);outline-offset:.4cqw}
+.pg{width:50%;height:100%;background:var(--plate);border:var(--sw) solid var(--ink);position:relative}
+.pg.l{border-radius:1cqw 0 0 1cqw;border-right:0}
+.pg.r{border-radius:0 1cqw 1cqw 0}
+.pg .ln{position:absolute;left:1.2cqw;right:1.2cqw;height:.3cqw;background:var(--ink);opacity:.22;border-radius:.2cqw}
+.pg .ln:nth-of-type(1){top:4.6cqw}
+.pg .ln:nth-of-type(2){top:5.9cqw;right:3.2cqw}
+.pg .ln:nth-of-type(3){top:7.2cqw;right:4.6cqw}
+.pg .hero{position:absolute;left:0;right:0;top:1.1cqw;text-align:center;font-size:2.6cqw;line-height:1}
+.pg .q{position:absolute;left:0;right:0;top:1.3cqw;text-align:center;font-size:2.4cqw;opacity:.3;font-weight:700}
+
+/* ---------- 식탁 ---------- */
+.diner{
+  container-type:size;display:block;
+  position:relative;width:100%;aspect-ratio:1.75/1;
+}
+.diner svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.diner svg *{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.diner svg .grain{stroke:var(--ink);stroke-width:.8;opacity:.11}
+.diner svg .rugln{stroke:var(--rug-dk);stroke-width:2.6}
+.layer{position:absolute;inset:0;pointer-events:none}
+.layer.dishes{pointer-events:auto}
+.item{position:absolute;transform:translate(-50%,-50%);line-height:1}
+.napkin{
+  position:absolute;transform:translate(-50%,-50%) rotate(-6deg);
+  background:var(--cloth-dk);border:var(--sw) solid var(--ink);border-radius:.9cqw;
+}
+.dish{
+  position:absolute;transform:translate(-50%,-50%);padding:0;
+  transition:transform .18s cubic-bezier(.16,1,.3,1);
+}
+.dish:hover{transform:translate(-50%,-56%)}
+.dish:focus-visible{outline:.5cqw solid var(--ink);outline-offset:.3cqw;border-radius:50%}
+.dish .plate{
+  position:absolute;inset:0;border-radius:50%;
+  background:var(--plate);border:var(--sw) solid var(--ink);
+  box-shadow:0 .7cqw 0 rgba(43,52,64,.15);
+}
+.dish .food{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);line-height:1}
+.dish.eating .food{animation:eaten 1.4s ease forwards}
+
+.stage > .diner{position:absolute;right:2.5cqw;bottom:1cqw;width:33cqw;z-index:10}
+
+/* ---------- 바닥 소품 ---------- */
+.cushion{
+  position:absolute;left:18cqw;bottom:1.6cqw;width:11cqw;height:4.4cqw;
+  background:var(--rug);border:var(--sw) solid var(--ink);border-radius:50%;
+  box-shadow:inset 0 0 0 .7cqw var(--rug-dk);z-index:4;
+}
+.cat{position:absolute;left:21cqw;bottom:2.4cqw;font-size:3.6cqw;line-height:1;z-index:5;animation:tail 3.4s infinite ease-in-out}
+
+/* 휴식 중 찻잔 */
+.tea{
+  position:absolute;left:50%;top:40%;transform:translateX(-50%);
+  width:13cqw;text-align:center;z-index:28;opacity:0;pointer-events:none;
+  transition:opacity .6s;
+}
+.tea.on{opacity:1}
+.tea .cup{font-size:8cqw;line-height:1}
+.tea .brew{
+  margin:.6cqw auto 0;width:9cqw;height:1.4cqw;border-radius:1cqw;
+  background:var(--tray);border:var(--sw) solid var(--ink);overflow:hidden;
+}
+.tea .brew i{display:block;height:100%;width:0%;background:#9C6B3F;transition:width 1s linear}
+
+/* ---------- 조작 ---------- */
+.controls{position:absolute;left:5cqw;bottom:6cqw;display:flex;gap:1.6cqw;align-items:center;z-index:30}
+.btn{
+  font-weight:700;font-size:3cqw;letter-spacing:.04em;
+  padding:1.1cqw 3.6cqw;
+  background:var(--gold);color:var(--ink);
+  border:var(--sw) solid var(--ink);border-radius:2.2cqw;
+  box-shadow:0 .8cqw 0 rgba(43,52,64,.22);
+  transition:transform .12s cubic-bezier(.16,1,.3,1),box-shadow .12s;
+}
+.btn.ghost{background:var(--tray)}
+.btn:hover{transform:translateY(-.2cqw);box-shadow:0 1cqw 0 rgba(43,52,64,.22)}
+.btn:active{transform:translateY(.5cqw);box-shadow:0 .3cqw 0 rgba(43,52,64,.22)}
+.btn:focus-visible{outline:.4cqw solid var(--ink);outline-offset:.4cqw}
+.btn[hidden]{display:none}
+
+.soundBtn{
+  position:absolute;left:5cqw;bottom:1.6cqw;z-index:30;
+  font-size:2.6cqw;padding:.6cqw 1.6cqw;
+  background:var(--tray);border:var(--sw) solid var(--ink);border-radius:1.6cqw;
+}
+
+/* 자동 시작 취소 배너 (D-04) */
+.banner{
+  position:absolute;left:50%;bottom:3cqw;transform:translateX(-50%);
+  display:flex;align-items:center;gap:1.6cqw;z-index:45;
+  background:var(--cloth);border:var(--sw) solid var(--ink);border-radius:2cqw;
+  padding:1cqw 2.2cqw;font-size:2.4cqw;
+  box-shadow:0 .8cqw 0 rgba(43,52,64,.18);
+}
+.banner[hidden]{display:none}
+
+/* ---------- 오버레이 ---------- */
+.overlay{
+  position:absolute;inset:0;z-index:60;
+  background:rgba(43,52,64,.42);
+  display:grid;place-items:center;padding:4cqw;
+}
+.overlay[hidden]{display:none}
+.sheet{
+  width:100%;max-height:100%;overflow:auto;
+  background:var(--paper);border:var(--sw) solid var(--ink);border-radius:2cqw;
+  padding:3cqw;box-shadow:0 1.4cqw 0 rgba(43,52,64,.28);
+}
+.sheet h2{margin:0 0 .4cqw;font-size:4.4cqw;font-weight:700}
+.sheet .sub{
+  margin:0 0 2.4cqw;font-family:"IBM Plex Sans KR",system-ui,sans-serif;
+  font-size:1.6cqw;opacity:.6;letter-spacing:.02em;
+}
+.sheetTop{display:flex;align-items:flex-start;justify-content:space-between;gap:2cqw}
+.closeBtn{font-size:3cqw;line-height:1;padding:.4cqw 1.2cqw;border-radius:1.2cqw;border:var(--sw) solid var(--ink);background:var(--tray)}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2cqw}
+.card{
+  text-align:left;background:var(--plate);border:var(--sw) solid var(--ink);
+  border-radius:1.6cqw;padding:1.6cqw;display:grid;gap:.4cqw;align-content:start;
+  box-shadow:0 .8cqw 0 rgba(43,52,64,.16);
+  transition:transform .14s cubic-bezier(.16,1,.3,1);
+}
+.card:hover{transform:translateY(-.5cqw)}
+.card:focus-visible{outline:.4cqw solid var(--ink);outline-offset:.4cqw}
+.card.on{background:var(--gold)}
+.card .big{font-size:4.8cqw;line-height:1}
+.card .nm{font-size:2.8cqw;font-weight:700}
+.card .mn{font-family:"IBM Plex Sans KR",system-ui,sans-serif;font-size:1.6cqw;opacity:.6}
+.card.locked{opacity:.5;cursor:default}
+
+.hallGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.6cqw}
+.hallCell{display:grid;gap:.8cqw}
+.hallCell .lbl{
+  font-family:"IBM Plex Sans KR",system-ui,sans-serif;
+  font-size:1.5cqw;text-align:center;opacity:.6;letter-spacing:.06em;
+}
+.empty{
+  grid-column:1/-1;text-align:center;padding:6cqw 0;font-size:2.6cqw;opacity:.55;
+}
+
+/* 사운드 패널 */
+.panel{
+  position:absolute;left:5cqw;bottom:11cqw;z-index:55;
+  background:var(--cloth);border:var(--sw) solid var(--ink);border-radius:1.8cqw;
+  padding:2cqw;display:grid;gap:1.2cqw;min-width:26cqw;
+  box-shadow:0 1cqw 0 rgba(43,52,64,.2);
+}
+.panel[hidden]{display:none}
+.panel h3{margin:0;font-size:2.6cqw;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1.6cqw;font-size:2.2cqw}
+.row input[type=range]{width:12cqw;accent-color:var(--gold)}
+.toggle{
+  border:var(--sw) solid var(--ink);border-radius:1.2cqw;padding:.3cqw 1.4cqw;
+  background:var(--tray);font-size:2cqw;min-width:7cqw;
+}
+.toggle.on{background:var(--gold)}
+.brk{display:flex;align-items:center;gap:1cqw;font-size:2cqw}
+.brk input[type=range]{width:10cqw;accent-color:var(--gold)}
+
+/* ---------- 모션 ---------- */
+@keyframes rise{
+  0%{opacity:0;transform:translateY(1cqw) scaleY(.6)}
+  35%{opacity:.2}
+  100%{opacity:0;transform:translateY(-2cqw) scaleY(1.1)}
+}
+@keyframes flame{0%,100%{opacity:.38}50%{opacity:.62}}
+@keyframes tail{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-5deg)}}
+@keyframes flipIng{
+  0%{transform:translate(-50%,-50%) rotate(0)}
+  45%{transform:translate(-50%,-160%) rotate(180deg) scale(1.1)}
+  100%{transform:translate(-50%,-50%) rotate(360deg)}
+}
+@keyframes cutIng{
+  0%,100%{transform:translate(-50%,-50%) rotate(0)}
+  20%{transform:translate(-58%,-50%) rotate(-14deg)}
+  50%{transform:translate(-42%,-50%) rotate(14deg)}
+  75%{transform:translate(-54%,-50%) rotate(-8deg)}
+}
+@keyframes stirIng{
+  0%,100%{transform:translate(-50%,-50%)}
+  25%{transform:translate(-64%,-58%)}
+  50%{transform:translate(-36%,-46%)}
+  75%{transform:translate(-56%,-38%)}
+}
+@keyframes dropIng{
+  0%{transform:translate(-50%,-190%) scale(.85)}
+  60%{transform:translate(-50%,-38%) scale(1.06)}
+  100%{transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes popIn{
+  0%{transform:translate(-50%,-50%) scale(.3);opacity:0}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:1}
+}
+@keyframes eaten{
+  0%{transform:translateX(-50%) scale(1);opacity:1}
+  25%{transform:translateX(-50%) scale(.86) rotate(-8deg)}
+  50%{transform:translateX(-50%) scale(.6) rotate(6deg)}
+  100%{transform:translateX(-50%) scale(.2) rotate(-4deg);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .steam i,.cat,.ing,.served,.dish{animation:none !important;transition:none !important}
+}
+
+</style>
+<div class="app paper">
+  <div class="stage" id="stage">
+
+    <div class="wall"></div>
+    <div class="base"></div>
+    <div class="ground"></div>
+    <div class="win">
+      <span class="orb"></span>
+      <span class="stars"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <!-- 밤에 켜지는 등 -->
+    <div class="lamp">
+      <span class="cord"></span>
+      <span class="shade"></span>
+      <span class="glow"></span>
+    </div>
+
+    <!-- 벽에 걸린 액자. 누르면 홀이 열린다 -->
+    <button class="frame" id="frame" title="지난 상 보기">
+      <span class="inner">
+        <span class="diner" id="frameDiner"></span>
+        <span class="cap" id="frameCap"></span>
+      </span>
+    </button>
+
+    <div class="timer">
+      <div class="num" id="num">25:00</div>
+      <div class="cap" id="cap">햄버거</div>
+      <div class="doing" id="doing"></div>
+    </div>
+
+    <div class="island">
+      <div class="top"><div class="stovetop"><div class="grate"></div></div></div>
+      <div class="edge"><span class="knob"></span><span class="knob"></span></div>
+    </div>
+
+    <div class="rack"></div>
+
+    <div class="cook" id="cook">
+      <div class="ring"></div>
+      <div class="pan"></div>
+      <div class="handle"></div>
+    </div>
+    <div class="steam" id="steam"><i></i><i></i><i></i></div>
+
+    <div class="board"></div>
+
+    <!-- 재료와 완성 접시가 사는 층 -->
+    <div class="layer" id="ings" style="pointer-events:none"></div>
+
+    <button class="book" id="book" title="요리책">
+      <span class="pg l">
+        <span class="hero inked">🍔</span>
+        <span class="ln"></span><span class="ln"></span><span class="ln"></span>
+      </span>
+      <span class="pg r">
+        <span class="q">?</span>
+        <span class="ln"></span><span class="ln"></span>
+      </span>
+    </button>
+
+    <div class="tea" id="tea">
+      <div class="cup inked">☕</div>
+      <div class="brew"><i id="teaFill"></i></div>
+    </div>
+
+    <div class="cushion"></div>
+    <div class="cat inked">🐈</div>
+
+    <div class="diner" id="diner"></div>
+
+    <div class="tint"></div>
+
+    <div class="controls">
+      <button class="btn" id="startBtn">시작</button>
+      <button class="btn ghost" id="pauseBtn" hidden>잠깐</button>
+      <button class="btn ghost" id="giveUpBtn" hidden>그만</button>
+    </div>
+    <button class="soundBtn" id="soundBtn" title="소리">🔊</button>
+
+    <div class="banner" id="banner" hidden>
+      <span>곧 다음 요리를 시작합니다 · <b id="armNum">5</b></span>
+      <button class="btn ghost" id="cancelBtn" style="font-size:2.2cqw;padding:.6cqw 2cqw">잠깐만</button>
+    </div>
+
+    <!-- 소리 패널 -->
+    <div class="panel" id="panel" hidden>
+      <h3>소리</h3>
+      <div class="row"><span>전체</span><input type="range" id="master" min="0" max="1" step="0.05"></div>
+      <div class="row"><span>지글지글</span><button class="toggle" id="tgSizzle"></button></div>
+      <div class="row"><span>완성 소리</span><button class="toggle" id="tgDone"></button></div>
+      <div class="row"><span>조작 소리</span><button class="toggle" id="tgUi"></button></div>
+      <h3 style="margin-top:.6cqw">휴식</h3>
+      <div class="brk">
+        <input type="range" id="brkRange" min="3" max="20" step="1">
+        <span id="brkLabel"></span>
+        <button class="toggle" id="brkAuto">자동으로</button>
+      </div>
+    </div>
+
+    <!-- 요리책 -->
+    <div class="overlay" id="cookbook" hidden>
+      <div class="sheet">
+        <div class="sheetTop">
+          <div>
+            <h2>다음엔 뭘 만들까</h2>
+            <p class="sub">집중 시간은 요리가 정합니다</p>
+          </div>
+          <button class="closeBtn" id="cbClose">✕</button>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </div>
+
+    <!-- 홀 -->
+    <div class="overlay" id="hall" hidden>
+      <div class="sheet">
+        <div class="sheetTop">
+          <div>
+            <h2>지난 상</h2>
+            <p class="sub">아침 여섯 시에 오늘 상이 이쪽으로 넘어옵니다 · 최근 14일</p>
+          </div>
+          <button class="closeBtn" id="hallClose">✕</button>
+        </div>
+        <div class="hallGrid" id="hallGrid"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script>
+/* 레시피 데이터.
+   아트는 값이 아니라 슬롯이다. 픽셀 스프라이트를 구하면 art.sprite 를 채우면 되고
+   렌더러는 art.sprite ?? art.emoji 로 분기한다. 좌표와 타이밍은 건드릴 일이 없다.
+
+   at : 진행률 0~1. 이 지점에서 액션이 터진다. (D-03)
+        첫 액션은 반드시 0이다. 시작을 눌렀는데 화면이 그대로면
+        여백이 아니라 고장으로 읽힌다.
+   zone: 액션이 끝난 뒤 재료가 머무는 자리. board | pan | rack | pot
+*/
+
+var RECIPES = [
+  {
+    id: 'burger',
+    name: '햄버거',
+    minutes: 25,
+    result: { art: { emoji: '🍔', sheet: 'food', x: 5, y: 0 } },
+    sizzle: 'meat',
+    ingredients: [
+      { id: 'bun',     name: '번',     art: { emoji: '🥯', sheet: 'food', x: 0, y: 0 } },
+      { id: 'patty',   name: '패티',   art: { emoji: '🥩', sheet: 'food', x: 1, y: 0 } },
+      { id: 'cheese',  name: '치즈',   art: { emoji: '🧀', sheet: 'food', x: 2, y: 0 } },
+      { id: 'lettuce', name: '양상추', art: { emoji: '🥬', sheet: 'food', x: 3, y: 0 } },
+      { id: 'tomato',  name: '토마토', art: { emoji: '🍅', sheet: 'food', x: 4, y: 0 } }
+    ],
+    actions: [
+      { at: 0.00, ing: 'patty',   zone: 'pan',  motion: 'drop', label: '패티를 팬에 올린다' },
+      { at: 0.22, ing: 'patty',   zone: 'pan',  motion: 'flip', label: '패티를 뒤집는다' },
+      { at: 0.45, ing: 'cheese',  zone: 'pan',  motion: 'drop', label: '치즈를 얹는다' },
+      { at: 0.68, ing: 'tomato',  zone: 'rack', motion: 'cut',  label: '토마토를 썬다' },
+      { at: 0.88, ing: 'lettuce', zone: 'rack', motion: 'cut',  label: '양상추를 뜯는다' }
+    ]
+  },
+  {
+    /* D-02 · 50분 칸을 채우는 두 번째 레시피.
+       햄버거가 굽고 썰고 쌓는다면 이쪽은 끓이고 젓고 건진다. */
+    id: 'pasta',
+    name: '파스타',
+    minutes: 50,
+    result: { art: { emoji: '🍝', sheet: 'food', x: 9, y: 0 } },
+    sizzle: 'water',
+    ingredients: [
+      { id: 'noodle', name: '면',    art: { emoji: '🍜', sheet: 'food', x: 6, y: 0 } },
+      { id: 'tomato', name: '토마토', art: { emoji: '🍅', sheet: 'food', x: 4, y: 0 } },
+      { id: 'garlic', name: '마늘',   art: { emoji: '🧄', sheet: 'food', x: 7, y: 0 } },
+      { id: 'herb',   name: '바질',   art: { emoji: '🌿', sheet: 'food', x: 8, y: 0 } },
+      { id: 'cheese', name: '치즈',   art: { emoji: '🧀', sheet: 'food', x: 2, y: 0 } }
+    ],
+    actions: [
+      { at: 0.00, ing: 'garlic', zone: 'pan',  motion: 'drop', label: '마늘을 볶는다' },
+      { at: 0.22, ing: 'noodle', zone: 'pan',  motion: 'drop', label: '면을 넣는다' },
+      { at: 0.45, ing: 'tomato', zone: 'pan',  motion: 'stir', label: '소스를 만든다' },
+      { at: 0.68, ing: 'herb',   zone: 'rack', motion: 'cut',  label: '바질을 다진다' },
+      { at: 0.88, ing: 'cheese', zone: 'rack', motion: 'cut',  label: '치즈를 간다' }
+    ]
+  }
+];
+
+function recipeById(id) {
+  for (var i = 0; i < RECIPES.length; i++) {
+    if (RECIPES[i].id === id) return RECIPES[i];
+  }
+  return RECIPES[0];
+}
+
+/* ── 아트 슬롯 ───────────────────────────────────────────────
+   에셋 팩은 낱장이 아니라 시트 한 장으로 온다. 그래서 슬롯은
+   시트 이름과 시트 안의 칸 좌표를 받는다.
+
+     art: { emoji: '🥩' }                     지금
+     art: { sheet: 'food', x: 3, y: 1 }        스프라이트가 생기면
+
+   x, y 는 픽셀이 아니라 칸 번호다. 팩의 타일 크기가 16이든 32든
+   SHEETS 의 tile 값만 고치면 좌표는 그대로 산다. */
+
+var SHEETS = {
+  /* src 가 채워지기 전까지는 이모지로 그린다 */
+  food:    { src: null, tile: 16, cols: 16, rows: 1 },
+  kitchen: { src: null, tile: 16, cols: 16, rows: 1 }
+};
+
+function sheetReady(name) {
+  return !!(SHEETS[name] && SHEETS[name].src);
+}
+
+function artHTML(art, sizeCqw, cls) {
+  cls = cls ? ' ' + cls : '';
+  if (art && art.sheet && sheetReady(art.sheet)) {
+    var sh = SHEETS[art.sheet];
+    /* 퍼센트 배경 위치는 '요소 폭의 몇 %'가 아니라 '(요소폭 - 이미지폭)의 몇 %'다.
+       그래서 칸 번호를 그대로 곱하면 안 되고 칸 사이 간격으로 나눠야 한다. */
+    var px = sh.cols > 1 ? (art.x / (sh.cols - 1)) * 100 : 0;
+    var py = sh.rows > 1 ? (art.y / (sh.rows - 1)) * 100 : 0;
+    return '<span class="art sprite' + cls + '" style="'
+         + 'width:' + sizeCqw + 'cqw;height:' + sizeCqw + 'cqw;'
+         + 'background-image:url(' + sh.src + ');'
+         + 'background-size:' + (sh.cols * 100) + '% ' + (sh.rows * 100) + '%;'
+         + 'background-position:' + px.toFixed(4) + '% ' + py.toFixed(4) + '%'
+         + '"></span>';
+  }
+  return '<span class="art inked' + cls + '" style="font-size:' + sizeCqw + 'cqw">'
+       + (art ? art.emoji : '') + '</span>';
+}
+
+/* 저장. localStorage 한 칸에 전부 들어간다.
+   하루는 아침 6시에 바뀐다. 새벽 3시에 만든 요리는 어제 상에 쌓인다. */
+
+var STORE_KEY = 'cookpom.v1';
+var DAY_START_HOUR = 6;
+var HISTORY_MAX = 14;
+
+function dayKey(ts) {
+  var d = new Date(ts == null ? Date.now() : ts);
+  d.setHours(d.getHours() - DAY_START_HOUR);
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var dd = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + dd;
+}
+
+function defaultState() {
+  return {
+    session: null,           // { recipeId, startedAt, pausedAt, pausedMs, phase }
+    breakEndsAt: 0,          // 휴식은 새로고침해도 이어진다
+    today: { date: dayKey(), dishes: [] },
+    history: [],             // [{ date, dishes:[{recipeId, at}] }] 최신순
+    sound: { master: 0.5, sizzle: true, done: true, ui: true },
+    breakMinutes: null,      // null = 집중 시간에 비례 (D-05)
+    lastRecipeId: 'burger'
+  };
+}
+
+var State = (function () {
+  var s;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      s = raw ? JSON.parse(raw) : defaultState();
+    } catch (e) {
+      s = defaultState();
+    }
+    var base = defaultState();
+    for (var k in base) if (!(k in s)) s[k] = base[k];
+    rollDay();
+    return s;
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  /* 날짜가 넘어갔으면 오늘 상을 홀로 넘긴다. 사라지는 게 아니라 넘겨진다. */
+  function rollDay() {
+    var today = dayKey();
+    if (s.today.date === today) return;
+    if (s.today.dishes.length) {
+      s.history.unshift({ date: s.today.date, dishes: s.today.dishes });
+      s.history = s.history.slice(0, HISTORY_MAX);
+    }
+    s.today = { date: today, dishes: [] };
+    save();
+  }
+
+  return {
+    get: function () { return s || load(); },
+    load: load,
+    save: save,
+    rollDay: rollDay,
+
+    addDish: function (recipeId) {
+      rollDay();
+      s.today.dishes.push({ recipeId: recipeId, at: Date.now() });
+      save();
+    },
+
+    startSession: function (recipeId) {
+      s.session = { recipeId: recipeId, startedAt: Date.now(), pausedAt: null, pausedMs: 0, phase: 'cooking' };
+      s.lastRecipeId = recipeId;
+      save();
+    },
+
+    endSession: function () { s.session = null; save(); },
+
+    setBreakEnd: function (ts) { s.breakEndsAt = ts; save(); },
+
+    pause: function () {
+      if (!s.session || s.session.pausedAt) return;
+      s.session.pausedAt = Date.now();
+      save();
+    },
+
+    resume: function () {
+      if (!s.session || !s.session.pausedAt) return;
+      s.session.pausedMs += Date.now() - s.session.pausedAt;
+      s.session.pausedAt = null;
+      save();
+    },
+
+    setSound: function (patch) {
+      for (var k in patch) s.sound[k] = patch[k];
+      save();
+    },
+
+    setBreakMinutes: function (m) { s.breakMinutes = m; save(); }
+  };
+})();
+
+/* 집중 시간 대비 휴식 시간. 25분이면 5분, 50분이면 10분. */
+function breakMinutesFor(focusMinutes) {
+  var st = State.get();
+  if (st.breakMinutes != null) return st.breakMinutes;
+  return Math.max(3, Math.round(focusMinutes / 5));
+}
+
+/* 경과 시간. 절대시각 기준이라 탭을 떠나 있어도 정확하다. */
+function sessionElapsed(session) {
+  if (!session) return 0;
+  var now = session.pausedAt || Date.now();
+  return Math.max(0, now - session.startedAt - session.pausedMs);
+}
+
+/* 소리. 지금은 전부 AudioContext 합성음이다. (D-06)
+   에셋을 구하면 play() 안쪽만 파일 재생으로 바꾸면 되고, 채널 구조는 그대로 산다.
+
+   채널 셋: sizzle(조리 중 앰비언트) / done(완성) / ui(조작)
+   브라우저 autoplay 정책 때문에 첫 사용자 입력 뒤에만 컨텍스트를 연다. */
+
+var Sound = (function () {
+  var ctx = null, master = null, sizzleNode = null;
+
+  var SIZZLE = {
+    meat:  { freq: 1200, q: 0.8, gain: 0.030 },
+    water: { freq: 700,  q: 1.2, gain: 0.024 }
+  };
+
+  function ensure() {
+    if (ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = State.get().sound.master;
+    master.connect(ctx.destination);
+    return true;
+  }
+
+  function noiseBuffer() {
+    var len = ctx.sampleRate * 2;
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  return {
+    /* 사용자 입력 직후에 부른다 */
+    unlock: function () {
+      if (!ensure()) return;
+      if (ctx.state === 'suspended') ctx.resume();
+    },
+
+    setMaster: function (v) {
+      State.setSound({ master: v });
+      if (master) master.gain.value = v;
+    },
+
+    startSizzle: function (kind) {
+      if (!State.get().sound.sizzle) return;
+      if (!ensure() || sizzleNode) return;
+      var spec = SIZZLE[kind] || SIZZLE.meat;
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuffer();
+      src.loop = true;
+      var bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = spec.freq;
+      bp.Q.value = spec.q;
+      var g = ctx.createGain();
+      g.gain.value = 0;
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start();
+      g.gain.linearRampToValueAtTime(spec.gain, ctx.currentTime + 1.5);
+      sizzleNode = { src: src, gain: g };
+    },
+
+    stopSizzle: function () {
+      if (!sizzleNode) return;
+      var n = sizzleNode; sizzleNode = null;
+      try {
+        n.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
+        setTimeout(function () { try { n.src.stop(); } catch (e) {} }, 600);
+      } catch (e) {}
+    },
+
+    /* 오븐 타이머처럼 두 음. 띵- */
+    done: function () {
+      if (!State.get().sound.done || !ensure()) return;
+      [[880, 0], [1318.5, 0.16]].forEach(function (pair) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = pair[0];
+        var t = ctx.currentTime + pair[1];
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.22, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+        o.connect(g); g.connect(master);
+        o.start(t); o.stop(t + 1);
+      });
+    },
+
+    click: function () {
+      if (!State.get().sound.ui || !ensure()) return;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = 520;
+      var t = ctx.currentTime;
+      g.gain.setValueAtTime(0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.1);
+    },
+
+    /* 접시가 놓이는 소리 */
+    plate: function () {
+      if (!State.get().sound.ui || !ensure()) return;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 1750;
+      var t = ctx.currentTime;
+      g.gain.setValueAtTime(0.10, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.25);
+    }
+  };
+})();
+
+/* 식탁. 상판 사다리꼴을 SVG로 그리고, 접시는 그 안쪽 좌표에만 앉힌다.
+   칸 개념이 없다. 접시가 늘면 줄이 뒤로 생기고 뒷줄일수록 작고 좁아진다.
+
+   같은 컴포넌트를 주방 안 오늘 식탁, 홀의 지난 상, 벽 액자에 전부 쓴다.
+   식탁 자체가 컨테이너라 크기만 다르고 비율은 항상 같다. */
+
+var TABLE = {
+  BY: 14, BX0: 43,  BX1: 132,   // 상판 뒷변
+  FY: 56, FX0: 17,  FX1: 158,   // 상판 앞변
+  INSET: 12,                    // 접시가 지켜야 할 상판 안쪽 여백
+  ROW_BACK: 23, ROW_FRONT: 47   // 접시 줄이 놓이는 세로 범위
+};
+var VB_U = 100 / 175;           // viewBox 단위 -> cqw
+
+function tableEdgesAt(y) {
+  var t = (y - TABLE.BY) / (TABLE.FY - TABLE.BY);
+  return {
+    l: TABLE.BX0 + (TABLE.FX0 - TABLE.BX0) * t,
+    r: TABLE.BX1 + (TABLE.FX1 - TABLE.BX1) * t
+  };
+}
+function vbX(x) { return (x / 175 * 100).toFixed(2) + '%'; }
+function vbY(y) { return y.toFixed(2) + '%'; }
+function vbSize(u) { return (u * VB_U).toFixed(2) + 'cqw'; }
+
+function tableSVG() {
+  return '<svg viewBox="0 0 175 100" preserveAspectRatio="none" aria-hidden="true">'
+    + '<ellipse cx="87.5" cy="76" rx="84" ry="22" fill="var(--rug)"/>'
+    + '<ellipse class="rugln" cx="87.5" cy="76" rx="77" ry="16.5" fill="none"/>'
+    + '<rect x="26" y="58" width="8" height="32" rx="2.5" fill="var(--wood2-dk)"/>'
+    + '<rect x="141" y="58" width="8" height="32" rx="2.5" fill="var(--wood2-dk)"/>'
+    + '<path d="M20 54 H155 V62 Q155 66 151 66 H24 Q20 66 20 62 Z" fill="var(--wood2-dk)"/>'
+    + '<polygon points="43,14 132,14 158,56 17,56" fill="var(--wood2)"/>'
+    + '<line class="grain" x1="65.3" y1="14" x2="52.3" y2="56"/>'
+    + '<line class="grain" x1="87.5" y1="14" x2="87.5" y2="56"/>'
+    + '<line class="grain" x1="109.8" y1="14" x2="122.8" y2="56"/>'
+    + '<polygon points="72,18 103,18 115,58 115,66 60,66 60,58" fill="var(--cloth)"/>'
+    + '<polygon points="72,66 103,66 87.5,75" fill="var(--cloth)"/>'
+    + '</svg>';
+}
+
+/* 소품은 접시 수와 무관하게 고정이다. 세 개일 때도 상이 비어 보이지 않는 이유. */
+var TABLE_PROPS = [
+  { e: '💐', x: 87.5, y: 21, s: 13, z: 11 },
+  { e: '🫙', x: 58,   y: 24, s: 10, z: 11 },
+  { e: '🥖', x: 118,  y: 25, s: 10, z: 11 },
+  { e: '🍴', x: 33,   y: 46, s: 9,  z: 31, rot: -16 },
+  { e: '☕', x: 143,  y: 45, s: 9,  z: 31 }
+];
+
+function tablePropsHTML() {
+  var h = '<div class="napkin" style="left:' + vbX(50) + ';top:' + vbY(50)
+        + ';width:' + vbSize(16) + ';height:' + vbSize(6) + ';z-index:30"></div>';
+  TABLE_PROPS.forEach(function (p) {
+    var tf = 'translate(-50%,-50%)' + (p.rot ? ' rotate(' + p.rot + 'deg)' : '');
+    h += '<span class="item inked" style="left:' + vbX(p.x) + ';top:' + vbY(p.y)
+       + ';font-size:' + vbSize(p.s) + ';z-index:' + p.z + ';transform:' + tf + '">' + p.e + '</span>';
+  });
+  return h;
+}
+
+function dishRowPlan(n) {
+  var rows = n <= 3 ? 1 : n <= 8 ? 2 : n <= 15 ? 3 : n <= 26 ? 4 : 5;
+  var weights = [], total = 0, r;
+  for (r = 0; r < rows; r++) { var w = 0.75 + 0.3 * r; weights.push(w); total += w; }
+  var counts = [], sum = 0;
+  for (r = 0; r < rows; r++) {
+    var c = Math.max(1, Math.round(n * weights[r] / total));
+    counts.push(c); sum += c;
+  }
+  var i = rows - 1;
+  while (sum > n) { if (counts[i] > 1) { counts[i]--; sum--; } i = (i - 1 + rows) % rows; }
+  while (sum < n) { counts[rows - 1]++; sum++; }
+  return counts;
+}
+
+function dishBaseSize(n) {
+  if (n <= 3)  return 27;
+  if (n <= 6)  return 23;
+  if (n <= 10) return 19;
+  if (n <= 16) return 15.5;
+  if (n <= 26) return 13;
+  return 10.8;
+}
+
+/* dishes: [{recipeId, at}] */
+function dishesHTML(dishes) {
+  var n = dishes.length;
+  if (!n) return '';
+  var counts = dishRowPlan(n), rows = counts.length, base = dishBaseSize(n);
+  var html = '', idx = 0;
+
+  for (var r = 0; r < rows; r++) {
+    var t = rows === 1 ? 0.45 : r / (rows - 1);
+    var scale = 0.70 + 0.30 * t;
+    var y = TABLE.ROW_BACK + (TABLE.ROW_FRONT - TABLE.ROW_BACK) * t;
+    var w = base * scale;
+    var e = tableEdgesAt(y);
+    var lo = e.l + TABLE.INSET + w / 2;
+    var hi = e.r - TABLE.INSET - w / 2;
+    var c = counts[r];
+
+    for (var i = 0; i < c; i++) {
+      var u = c === 1 ? 0.5 : i / (c - 1);
+      var x = lo + (hi - lo) * u;
+      var jy = (((i * 5 + r * 11) % 3) - 1) * 1.6;
+      var dish = dishes[idx];
+      var rec = recipeById(dish.recipeId);
+      html += '<button class="dish" data-idx="' + idx + '" title="' + rec.name + '"'
+            + ' style="left:' + vbX(x) + ';top:' + vbY(y + jy)
+            + ';width:' + vbSize(w) + ';height:' + vbSize(w * 0.62)
+            + ';z-index:' + (12 + r) + '">'
+            + '<span class="plate"></span>'
+            + '<span class="food inked" style="font-size:' + vbSize(w * 0.6) + '">'
+            + rec.result.art.emoji + '</span>'
+            + '</button>';
+      idx++;
+    }
+  }
+  return html;
+}
+
+/* el 안에 식탁 하나를 그린다. props:false 로 소품을 빼면 액자용 축소판이 된다. */
+function renderDiner(el, dishes, opts) {
+  opts = opts || {};
+  el.innerHTML = tableSVG()
+    + (opts.props === false ? '' : '<div class="layer">' + tablePropsHTML() + '</div>')
+    + '<div class="layer dishes">' + dishesHTML(dishes || []) + '</div>';
+
+  if (opts.eat !== false) {
+    el.querySelectorAll('.dish').forEach(function (d) {
+      d.addEventListener('click', function () {
+        if (d.classList.contains('eating')) return;
+        d.classList.add('eating');
+        Sound.click();
+        /* 저장하지 않는다. 나갔다 들어오면 도로 생겨 있다. (D-08) */
+        setTimeout(function () { d.classList.remove('eating'); }, 1400);
+      });
+    });
+  }
+}
+
+/* 흐름 전체. idle -> cooking -> plating -> resting -> armed -> cooking ...
+   타이머는 Date.now() 절대시각 기준이라 탭을 떠나 있어도, 창을 닫았다 열어도 정확하다. */
+
+/* 무대 좌표. 단위는 cqw(무대 폭의 1%). 무대는 16:9라 세로는 56.25까지다. */
+var SLOTS = {
+  board: [[6.3, 31], [10.9, 31], [15.5, 31], [20.1, 31], [24.7, 31]],
+  pan:   [[50, 29], [47.6, 27.8], [52.4, 30.2]],
+  rack:  [[62.6, 27.2], [66.2, 31.4]],
+  table: [81, 43]
+};
+
+var PLATING_MS = 4500;   /* 완성 연출. 스킵 불가 */
+var ARM_MS = 5000;       /* 자동 시작 취소 창 (D-04) */
+
+var App = (function () {
+  var el = {};
+  var phase = 'idle';
+  var ings = {};          // id -> element
+  var zoneUse = { pan: 0, rack: 0 };
+  var fired = 0;
+  var pendingId = 'burger';
+  var breakEndsAt = 0, armEndsAt = 0, platingEndsAt = 0, lastFocusMinutes = 25;
+
+  function $(id) { return document.getElementById(id); }
+  function cq(v) { return v + 'cqw'; }
+  function mmss(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  /* ---------- 재료 토큰 ---------- */
+
+  function clearIngs() {
+    Object.keys(ings).forEach(function (k) { ings[k].remove(); });
+    ings = {};
+    zoneUse = { pan: 0, rack: 0 };
+  }
+
+  function buildIngs(recipe) {
+    clearIngs();
+    recipe.ingredients.forEach(function (ing, i) {
+      var slot = SLOTS.board[i] || SLOTS.board[SLOTS.board.length - 1];
+      var s = document.createElement('span');
+      s.className = 'ing instant';
+      s.style.left = cq(slot[0]);
+      s.style.top = cq(slot[1]);
+      s.innerHTML = artHTML(ing.art, 3.4);
+      el.ings.appendChild(s);
+      ings[ing.id] = s;
+    });
+    /* 다음 프레임부터 이동에 전환이 붙는다 */
+    requestAnimationFrame(function () {
+      Object.keys(ings).forEach(function (k) { ings[k].classList.remove('instant'); });
+    });
+  }
+
+  function applyAction(a, animate) {
+    var node = ings[a.ing];
+    if (!node) return;
+    var here = node.dataset.zone;
+    if (here !== a.zone) {
+      var pool = SLOTS[a.zone];
+      var idx = Math.min(zoneUse[a.zone] || 0, pool.length - 1);
+      zoneUse[a.zone] = (zoneUse[a.zone] || 0) + 1;
+      if (!animate) node.classList.add('instant');
+      node.style.left = cq(pool[idx][0]);
+      node.style.top = cq(pool[idx][1]);
+      node.dataset.zone = a.zone;
+      if (!animate) requestAnimationFrame(function () { node.classList.remove('instant'); });
+    }
+    if (animate && a.motion) {
+      node.classList.remove(a.motion);
+      void node.offsetWidth;              // 같은 애니메이션을 다시 트리거
+      node.classList.add(a.motion);
+      setTimeout(function () { node.classList.remove(a.motion); }, 1100);
+      showDoing(a.label);
+    }
+  }
+
+  var doingTimer = null;
+  function showDoing(text) {
+    el.doing.textContent = text;
+    el.doing.classList.add('show');
+    clearTimeout(doingTimer);
+    doingTimer = setTimeout(function () { el.doing.classList.remove('show'); }, 4000);
+  }
+
+  /* ---------- 화면 ---------- */
+
+  function renderToday() {
+    renderDiner(el.diner, State.get().today.dishes);
+  }
+
+  function renderFrame() {
+    var st = State.get();
+    var last = st.history[0];
+    renderDiner(el.frameDiner, last ? last.dishes : [], { props: false, eat: false });
+    el.frameCap.textContent = last ? last.date.slice(5).replace('-', '월 ') + '일' : '아직 없음';
+  }
+
+  function setRing(p) { el.cook.style.setProperty('--p', Math.min(1, Math.max(0, p))); }
+
+  /* ---------- 시각 ----------
+     하루 경계(아침 6시)는 dawn 한가운데를 지난다. 창이 밝아지는 동안 상이 넘어간다. */
+
+  function timeOfDay(d) {
+    var h = (d || new Date()).getHours();
+    if (h < 5)  return 'night';
+    if (h < 7)  return 'dawn';
+    if (h < 11) return 'morning';
+    if (h < 16) return 'day';
+    if (h < 19) return 'dusk';
+    return 'night';
+  }
+
+  var tod = null;
+  function syncTimeOfDay() {
+    var next = timeOfDay();
+    if (next === tod) return;
+    tod = next;
+    el.stage.setAttribute('data-tod', next);
+  }
+
+  function daybreak() {
+    el.stage.classList.add('daybreak');
+    showDoing('아침이 왔다');
+    setTimeout(function () { el.stage.classList.remove('daybreak'); }, 3200);
+  }
+
+  function setPhase(next) {
+    phase = next;
+    var cooking = next === 'cooking';
+    el.steam.classList.toggle('on', cooking && !State.get().session.pausedAt);
+    el.tea.classList.toggle('on', next === 'resting' || next === 'armed');
+    el.startBtn.hidden = !(next === 'idle');
+    el.pauseBtn.hidden = !cooking;
+    el.giveUpBtn.hidden = !cooking;
+    el.banner.hidden = next !== 'armed';
+    el.stage.classList.toggle('cooking', cooking && !State.get().session.pausedAt);
+    /* 쉬는 동안에는 불이 꺼져 있다. 찻잔이 빈 화구 위에 놓인다. */
+    el.cook.classList.toggle('off', next === 'resting' || next === 'armed');
+    if (next === 'resting') setRing(0);
+    if (next === 'idle') {
+      var rec = recipeById(pendingId);
+      setRing(0);
+      el.cap.textContent = rec.name;
+      el.num.textContent = mmss(rec.minutes * 60000);
+      buildIngs(rec);          /* 아무것도 안 눌러도 재료가 도마에 놓여 있다 */
+    }
+  }
+
+  /* ---------- 흐름 ---------- */
+
+  function startCooking(recipeId) {
+    Sound.unlock();
+    var rec = recipeById(recipeId);
+    pendingId = recipeId;
+    State.startSession(recipeId);
+    fired = 0;
+    buildIngs(rec);
+    el.cap.textContent = rec.name;
+    setPhase('cooking');
+    Sound.startSizzle(rec.sizzle);
+  }
+
+  /* 새로고침 복원. 지난 액션을 애니메이션 없이 즉시 적용한다. (D-10) */
+  function restore(session) {
+    var rec = recipeById(session.recipeId);
+    pendingId = session.recipeId;
+    var p = sessionElapsed(session) / (rec.minutes * 60000);
+    buildIngs(rec);
+    fired = 0;
+    rec.actions.forEach(function (a) {
+      if (a.at <= p) { applyAction(a, false); fired++; }
+    });
+    el.cap.textContent = rec.name;
+    setPhase('cooking');
+    if (!session.pausedAt) Sound.startSizzle(rec.sizzle);
+  }
+
+  function finish() {
+    var rec = recipeById(State.get().session.recipeId);
+    setPhase('plating');
+    platingEndsAt = Date.now() + PLATING_MS;
+    lastFocusMinutes = rec.minutes;
+    Sound.stopSizzle();
+    el.steam.classList.remove('on');
+    el.num.textContent = '00:00';
+    setRing(1);
+    showDoing('완성');
+
+    /* 팬 위 재료가 사라지고 그 자리에 결과물이 나타난다 */
+    Object.keys(ings).forEach(function (k) { ings[k].classList.add('gone'); });
+
+    var served = document.createElement('div');
+    served.className = 'served pop';
+    served.style.left = cq(SLOTS.pan[0][0]);
+    served.style.top = cq(SLOTS.pan[0][1]);
+    served.innerHTML = '<span class="plate"></span>'
+                     + '<span class="food">' + artHTML(rec.result.art, 5.4) + '</span>';
+    el.ings.appendChild(served);
+    Sound.done();
+
+    /* 접시가 식탁으로 간다 */
+    setTimeout(function () {
+      served.style.left = cq(SLOTS.table[0]);
+      served.style.top = cq(SLOTS.table[1]);
+    }, 1100);
+
+    setTimeout(function () {
+      Sound.plate();
+      State.addDish(rec.id);
+      renderToday();
+      served.style.opacity = '0';
+    }, 2700);
+
+    setTimeout(function () {
+      served.remove();
+      clearIngs();
+      startBreak(rec.minutes);
+    }, PLATING_MS);
+  }
+
+  function startBreak(focusMinutes) {
+    State.endSession();
+    var mins = breakMinutesFor(focusMinutes);
+    breakEndsAt = Date.now() + mins * 60000;
+    State.setBreakEnd(breakEndsAt);
+    el.cap.textContent = '휴식';
+    el.teaFill.style.width = '0%';
+    setPhase('resting');
+    showDoing('차 한 잔');
+  }
+
+  function arm() {
+    armEndsAt = Date.now() + ARM_MS;
+    setPhase('armed');
+  }
+
+  function cancelArm() {
+    Sound.click();
+    State.setBreakEnd(0);
+    setPhase('idle');
+    el.tea.classList.remove('on');
+  }
+
+  function giveUp() {
+    Sound.stopSizzle();
+    State.endSession();
+    clearIngs();
+    setPhase('idle');
+    showDoing('불을 껐다');
+  }
+
+  /* ---------- 매 250ms ---------- */
+
+  function tick() {
+    var st = State.get();
+
+    /* 안전망. 연출 타이머는 백그라운드 탭에서 지연되거나 예외로 끊길 수 있다.
+       그때 버튼이 전부 숨겨진 채 갇히지 않도록 흐름을 되살린다. */
+    if (phase === 'plating' && Date.now() > platingEndsAt + 1500) {
+      var stray = el.ings.querySelector('.served');
+      if (stray) stray.remove();
+      clearIngs();
+      startBreak(lastFocusMinutes);
+      return;
+    }
+
+    if (phase === 'cooking') {
+      var s = st.session;
+      if (!s) { setPhase('idle'); return; }
+      var rec = recipeById(s.recipeId);
+      var total = rec.minutes * 60000;
+      var elapsed = sessionElapsed(s);
+      var p = elapsed / total;
+
+      el.num.textContent = mmss(total - elapsed);
+      setRing(p);
+      el.steam.classList.toggle('on', !s.pausedAt);
+      el.stage.classList.toggle('cooking', !s.pausedAt);   /* 멈추면 불이 꺼진다 */
+
+      while (fired < rec.actions.length && rec.actions[fired].at <= p) {
+        applyAction(rec.actions[fired], true);
+        fired++;
+      }
+      if (p >= 1) finish();
+      return;
+    }
+
+    if (phase === 'resting') {
+      var left = breakEndsAt - Date.now();
+      el.num.textContent = mmss(left);
+      var mins = breakMinutesFor(recipeById(pendingId).minutes);
+      el.teaFill.style.width = Math.min(100, (1 - left / (mins * 60000)) * 100).toFixed(1) + '%';
+      if (left <= 0) { State.setBreakEnd(0); arm(); }
+      return;
+    }
+
+    if (phase === 'armed') {
+      var l2 = armEndsAt - Date.now();
+      el.armNum.textContent = Math.max(0, Math.ceil(l2 / 1000));
+      if (l2 <= 0) startCooking(pendingId);
+      return;
+    }
+  }
+
+  /* ---------- 요리책 · 홀 · 소리 ---------- */
+
+  function openCookbook() {
+    Sound.unlock(); Sound.click();
+    el.cards.innerHTML = RECIPES.map(function (r) {
+      return '<button class="card' + (r.id === pendingId ? ' on' : '') + '" data-id="' + r.id + '">'
+        + '<span class="big inked">' + r.result.art.emoji + '</span>'
+        + '<span class="nm">' + r.name + '</span>'
+        + '<span class="mn">' + r.minutes + '분 · '
+        + r.ingredients.map(function (i) { return i.name; }).join(' · ') + '</span>'
+        + '</button>';
+    }).join('') + '<div class="card locked"><span class="big">❓</span>'
+      + '<span class="nm">아직 없음</span><span class="mn">다음 레시피 자리</span></div>';
+
+    el.cards.querySelectorAll('.card[data-id]').forEach(function (c) {
+      c.addEventListener('click', function () {
+        pendingId = c.dataset.id;
+        Sound.click();
+        if (phase === 'idle') setPhase('idle');
+        closeCookbook();
+      });
+    });
+    el.cookbook.hidden = false;
+  }
+  function closeCookbook() { el.cookbook.hidden = true; }
+
+  function openHall() {
+    Sound.unlock(); Sound.click();
+    var st = State.get();
+    var days = [{ date: st.today.date, dishes: st.today.dishes, today: true }].concat(st.history);
+    days = days.filter(function (d) { return d.dishes.length || d.today; });
+
+    if (!days.length) {
+      el.hallGrid.innerHTML = '<div class="empty">아직 차린 상이 없다</div>';
+    } else {
+      el.hallGrid.innerHTML = days.map(function (d, i) {
+        return '<div class="hallCell"><div class="diner" data-day="' + i + '"></div>'
+          + '<div class="lbl">' + (d.today ? '오늘' : d.date.slice(5).replace('-', '월 ') + '일')
+          + ' · ' + d.dishes.length + '개</div></div>';
+      }).join('');
+      el.hallGrid.querySelectorAll('.diner').forEach(function (node, i) {
+        renderDiner(node, days[i].dishes);
+      });
+    }
+    el.hall.hidden = false;
+  }
+  function closeHall() { el.hall.hidden = true; }
+
+  function syncSoundPanel() {
+    var s = State.get().sound;
+    el.master.value = s.master;
+    [['sizzle', el.tgSizzle], ['done', el.tgDone], ['ui', el.tgUi]].forEach(function (pair) {
+      pair[1].classList.toggle('on', s[pair[0]]);
+      pair[1].textContent = s[pair[0]] ? '켜짐' : '꺼짐';
+    });
+    var bm = State.get().breakMinutes;
+    el.brkRange.value = bm == null ? breakMinutesFor(recipeById(pendingId).minutes) : bm;
+    el.brkLabel.textContent = (bm == null ? '자동 ' : '') + el.brkRange.value + '분';
+  }
+
+  /* ---------- 시작 ---------- */
+
+  function init() {
+    ['stage', 'ings', 'cook', 'steam', 'diner', 'num', 'cap', 'doing', 'tea', 'teaFill',
+     'startBtn', 'pauseBtn', 'giveUpBtn', 'banner', 'armNum', 'cancelBtn',
+     'book', 'cookbook', 'cards', 'cbClose', 'frame', 'frameDiner', 'frameCap',
+     'hall', 'hallGrid', 'hallClose', 'soundBtn', 'panel', 'master',
+     'tgSizzle', 'tgDone', 'tgUi', 'brkRange', 'brkLabel', 'brkAuto'
+    ].forEach(function (id) { el[id] = $(id); });
+
+    /* 스프라이트 시트를 꽂으면 이모지 대신 픽셀로 그려진다.
+       주소에 ?px=1 을 붙이면 임시 시트로 미리 볼 수 있다. */
+    if (/[?&]px=1/.test(location.search)) {
+      SHEETS.food.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAQCAYAAAD506FJAAADtklEQVR4nO2bMWtUQRDHJxpEsVLQQgMeiloIwYAIIVdY2QWSqJDCj6AHAcl1IaSLpAopbAWRQEyi2KWyOBFFMAg2ipLisFQCppFAZO4yyd7c7O7se5fLmcwPjvfevH17e/v2PzNv9x2AYRiHli7JeO3GrS3J/uXjG7H8QYX6IfV3d0r/ZW1/qL7DNgYOOt3SgFl6cEUsPDIH0QHlG/xEygDKMoCla7LWc+n2X+jrLQDM6AZ+3v6L9R2hbQu2//vKMWgFVB+Avy9a2X6jzQ4Ab55v4BJ0Hgcyv4l086d7NoN1lEEnRqzv7eOTtf2Bcb0A7z46Vz/YFq1k09bz6fNa7bh2feRat/8ujk7Dj/lyw3m0LUE52H/vlidAQ/9w8/W8Ltw+ffgEiiul5MjNHeau+MPXUPt/PZuE0/cnd87x41j7jfbR5XMAI3NfGwryczzCxoTPKVe7g5GQxE8MjG9EM48doW/zYuYnSLZWRzCN8+S4fZgiHqJ/eEr8HVhX5fVsU/niYEmdOVCfYV8h5Awxm/B9J7Y/1nb32Nd+Yx8yAEn8/OZg1KIyuJWiGPJhrQo3Cz1Rmy7ybwDt41abCRBc/KFojt+70KPSP9wT0uDnx/9AHk6c6attz4+9arDz4xA+8SNoLw6WopmD22e0HxK/C4mbhK5xZMb+coQbJPEjaONZgYQrdBQ+t4XgkZ9nAXgsRWkp+ofAsm49KeJHsCxvx9jZ9aRPqwmJn8Dz2iyH0IofBS45gpDN6EAH0EokZ6CN/Byy+ZyAC6WuvuMQl+dfQhYqs+tJHxcU1/XisPq7sGxIkJjuS/sxsE63r7Tij4netVsW0MGrAKH0Xvuc60v3tVmAFPl9Nh88G0jJDr6NDkEWYg6uie6C5AS2VivLucSPuJlALCvg1Oqe2V1B0D5y+R5hsjzKGG12APX0vvkZ3y0YmyMICT02B+Cb9POJns8H0KDVCj00ERjKDELOYbRwIaU6WBT8BTmB0HXadmPkTxW/tAKiWUHQOq8UJ2bsQwawuvp+Z3+i2FjQPQdwKjkCNp1nEZCT4hDaQSwzODp0Na1Cz3xKVmHgdTjJR6LPshLgzqXg+w99vaBePtU4L7esppyx94hr+RPF32LhqUpd+L6lINze2axHDh+L28Lny4ip4paWBTWTgb7on7QKUO3KtRQYyqDyEpof0bx7kbJsavz/tPxV4CxvAqbOTOepS/MCjc8RoPBDdeRxoJ0C779ObquRH7u5e/Auf6f8F8AwDMMwDMMwoIl/Ai3qat50WnAAAAAASUVORK5CYII=';
+      el.stage.classList.add('px');
+    }
+
+    var st = State.load();
+    pendingId = st.lastRecipeId || 'burger';
+    syncTimeOfDay();
+    renderToday();
+    renderFrame();
+    syncSoundPanel();
+
+    el.startBtn.addEventListener('click', function () { startCooking(pendingId); });
+    el.pauseBtn.addEventListener('click', function () {
+      var s = State.get().session;
+      if (!s) return;
+      Sound.click();
+      if (s.pausedAt) { State.resume(); Sound.startSizzle(recipeById(s.recipeId).sizzle); el.pauseBtn.textContent = '잠깐'; }
+      else { State.pause(); Sound.stopSizzle(); el.pauseBtn.textContent = '다시'; }
+    });
+    el.giveUpBtn.addEventListener('click', giveUp);
+    el.cancelBtn.addEventListener('click', cancelArm);
+    el.book.addEventListener('click', openCookbook);
+    el.cbClose.addEventListener('click', function () { Sound.click(); closeCookbook(); });
+    el.frame.addEventListener('click', openHall);
+    el.hallClose.addEventListener('click', function () { Sound.click(); closeHall(); });
+    el.soundBtn.addEventListener('click', function () {
+      Sound.unlock(); Sound.click();
+      el.panel.hidden = !el.panel.hidden;
+      if (!el.panel.hidden) syncSoundPanel();
+    });
+    el.master.addEventListener('input', function () { Sound.setMaster(parseFloat(el.master.value)); });
+    [['sizzle', 'tgSizzle'], ['done', 'tgDone'], ['ui', 'tgUi']].forEach(function (pair) {
+      el[pair[1]].addEventListener('click', function () {
+        var cur = State.get().sound[pair[0]];
+        var patch = {}; patch[pair[0]] = !cur;
+        State.setSound(patch);
+        if (pair[0] === 'sizzle') {
+          if (!cur && phase === 'cooking') Sound.startSizzle(recipeById(pendingId).sizzle);
+          if (cur) Sound.stopSizzle();
+        }
+        syncSoundPanel();
+      });
+    });
+    el.brkRange.addEventListener('input', function () {
+      State.setBreakMinutes(parseInt(el.brkRange.value, 10));
+      syncSoundPanel();
+    });
+    el.brkAuto.addEventListener('click', function () {
+      Sound.click(); State.setBreakMinutes(null); syncSoundPanel();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeCookbook(); closeHall(); el.panel.hidden = true; }
+    });
+
+    if (st.session) {
+      restore(st.session);
+    } else if (st.breakEndsAt && st.breakEndsAt > Date.now()) {
+      breakEndsAt = st.breakEndsAt;       /* 새로고침해도 휴식이 이어진다 */
+      el.cap.textContent = '휴식';
+      setPhase('resting');
+    } else {
+      setPhase('idle');
+    }
+
+    setInterval(tick, 250);
+    tick();
+    /* 자정을 넘겨 켜둔 채로 아침 6시가 되는 경우 */
+    setInterval(function () {
+      var before = State.get().today.date;
+      State.rollDay();
+      syncTimeOfDay();
+      if (State.get().today.date !== before) {
+        /* 하루가 넘어갔다. 어제 상은 액자로, 오늘 상은 빈 상으로. */
+        renderToday();
+        renderFrame();
+        daybreak();
+      } else if (phase === 'idle' || phase === 'resting') {
+        renderToday();
+        renderFrame();
+      }
+    }, 60000);
+  }
+
+  return { init: init };
+})();
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', App.init);
+} else {
+  App.init();
+}
+
+</script>

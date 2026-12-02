@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" width="120" height="96">
+  <!-- 놀이 창 바탕화면의 '제비 일기' 폴더. 맥 폴더 모양, 색은 독의 '일기' 아이콘과 같은 파랑 -->
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E93D6"/><stop offset="1" stop-color="#5A7FC4"/></linearGradient>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DBBEF"/><stop offset="1" stop-color="#7FA2E2"/></linearGradient>
+  </defs>
+  <path d="M8 16a8 8 0 0 1 8-8h26c3 0 5 1 7 3l5 5h50a8 8 0 0 1 8 8v58a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="url(#b)"/>
+  <rect x="14" y="22" width="92" height="20" rx="3" fill="#FFFDF8"/>
+  <path d="M8 34a8 8 0 0 1 8-8h88a8 8 0 0 1 8 8v46a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="url(#f)"/>
+  <path d="M10 33.5a7 7 0 0 1 7-6.5h86a7 7 0 0 1 7 6.5" fill="none" stroke="#C8DAF8" stroke-width="1.5"/>
+  <!-- 가운데 일기장 표시: 펼친 책 -->
+  <path d="M60 52c-6-4-13-5-20-4v22c7-1 14 0 20 4 6-4 13-5 20-4V48c-7-1-14 0-20 4zM60 52v22" fill="none" stroke="#3F62A8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/>
+</svg>
