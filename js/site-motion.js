@@ -1,4 +1,4 @@
-/* 모션: 헤더, 진행 표시, Lenis 스크롤, 리빌, viz 훅, METHOD·FOUNDER 세로 진행선. 고정(pin) 구간은 없다(BRIEF 12).
+/* 모션: 헤더, 진행 표시, Lenis 스크롤, 짧은 리빌, viz 훅. 고정(pin) 구간은 없다(BRIEF 12).
    GSAP가 없거나 reduced-motion이면 html.no-motion만 달고 모든 내용이 그대로 보인다. 커서·자석은 site-cursor.js. */
 'use strict';
 (function () {
@@ -9,29 +9,22 @@
 
   /* 헤더 숨김 + 진행 막대 + 알약 내비 현재 구역 */
   var hdr = $('hdr'), prog = $('progress'), lastY = 0, ticking = false;
-  var secs = [].slice.call(document.querySelectorAll('[data-no]'));
+  var secs = [].slice.call(document.querySelectorAll('main > section[id]'));
   var lastSec = null;
-  var pill = $('hdrPill'), ind = pill && pill.querySelector('.hp-ind'), pillLinks = pill ? [].slice.call(pill.querySelectorAll('a[data-sec]')) : [];
-  /* 히어로(#stage 첫 칸)에서는 아무것도 켜지 않는다. 도구 목록이나 케이스가 화면에 들어와야 Tools */
-  var NAV = { residents: 'stage', cases: 'stage', founder: 'founder', design: 'design' };
-  function setPill(id) {
-    var on = null;
-    pillLinks.forEach(function (a) { var m = a.getAttribute('data-sec') === id; a.classList.toggle('on', m); if (m) on = a; });
-    pill.classList.toggle('has-on', !!on);
-    if (on && ind) { ind.style.setProperty('--x', on.offsetLeft + 'px'); ind.style.setProperty('--w', on.offsetWidth + 'px'); }
-  }
+  var nav = $('hdrNav'), navLinks = nav ? [].slice.call(nav.querySelectorAll('a[data-sec]')) : [];
+  function setNav(id) { navLinks.forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-sec') === id); }); }
   function onScroll() {
     ticking = false;
     var y = window.scrollY || 0, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     prog.style.transform = 'scaleX(' + Math.min(1, y / max).toFixed(4) + ')';
     var hide = y > 80 && y > lastY + 2;
     if (y < lastY - 2 || y <= 80) hide = false;
-    if (Math.abs(y - lastY) > 2) { hdr.classList.toggle('hide', hide && !(pill && pill.classList.contains('open'))); lastY = y; }
+    if (Math.abs(y - lastY) > 2) { hdr.classList.toggle('hide', hide && !(nav && nav.classList.contains('open'))); lastY = y; }
     html.classList.toggle('scrolled', y > 8);
     /* 지금 섹션: 화면 가운데를 지나는 것 */
     var mid = innerHeight * .45, sec = secs[0];
     for (var i = 0; i < secs.length; i++) { if (secs[i].getBoundingClientRect().top <= mid) sec = secs[i]; }
-    if (sec.id !== lastSec) { lastSec = sec.id; if (pill) setPill(NAV[sec.id] || ''); }
+    if (sec && sec.id !== lastSec) { lastSec = sec.id; setNav(sec.id); }
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   window.addEventListener('resize', function () { lastSec = null; onScroll(); });
@@ -40,15 +33,11 @@
 
   /* 모바일 메뉴 */
   var mb = $('menuBtn');
-  if (mb && pill) {
-    mb.addEventListener('click', function () { var o = !pill.classList.contains('open'); pill.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); mb.textContent = o ? 'CLOSE' : 'MENU'; });
-    pill.addEventListener('click', function (e) { if (e.target.closest('a')) { pill.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); mb.textContent = 'MENU'; } });
+  if (mb && nav) {
+    var setMenu = function (o) { nav.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); mb.textContent = o ? '닫기' : '메뉴'; };
+    mb.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
-
-  /* G = 12열 격자 */
-  document.addEventListener('keydown', function (e) {
-    if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !e.altKey && !(W.stage && W.stage.open) && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable],dialog'))) document.body.classList.toggle('show-grid');
-  });
 
   /* 푸터 워드마크: 커서 아래만 켜진다 (BRIEF 28) */
   var wm = $('wordmark');
@@ -65,7 +54,6 @@
   /* stage.js가 없으면(로드 실패) 고정 무대도 걸지 않는다: 정적 포스터와 #cases 링크로 남는다 */
   if (!window.gsap || !window.ScrollTrigger || W.reduce || !W.stage) {
     html.classList.add('no-motion');
-    [].forEach.call(document.querySelectorAll('.m-step,.fd-s'), function (s) { s.classList.add('on'); });
     if (W.preview && W.stage) W.preview.still(W.stage.keys[Math.max(0, W.stage.cur)]);
     document.dispatchEvent(new Event('hero:words'));
     return;
@@ -148,7 +136,7 @@
     tl.from(words, { yPercent: 110, duration: 1, stagger: .06 })
       .call(function () { document.dispatchEvent(new Event('hero:words')); }, null, .95)
       /* 자리는 첫 화면부터 잡혀 있고 투명도만 바뀐다(레이아웃이 튀지 않게) */
-      .from('.hero .kicker, .lead-wrap, .hero-cta', { opacity: 0, duration: .8, stagger: .07, clearProps: 'opacity' }, .2)
+      .from('.hero-lead, .hero-cta', { opacity: 0, duration: .8, stagger: .07, clearProps: 'opacity' }, .2)
       .from('#scene', { opacity: 0, duration: 1, clearProps: 'opacity' }, .1);
   })();
 
@@ -156,16 +144,9 @@
   if (W.stage.open || W.worlds[location.hash.slice(1)]) { if (lenis) lenis.scrollTo(0, { immediate: true }); }
 
   /* ---------- 섹션 리빌 (once, 짧게, top 88%) ---------- */
-  gsap.utils.toArray('.rh').forEach(function (rh) {
-    if (rh.closest('#stage')) return;
-    guard(gsap.fromTo(rh, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1, ease: 'expo.out', scrollTrigger: { trigger: rh, start: 'top 92%', once: true } }), rh);
-  });
-  gsap.utils.toArray('.split').forEach(function (h) {
-    var w = splitWords(h);
-    from(w, { yPercent: 110, duration: .8, stagger: .045, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 90%', once: true } }, h);
-  });
-  gsap.utils.toArray('.method-head .lead, .skl-head .lead').forEach(function (p) {
-    from(p, { y: 24, opacity: 0, duration: .7, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 90%', once: true } }, p);
+  /* 섹션 제목과 소개 줄: 아래에서 살짝 */
+  gsap.utils.toArray('main > section:not(#stage) .h-l, .about-me, .idx-sum, .fd-proof').forEach(function (el) {
+    from(el, { y: 20, opacity: 0, duration: .7, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }, el);
   });
   gsap.utils.toArray('.plate-in').forEach(function (p) {
     var img = p.querySelector('img');
@@ -207,18 +188,8 @@
     } });
   });
 
-  /* ---------- 세로 진행선: METHOD, FOUNDER (고정 없음, 스크롤만큼 차오름) ---------- */
-  function vline(lineEl, trigger, items) {
-    if (!lineEl) return;
-    gsap.fromTo(lineEl, { scaleY: 0 }, { scaleY: 1, ease: 'none', transformOrigin: 'top', scrollTrigger: { trigger: trigger, start: 'top 70%', end: 'bottom 70%', scrub: .4 } });
-    items.forEach(function (s) { ScrollTrigger.create({ trigger: s, start: 'top 72%', end: 'max', onToggle: function (self) { s.classList.toggle('on', self.isActive); } }); });
-  }
-  vline($('mLine'), '#methodTrack', gsap.utils.toArray('.m-step'));
-  vline($('fdLine'), '#fdSteps', gsap.utils.toArray('.fd-s'));
-
   /* ---------- 등장 ---------- */
   from('.idx-row', { y: 14, opacity: 0, stagger: .03, duration: .5, ease: 'expo.out', scrollTrigger: { trigger: '.idx-list', start: 'top 90%', once: true } }, '.idx-list');
-  from('.fan-c', { y: 60, opacity: 0, rotation: 0, stagger: .08, duration: .9, ease: 'expo.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.skl-fan', start: 'top 88%', once: true } }, '.skl-fan');
 
   /* ---------- 새로 고침 ---------- */
   var loaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });

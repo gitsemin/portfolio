@@ -13,42 +13,28 @@
 
   keys.forEach(function (k) { W.worlds[k].key = k; });
 
-  /* ---------- 슬라이드 · 도구 목록 ---------- */
-  var resList = $('resList'), rows = [];
+  /* ---------- 슬라이드 · 도구 목록(케이스 목차: 이름 + 한 줄 + 링크 하나) ---------- */
+  var resList = $('resList');
   slides.innerHTML = '';   /* index.html의 정적 포스터(스크립트가 없을 때 보이는 첫 화면)를 걷는다 */
   function shortName(w, k) { return String(w.title || k).split(' · ')[0]; }
   keys.forEach(function (k, i) {
-    var w = W.worlds[k], no = w.no || pad2(i + 1);
+    var w = W.worlds[k];
     slides.appendChild(W.h('div', { class: 'slide', 'data-key': k, 'aria-hidden': 'true', html: w.home || '' }));
-    var title = (w.title || k);
-    var li = W.h('li', { class: 'res', 'data-key': k }, [
-      W.h('button', { class: 'res-btn', type: 'button', 'aria-label': title + ' 화면 보기', onclick: function () { go(i); } }, [
-        W.h('span', { class: 'res-no' }, no),
-        W.h('span', { class: 'res-name' }, title),
-        W.h('span', { class: 'res-st' + (w.live === false ? ' proto' : '') }, w.live === false ? '시제품' : '매일 사용 중')
-      ]),
-      W.h('p', { class: 'res-line' }, w.line || ''),
-      W.h('div', { class: 'res-acts' }, [
-        W.h('button', { class: 'btn-try', type: 'button', 'data-cursor': 'ENTER →', onclick: function () { enter(k, this); } }, shortName(w, k) + ' 써 보기 ▶'),
-        W.h('a', { class: 'txt-link', href: '#case-' + k, 'data-cursor': 'READ ↓' }, '자세히 ↓')
-      ])
-    ]);
-    resList.appendChild(li); rows.push(li);
-    /* 마우스를 올리면 그 화면으로(짧게 머물렀을 때만). 키보드 포커스와 탭도 같다 */
-    var ht = 0;
-    li.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(ht); ht = setTimeout(function () { if (!open && cur !== i) go(i); }, 120); });
-    li.addEventListener('pointerleave', function () { clearTimeout(ht); });
-    li.addEventListener('focusin', function () { if (!open && cur !== i) go(i); });
-    li.addEventListener('click', function (e) { if (!e.target.closest('a,button') && cur !== i) go(i); });
+    if (resList) resList.appendChild(W.h('li', {}, W.h('a', { class: 'res-row', href: '#case-' + k }, [
+      W.h('span', { class: 'res-name' }, w.title || k),
+      W.h('span', { class: 'res-line' }, W.CAPTION[k] || w.caption || ''),
+      W.h('span', { class: 'res-go' }, '자세히 ↓')
+    ])));
   });
 
   /* ---------- 화면 넘기기 ---------- */
   var hit = $('screenHit'), heroT = $('heroEnterT');
   function setSlide() { slides.style.transform = 'translateX(' + (-100 * cur) + '%)'; }
-  function go(i, quiet) {
+  var started = false;
+  function go(i, quiet, auto) {
     var n = ((i % N) + N) % N;
-    if (n === cur && !quiet && rows[n].classList.contains('on')) return;
-    var first = !resList.querySelector('.res.on');
+    if (n === cur && !quiet && started) return;
+    var first = !started; started = true;
     cur = n;
     var key = keys[cur], w = W.worlds[key], no = w.no || pad2(cur + 1);
     /* 전환: 바로 넘기고 300ms 크로스페이드(어두운 화면에서 떠오름). 시간으로만 움직여 스크롤 위치에 멈춰 걸리지 않는다 */
@@ -57,18 +43,13 @@
       slides.getAnimations().forEach(function (a) { if (a.id === 'xf') a.cancel(); });
       slides.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)', id: 'xf' });
     }
-    rows.forEach(function (li, j) {
-      var on = j === cur;
-      li.classList.toggle('on', on);
-      li.querySelector('.res-btn').setAttribute('aria-pressed', on);
-    });
     [].forEach.call(slides.children, function (sl, j) { var hm = sl.querySelector('.home'); if (hm) hm.classList.toggle('is-active', j === cur); });
     document.dispatchEvent(new CustomEvent('stage:slide', { detail: { key: key, index: cur } }));
     if (W.preview) W.preview.play(key);
     var title = w.title || key;
     hit.setAttribute('aria-label', title + ' 화면으로 들어가기');
     if (heroT) heroT.textContent = shortName(w, key) + ' 직접 써 보기';
-    if (!first && !quiet) W.sound.blip();
+    if (!first && !quiet && !auto) W.sound.blip();
   }
   function goTo(i) {
     var n = ((i % N) + N) % N;
@@ -143,7 +124,7 @@
     var G = Y * -1.4 + rx * onS * 10;
     var moved = Math.abs(Y - lastY) > .001 || Math.abs(X - lastX) > .001 || zoom !== lastZ || Math.abs(G - lastG) > .05;
     if (moved) {
-      rig.style.transform = 'translateZ(' + (zoom * 260).toFixed(1) + 'px) rotateY(' + Y.toFixed(2) + 'deg) rotateX(' + X.toFixed(2) + 'deg)';
+      rig.style.transform = 'rotateY(' + Y.toFixed(2) + 'deg) rotateX(' + X.toFixed(2) + 'deg)';
       if (glare) glare.style.transform = 'translateX(' + G.toFixed(1) + '%)';
       lastY = Y; lastX = X; lastZ = zoom; lastG = G; idle = 0;
     } else if (!breath && ++idle > 20) { running = false; return; }
@@ -152,8 +133,6 @@
   wake();
 
   /* ---------- 들어가기 / 나오기 ---------- */
-  var flash = W.h('div', { class: 'world-flash', 'aria-hidden': 'true' });
-  document.body.appendChild(flash);
   var EXPO = 'cubic-bezier(.87,0,.13,1)';
 
   function clipFrom(r) {
@@ -172,11 +151,11 @@
       $('hdr').classList.remove('hide');
       html.classList.remove('in-world');
     }
-    $('hdr').inert = on; var f = $('about'); if (f) f.inert = on;
+    $('hdr').inert = on; var f = $('end'); if (f) f.inert = on;
   }
   function setName(key) {
     var w = W.worlds[key], i = keys.indexOf(key);
-    $('worldName').innerHTML = '<span class="wn-no">' + (w.no || pad2(i + 1)) + ' / ' + pad2(N) + '</span><span class="wn-t">' + (w.name || W.esc(w.title || key)) + '</span>';
+    $('worldName').innerHTML = '<span class="wn-t">' + (w.name || W.esc(w.title || key)) + '</span>';
     world.className = 'world w-' + key;
     W.curWorld = key;
   }
@@ -184,7 +163,7 @@
   function coverFor(key) {
     var w = W.worlds[key];
     if (w.wall) {
-      var c = W.h('div', { class: 'world-cover wall' }, W.h('span', { class: 'wc-name' }, (w.no || pad2(keys.indexOf(key) + 1)) + ' · ' + (w.title || key)));
+      var c = W.h('div', { class: 'world-cover wall' });
       c.style.setProperty('--wall', w.wall);
       return c;
     }
@@ -200,8 +179,22 @@
     try { W.coach.stop && W.coach.stop(); } catch (e) {}
     if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
     body.innerHTML = '';
-    [].forEach.call(world.querySelectorAll('.coach,.coach-intro,.toast'), function (n) { n.remove(); });
+    /* 세계가 남긴 떠 있는 것(코치, 안내 띠, 토스트)은 세계 안이든 body든 전부 걷는다 */
+    [].forEach.call(document.querySelectorAll('.coach,.coach-intro,.world .toast,body > .toast'), function (n) { n.remove(); });
   }
+
+  /* 카메라 이동(FLIP): 모니터와 스탠드가 통째로 다가와 화면이 뷰포트를 덮는다. 회전을 뺀 자세에서 화면 사각형을 잰다 */
+  var CAM = 'cubic-bezier(.65,0,.35,1)';
+  function screenTarget() {
+    var prev = rig.style.transform; rig.style.transform = 'none';
+    var r = screen.getBoundingClientRect(), sr = scene.getBoundingClientRect();
+    rig.style.transform = prev;
+    var s = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.01;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    return { origin: (cx - sr.left).toFixed(1) + 'px ' + (cy - sr.top).toFixed(1) + 'px',
+      tf: 'translate(' + (innerWidth / 2 - cx).toFixed(1) + 'px,' + (innerHeight / 2 - cy).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')' };
+  }
+  var via = null;   /* 'screen'이면 나올 때도 같은 길로 */
 
   function enter(key, fromEl) {
     if (open || busy || !W.worlds[key]) return;
@@ -212,48 +205,48 @@
     setName(key);
     closeInfo(true);
     info.innerHTML = infoHTML(w);
+    var useScreen = !reduce && !fromEl && visible(screen.getBoundingClientRect());
+    via = useScreen ? 'screen' : null;
     lock(true);
     html.classList.add('entering');
     if (location.hash !== '#' + key) history.pushState({ k: key, fromSite: true }, '', '#' + key);
 
-    var cover = coverFor(key);
     var bar = world.querySelector('.world-bar');
     var fin = function () {
+      world.hidden = false;
       mountWorld(key);
       busy = false;
-      if (reduce) cover.remove();
-      else requestAnimationFrame(function () { requestAnimationFrame(function () {
-        cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).onfinish = function () { cover.remove(); };
-      }); });
       if (!reduce) bar.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
       try { $('backBtn').focus({ preventScroll: true, focusVisible: false }); } catch (e) { $('backBtn').focus(); }
     };
 
-    if (reduce) {
-      world.hidden = false; world.appendChild(cover); world.style.clipPath = '';
-      world.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }).onfinish = fin;
+    if (reduce) { fin(); return; }
+    W.sound.swoosh();
+    if (useScreen) {
+      /* 화면 안은 미리보기의 지금 프레임 그대로(in-world 클래스로 재생만 멈춘다). 다 덮으면 세계를 바로 붙인다 */
+      tz = 1; wake(); pin.classList.add('entering');
+      var t = screenTarget();
+      scene.style.transformOrigin = t.origin;
+      var a = scene.animate([{ transform: 'none' }, { transform: t.tf }], { duration: 680, easing: CAM, fill: 'forwards' });
+      a.onfinish = function () {
+        if (open !== key) return;
+        fin();
+        requestAnimationFrame(function () { a.cancel(); scene.style.transformOrigin = ''; });
+      };
       return;
     }
-    var useScreen = !fromEl && visible(screen.getBoundingClientRect());
-    var startClip = function () {
-      var r = useScreen ? screen.getBoundingClientRect() : (fromEl && visible(fromEl.getBoundingClientRect()) ? fromEl.getBoundingClientRect() : null);
-      if (r) {
-        flash.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-        flash.animate([{ opacity: 0 }, { opacity: 1, offset: .4 }, { opacity: 0 }], { duration: 180, easing: 'linear' });
-      }
-      W.sound.swoosh();
-      setTimeout(function () {
-        if (open !== key) return;
-        world.hidden = false; world.appendChild(cover);
-        var a = r ? world.animate([{ clipPath: clipFrom(r) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 700, easing: EXPO })
-          : world.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
-        a.onfinish = fin;
-      }, r ? 100 : 0);
+    /* 화면 밖 버튼(케이스, 창업)에서 들어오면 그 버튼에서 펼친다 */
+    var r = fromEl && visible(fromEl.getBoundingClientRect()) ? fromEl.getBoundingClientRect() : null;
+    var cover = coverFor(key);
+    world.hidden = false; world.appendChild(cover);
+    var an = r ? world.animate([{ clipPath: clipFrom(r) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 640, easing: EXPO })
+      : world.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    an.onfinish = function () {
+      fin();
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).onfinish = function () { cover.remove(); };
+      }); });
     };
-    if (useScreen) {
-      tz = 1; wake(); pin.classList.add('entering');
-      setTimeout(startClip, 350);
-    } else startClip();
   }
 
   function exit(fromPop) {
@@ -263,29 +256,39 @@
     closeInfo(true);
     unmountWorld();
     W.sound.back();
-    var cover = coverFor(key);
-    world.appendChild(cover);
     var done = function () {
-      world.hidden = true; cover.remove(); world.style.clipPath = '';
-      open = null; busy = false; W.curWorld = null;
-      lock(false);
+      world.hidden = true; world.style.clipPath = '';
+      open = null; busy = false; W.curWorld = null; via = null;
+      if (html.classList.contains('in-world')) lock(false);
       tz = 0; wake(); pin.classList.remove('entering'); html.classList.remove('entering');
       var f = returnFocus; returnFocus = null;
       if (f && f.isConnected && f.focus) { try { f.focus({ preventScroll: true }); } catch (e) {} }
       restartPreview();
     };
     if (!fromPop && location.hash) history.replaceState({}, '', location.pathname + location.search);
-    if (reduce) { world.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150 }).onfinish = done; return; }
-    var target = (returnFocus && returnFocus !== $('backBtn') && returnFocus.closest && !returnFocus.closest('#stage') && visible(returnFocus.getBoundingClientRect())) ? returnFocus : null;
-    var r = target ? target.getBoundingClientRect() : null;
-    if (!target) {
-      /* 모니터는 다가온 자세로 두고 그 화면으로 접힌다 */
-      tz = 1; zoom = 1;
-      rig.style.transform = 'translateZ(260px) rotateY(0deg) rotateX(0deg)';
-      r = screen.getBoundingClientRect();
+    if (reduce) { done(); return; }
+
+    if (via === 'screen') {
+      /* 같은 길을 거꾸로: 화면이 뷰포트를 덮은 자세에서 시작해 모니터 자리로 물러난다 */
+      html.classList.add('entering'); pin.classList.add('entering');
+      lock(false);
+      tz = 1; zoom = 1; rig.style.transform = 'rotateY(0deg) rotateX(0deg)'; lastZ = 1;
+      if (visible(screen.getBoundingClientRect())) {
+        var t = screenTarget();
+        scene.style.transformOrigin = t.origin;
+        var a = scene.animate([{ transform: t.tf }, { transform: 'none' }], { duration: 620, easing: CAM });
+        world.hidden = true;
+        tz = 0; wake();
+        a.onfinish = function () { scene.style.transformOrigin = ''; done(); };
+        return;
+      }
     }
-    if (!visible(r)) { world.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = done; return; }
-    world.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clipFrom(r) }], { duration: 640, easing: EXPO }).onfinish = done;
+    var cover = coverFor(key);
+    world.appendChild(cover);
+    var target = (returnFocus && returnFocus !== $('backBtn') && returnFocus.closest && !returnFocus.closest('#stage') && visible(returnFocus.getBoundingClientRect())) ? returnFocus : null;
+    var fin2 = function () { cover.remove(); done(); };
+    if (!target) { world.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = fin2; return; }
+    world.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: clipFrom(target.getBoundingClientRect()) }], { duration: 600, easing: EXPO }).onfinish = fin2;
   }
 
   function swap(dir) {
@@ -396,12 +399,6 @@
     else if (!open && W.worlds[k]) { go(keys.indexOf(k), true); enter(k); }
   });
 
-  /* ---------- 소리 ---------- */
-  var sb = $('soundBtn');
-  function syncSound() { sb.setAttribute('aria-pressed', W.sound.on ? 'true' : 'false'); $('soundState').textContent = W.sound.on ? 'ON' : 'OFF'; }
-  sb.onclick = function () { W.sound.toggle(); syncSound(); };
-  syncSound();
-
   function scrollToEl(el, immediate) {
     if (!el) return;
     /* 스크롤하는 동안 위쪽 이미지가 늦게 로드되어 자리가 밀리면, 끝난 뒤 한 번 더 맞춘다 */
@@ -438,7 +435,7 @@
   /* ---------- 공개 ---------- */
   W.stage = {
     goTo: goTo, go: go, enter: enter, exit: exit, evidence: evidence, scrollToEl: scrollToEl,
-    pose: pose, wake: wake, rows: rows,
+    pose: pose, wake: wake,
     get cur() { return cur; }, get open() { return open; }, get keys() { return keys; }
   };
 

@@ -5,10 +5,13 @@
 (function () {
   var list = document.getElementById('caseList');
   if (!list) return;
-  var pad2 = function (n) { return String(n).padStart(2, '0'); };
-  /* 접힌 화면에 쓸 장: 따로 정한 것이 없으면 viz가 있는 첫 장 */
+    /* 접힌 화면에 쓸 장: 따로 정한 것이 없으면 viz가 있는 첫 장 */
   var MOCK = { jebi: 'bird' };
   var META_LABEL = { ROLE: '맡은 일', PERIOD: '기간', STACK: '만든 재료' };
+  /* 숫자 하나씩: 지난 Receipts 표(v3 index.html)의 값 그대로, 접힌 화면 한 줄 설명 끝에 쉬운 말로 */
+  var NUM = { jebi: ['2,486', '자동 테스트 2,486개가 통과합니다.'], nyang: ['242', '지금까지 커밋 242개를 쌓았습니다.'], dog: ['1,431', '자동 테스트 1,431개를 돌립니다.'], talk: ['74', '만들기 전에 학생 74명에게 설문했습니다.'] };
+  /* 세계 쪽 한 줄(line)에 이미 그 숫자가 있으면 덧붙이지 않는다 */
+  function num(k, line) { var n = NUM[k]; return n && String(line || '').indexOf(n[0]) < 0 ? n[1] : ''; }
 
   function metric(m) {
     var txt = W.esc(W.metricText(m));
@@ -28,31 +31,29 @@
 
     var h = '';
     h += '<div class="case-fold wrap"><div class="cf-text">';
-    h += '<p class="cf-st"><i class="live' + (w.live === false ? ' off' : '') + '" aria-hidden="true"></i>' + (w.live === false ? '시제품' : '매일 사용 중') + '</p>';
     h += '<h2 class="case-h" id="case-' + k + '-h">' + W.esc(title) + '</h2>';
-    if (w.line) h += '<p class="case-def">' + W.esc(w.line) + '</p>';
-    h += '<div class="cf-acts"><button class="btn-try" type="button" data-enter="' + k + '" data-cursor="ENTER →">' + W.esc(short(w, k)) + ' 써 보기 ▶</button>' +
+    var nm = num(k, w.line);
+    if (w.line || nm) h += '<p class="case-def">' + W.esc(w.line || '') + (nm ? ' <span class="case-num">' + nm + '</span>' : '') + '</p>';
+    h += '<div class="cf-acts"><button class="btn-try" type="button" data-enter="' + k + '">' + W.esc(short(w, k)) + ' 써 보기 ▶</button>' +
       '<button class="case-toggle" type="button" aria-expanded="false" aria-controls="case-' + k + '-more">자세히 <span class="arr" aria-hidden="true">↓</span></button></div>';
     h += '</div><div class="cf-mock" id="case-' + k + '-mock"></div></div>';
 
     h += '<div class="case-more" id="case-' + k + '-more" hidden>';
-    h += '<div class="wrap cm-head">';
-    if (c.headline) h += '<p class="cm-hl">' + W.esc(c.headline) + '</p>';
-    if (meta.length) h += '<dl class="case-meta">' + meta.map(function (m) { return '<div><dt>' + META_LABEL[m[0]] + '</dt><dd>' + W.esc(m[1]) + '</dd></div>'; }).join('') + '</dl>';
-    h += '</div>';
     h += '<div class="case-body wrap">';
     h += '<nav class="toc" aria-label="' + W.esc(title) + ' 목차"><div class="toc-in"><i class="toc-bar" aria-hidden="true"></i><ol>' +
-      chapters.map(function (ch, j) { return '<li><a href="#case-' + k + '-' + ch.id + '" data-ch="' + j + '"><span>' + pad2(j + 1) + '</span>' + W.esc(ch.label) + '</a></li>'; }).join('') +
-      '</ol></div></nav>';
+      chapters.map(function (ch, j) { return '<li><a href="#case-' + k + '-' + ch.id + '" data-ch="' + j + '">' + W.esc(ch.label) + '</a></li>'; }).join('') +
+      '</ol>' + (meta.length ? '<dl class="case-meta">' + meta.map(function (m) { return '<div><dt>' + META_LABEL[m[0]] + '</dt><dd>' + W.esc(m[1]) + '</dd></div>'; }).join('') + '</dl>' : '') + '</div></nav>';
     h += '<div class="chapters" id="case-' + k + '-chs">';
+    var nf = 0;
     chapters.forEach(function (ch, j) {
-      h += '<section class="chapter' + (ch.fig || ch.viz ? ' has-fig' : '') + '" id="case-' + k + '-' + ch.id + '" data-ch="' + j + '" data-crit="' + (ch.crit || []).join(' ') + '">';
+      var fig = !!(ch.fig || ch.viz);
+      h += '<section class="chapter' + (fig ? ' has-fig' + (nf++ % 2 ? ' flip' : '') : '') + '" id="case-' + k + '-' + ch.id + '" data-ch="' + j + '" data-crit="' + (ch.crit || []).join(' ') + '">';
       h += '<div class="ch-top"><h3 class="ch-label">' + W.esc(ch.label) + '</h3></div>';
       h += '<div class="ch-body">' + (ch.body || '') + '</div>';
       if (ch.fig || ch.viz) h += '<div class="ch-fig">';
       if (ch.fig) {
         var f = ch.fig, url = f.frame === 'browser' ? (f.url || 'sharefolio.kr') : '';
-        h += '<figure class="plate' + (f.frame === 'browser' ? ' browser' : '') + '"><button class="plate-in" type="button" data-cursor="VIEW"' + (url ? ' data-url="' + W.esc(url) + '"' : '') + ' aria-label="' + W.esc(f.alt || '') + ' 크게 보기">' +
+        h += '<figure class="plate' + (f.frame === 'browser' ? ' browser' : '') + '"><button class="plate-in" type="button"' + (url ? ' data-url="' + W.esc(url) + '"' : '') + ' aria-label="' + W.esc(f.alt || '') + ' 크게 보기">' +
           '<img src="' + W.esc(f.src) + '" alt="' + W.esc(f.alt || '') + '" loading="lazy" decoding="async"' + (f.w ? ' width="' + f.w + '"' : '') + (f.h ? ' height="' + f.h + '"' : '') + '></button>' +
           '<figcaption><span>' + W.esc(f.cap || '') + '</span></figcaption></figure>';
       }
@@ -62,9 +63,9 @@
     });
     h += '</div></div>';
     if (c.metrics && c.metrics.length) h += '<div class="wrap"><div class="metrics">' + c.metrics.map(metric).join('') + '</div></div>';
-    h += '<div class="wrap case-close"><button class="btn-try" type="button" data-enter="' + k + '" data-cursor="ENTER →">' + W.esc(short(w, k)) + ' 써 보기 ▶</button>' +
+    h += '<div class="wrap case-close"><button class="btn-try" type="button" data-enter="' + k + '">' + W.esc(short(w, k)) + ' 써 보기 ▶</button>' +
       '<button class="txt-btn" type="button" data-evidence="' + k + '">실제 기록 모아 보기</button>' +
-      (c.links && c.links.length ? '<span class="links">' + c.links.map(function (l) { return '<a href="' + W.esc(l.href) + '" target="_blank" rel="noopener" data-cursor="OPEN ↗">' + W.esc(l.label.replace(/\s*↗$/, '')) + ' ↗</a>'; }).join('') + '</span>' : '') +
+      (c.links && c.links.length ? '<span class="links">' + c.links.map(function (l) { return '<a href="' + W.esc(l.href) + '" target="_blank" rel="noopener">' + W.esc(l.label.replace(/\s*↗$/, '')) + ' ↗</a>'; }).join('') + '</span>' : '') +
       '<button class="txt-btn case-fold-btn" type="button">접기 <span aria-hidden="true">↑</span></button></div>';
     h += '</div>';
 
@@ -72,6 +73,8 @@
     list.appendChild(art);
     [].forEach.call(art.querySelectorAll('.ch-fig svg text'), function (t) { t.closest('.chapter').classList.add('wide'); });
     placeMock(art, false);
+    /* 기준 폭이 있는 목업은 비율째 줄여 맞춘다 (V3.1 항목 22) */
+    [].forEach.call(art.querySelectorAll('[data-base-w]'), function (el) { W.fitMock(el); });
   }
 
   /* 목업을 접힌 칸(false)과 원래 장(true) 사이에서 옮긴다. 살아 있는 캔버스는 노드째 옮겨서 그대로 돈다 */
@@ -96,12 +99,6 @@
   function jump(el) { if (W.stage && W.stage.scrollToEl) W.stage.scrollToEl(el, true); else el.scrollIntoView(); }
   /* 숨은 장으로 가야 하면 먼저 펼친다 */
   function reveal(el) { var art = el && el.closest && el.closest('.case'); if (art && el.closest('.case-more')) setOpen(art, true); }
-  function flash(el) {
-    if (!el || !el.classList) return;
-    el.classList.remove('flash-hit'); void el.offsetWidth; el.classList.add('flash-hit');
-    setTimeout(function () { el.classList.remove('flash-hit'); }, 2400);
-  }
-
   W.order.forEach(render);
 
   /* 버튼 */
@@ -146,16 +143,6 @@
       [].forEach.call(art.querySelectorAll('.chapter'), function (s) { io.observe(s); });
     });
   }
-
-  /* Receipts: 줄 하나가 링크 하나. 그 케이스로 올라가서 반짝인다 */
-  var rc = document.getElementById('mx');
-  if (rc) rc.addEventListener('click', function (e) {
-    var a = e.target.closest('a[data-case]'); if (!a) return;
-    var art = document.getElementById('case-' + a.getAttribute('data-case')); if (!art) return;
-    e.preventDefault();
-    if (W.stage && W.stage.scrollToEl) W.stage.scrollToEl(art); else art.scrollIntoView({ behavior: 'smooth' });
-    flash(art.querySelector('.case-fold') || art);
-  });
 
   document.dispatchEvent(new Event('cases:ready'));
 })();

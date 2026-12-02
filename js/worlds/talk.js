@@ -29,20 +29,20 @@
 
   /* ---------- 케이스 viz (BRIEF 사실 목록 안에서만) ---------- */
   var VIZ_EXAMPLE =
-    '<div class="viz tk-vz-ex" role="img" aria-label="예시. 작업 사진을 올리면 앱이 우와 이거 뭐야 하고 묻고, 블루투스 스피커 패키지야라고 답하면 그 말이 무슨 문제였나 칸에 들어갑니다.">' +
-      '<span class="tk-vz-l tk-vz-tag">EXAMPLE · 규칙 모드 · 샘플 작업</span>' +
-      '<div class="tk-vz-col tk-vz-shot"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" loading="lazy" decoding="async">' +
-        '<div class="tk-vz-call"><span class="tk-vz-react">오 새 작업이다</span><p class="tk-vz-q">우와, 이거 뭐야?</p><p class="tk-vz-a">블루투스 스피커 패키지야</p></div></div>' +
-      '<svg class="tk-vz-arrow" viewBox="0 0 96 24" aria-hidden="true"><path data-draw d="M2 12H88" fill="none" stroke="var(--ink)" stroke-width="1.2"/><path data-draw d="M80 5l8 7-8 7" fill="none" stroke="var(--ink)" stroke-width="1.2"/></svg>' +
-      '<div class="tk-vz-col tk-vz-doc">' + CELLS.map(function (c, i) {
-        return '<div class="tk-vz-cell' + (i ? '' : ' on') + '"><span class="tk-vz-l">0' + (i + 1) + ' ' + c + '</span>' +
-          (i ? '<i class="tk-vz-sk"></i><i class="tk-vz-sk s"></i>' : '<p class="tk-vz-s">블루투스 스피커 패키지야</p>') + '</div>';
-      }).join('') + '</div>' +
+    '<div class="viz tk-vz-ex" data-base-w="480" role="img" aria-label="예시. 작업 사진을 올리면 앱이 우와 이거 뭐야 하고 묻고, 블루투스 스피커 패키지야라고 답하면 그 말이 무슨 문제였나 칸에 들어갑니다.">' +
+      '<div class="tk-vz-in">' +
+        '<div class="tk-vz-col tk-vz-shot"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" loading="lazy" decoding="async">' +
+          '<p class="tk-vz-q">우와, 이거 뭐야?</p><p class="tk-vz-a">블루투스 스피커 패키지야</p></div>' +
+        '<div class="tk-vz-col tk-vz-doc">' + CELLS.map(function (c, i) {
+          return '<div class="tk-vz-cell' + (i ? '' : ' on') + '"><span class="tk-vz-k">' + c + '</span>' +
+            (i ? '<i class="tk-vz-sk"></i><i class="tk-vz-sk s"></i>' : '<p class="tk-vz-s">블루투스 스피커 패키지야</p>') + '</div>';
+        }).join('') + '</div>' +
+      '</div>' +
     '</div>';
   var VIZ_RULES = (function () {
     var rows = SIGNALS.map(function (s) { return [s.tag, s.words, s.order]; }).concat([['DEFAULT', '신호 없음', DEFAULT_ORDER]]);
     return '<div class="viz tk-vz-rules" role="img" aria-label="첫 답에 들어 있는 말에 따라 다음 질문 순서가 바뀝니다. 팀 작업이면 역할부터, 수업 과제면 힘든 점부터, 혼자 만든 거면 고른 이유부터 묻습니다.">' +
-      '<div class="tk-vz-rh"><span class="tk-vz-l">첫 답에서 찾는 말</span><span class="tk-vz-l">다음에 묻는 순서</span></div>' +
+      '<div class="tk-vz-rh"><span class="tk-vz-k">첫 답에서 찾는 말</span><span class="tk-vz-k">다음에 묻는 순서</span></div>' +
       rows.map(function (r) {
         return '<div class="tk-vz-row" data-fill><span class="tk-vz-sig"><span class="tk-vz-l">' + r[0] + '</span>' + r[1] + '</span>' +
           '<svg class="tk-vz-line" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true"><path data-draw d="M0 5H40" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>' +
@@ -70,16 +70,13 @@
           return '<div class="tkp-slot s' + i + '"><b>' + c + '</b>' + (i ? '<i></i><i class="s"></i>' : '<p>블루투스 스피커 패키지야</p>') + '</div>';
         }).join('') + '</div>' +
       '</div>' +
-      '<span class="home-strip">04 · 토크폴리오 · CLICK TO ENTER</span>' +
     '</div>';
 
   W.worlds.talk = {
     no: '04',
     title: '토크폴리오',
-    line: '작업 사진을 올리고 자랑하듯 말하면, 친구처럼 되물어서 포트폴리오 문장으로 정리해 줍니다.',
-    status: 'PROTOTYPE · AI 연결 모드 + 키 없는 체험 모드',
+    line: '작업 사진을 올리고 자랑하듯 말하면, 친구처럼 되물어서 포트폴리오 문장으로 정리해 줍니다. 창업 준비 중인 쉐어폴리오에 붙일 시제품이고, 쉐어폴리오 학생 설문에는 74명이 답했습니다.',
     live: false,
-    name: '토크폴리오 <small>창업 준비 중인 쉐어폴리오의 앱 · 실제 앱</small>',
     wall: WALL,
     home: HOME,
     preview: {
@@ -92,39 +89,11 @@
       ]
     },
 
-    /* SHELL의 FOUNDER 섹션(#founder)이 쓰는 데이터. DESIGN V5 문장 그대로, 숫자는 BRIEF 사실 목록 안에서만 */
-    founder: {
-      company: 'SHAREFOLIO',
-      status: '모두의창업 진행 중',
-      titleEn: "I'm building a company.",
-      title: '합격한 선배의 포트폴리오를 해설과 함께 봅니다',
-      steps: [
-        { k: 'PROBLEM', h: '볼 길은 없고, 정리는 귀찮다', p: '디자인 취준생은 합격한 포트폴리오를 볼 길이 거의 없고, 자기 작업을 포트폴리오 문장으로 정리하는 일은 귀찮습니다.' },
-        { k: 'SOLUTION', h: '선배의 포트폴리오와 해설, 그리고 Talkfolio', p: '쉐어폴리오는 합격한 선배의 실제 포트폴리오를 선배의 해설과 함께 보여 줍니다. 정리가 귀찮은 사람을 위해서는 자랑하듯 말하면 문장으로 정리해 주는 Talkfolio를 붙입니다.' },
-        { k: 'PROOF', h: '설문 74명, 현직자 19명', p: '학생 설문에서 74명이 답했고, 현직자 19명에게 연락했습니다. 랜딩 sharefolio.kr을 운영하고 있습니다.' },
-        { k: 'NOW', h: 'KU AI 창업경진대회 BM 1라운드 통과', p: '모두의창업을 진행하고 있고, KU AI 창업경진대회 비즈니스모델 1라운드를 통과했습니다.' },
-        { k: 'ROLE', h: '기획부터 개발까지 직접', p: '대표로서 기획, 디자인, 개발을 모두 맡고 있습니다.' }
-      ],
-      numbers: [
-        { value: 74, suffix: '명', label: '설문 응답' },
-        { value: 19, suffix: '명', label: '현직자 연락' }
-      ],
-      chips: ['KU AI 창업경진대회 BM 1R 통과', '모두의창업 진행 중'],
-      site: { href: 'https://sharefolio.kr', label: 'sharefolio.kr', img: 'img/sharefolio.png' },
-      links: [
-        { href: 'https://sharefolio.kr', label: 'sharefolio.kr ↗' },
-        { href: 'https://hongsemin.com', label: 'hongsemin.com ↗' },
-        { world: 'talk', href: '#talk', label: 'Talkfolio 써 보기 ↗' }
-      ]
-    },
-
     case: {
-      headline: '자랑하듯 말하면 포트폴리오 문장이 됩니다',
       meta: [
         ['ROLE', '대표 · 기획 · 디자인 · 개발'],
         ['PERIOD', '모두의창업 진행 중'],
-        ['STACK', 'Web · LLM 모드 + 규칙 모드'],
-        ['STATUS', 'PROTOTYPE']
+        ['STACK', 'Web · LLM 모드 + 규칙 모드']
       ],
       what: '작업을 자랑하듯 편하게 말하면 AI가 되물어서 포트폴리오에 쓸 문장으로 정리해 주는 앱 프로토타입입니다. 제가 대표로 기획과 개발을 맡은 창업 아이템 쉐어폴리오의 한 기능으로 만들고 있습니다.',
       chapters: [
@@ -179,7 +148,6 @@
       var appBody = h('div', { class: 'tk-br' }, [
         h('div', { class: 'tk-url' }, [
           h('span', { class: 'tk-url-f' }, [h('span', { class: 'tk-url-l', html: LOCK }), h('span', { class: 'tk-url-t' }, 'talkfolio · 실제 앱')]),
-          h('span', { class: 'tk-mode-c' }, [h('i'), h('b', {}, '체험 모드'), ' · AI 키 없이 규칙으로 답해요']),
           h('a', { class: 'tk-url-go', href: APP_SRC, target: '_blank', rel: 'noopener', 'data-cursor': 'OPEN ↗' }, '새 탭 ↗')
         ]),
         wrap
@@ -220,13 +188,8 @@
       /* ---------- 시작 안내 창 ---------- */
       var stepEls = [], cellN, note;
       var guideBody = h('div', { class: 'tk-gd' }, [
-        h('span', { class: 'tk-lab' }, 'TRY THE REAL APP'),
         h('h3', { class: 'tk-gd-h' }, '샘플 작업으로 바로 해 봅니다'),
-        h('p', { class: 'tk-gd-p' }, '왼쪽은 실제 Talkfolio 앱입니다. 제가 만든 블루투스 스피커 Dongle의 패키지 렌더를 샘플로 올려 두었어요.'),
-        h('figure', { class: 'tk-gd-fig' }, [
-          h('img', { src: SAMPLE_IMG, alt: '샘플 작업. 블루투스 스피커 Dongle 패키지 렌더', width: 720, height: 497, decoding: 'async' }),
-          h('figcaption', { class: 'tk-lab' }, 'SAMPLE · DONGLE PACKAGE')
-        ]),
+        h('p', { class: 'tk-gd-p' }, 'Talkfolio 창은 실제 앱의 사본입니다. 제가 만든 블루투스 스피커 Dongle의 패키지 렌더를 샘플로 올려 두었어요.'),
         h('ol', { class: 'tk-gd-steps' }, [
           ['자랑 시작 누르기'],
           ['질문에 한 줄씩 답하기'],

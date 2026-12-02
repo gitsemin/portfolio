@@ -16,8 +16,6 @@
 .world-cover{position:absolute;inset:0;z-index:60;pointer-events:none;background:var(--paper-2)}
 .world-cover .home{position:absolute;inset:0;--mw:100vw}
 .world-cover.wall{display:grid;place-items:center;background:var(--wall)}
-.wc-name{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8);padding:8px 14px;border:1px solid rgba(255,255,255,.25);border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.world-flash{position:fixed;z-index:79;pointer-events:none;background:var(--signal);opacity:0;mix-blend-mode:normal}
 
 /* ---------- 세계 바 ---------- */
 .world-bar{position:relative;z-index:20;flex:0 0 52px;height:52px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 8px 0 4px;background:var(--ink);color:var(--paper)}
@@ -32,7 +30,6 @@
 .back-btn:focus:not(:focus-visible){outline:none}
 .back-btn .arr{display:inline-block;transition:transform .3s var(--ease-out)}
 .world-name{display:flex;align-items:baseline;gap:12px;min-width:0;white-space:nowrap;overflow:hidden;font-size:15px;font-weight:650;letter-spacing:-.01em}
-.world-name .wn-no{font-family:var(--f-mono);font-size:11.5px;font-weight:500;letter-spacing:.08em;color:var(--signal)}
 .world-name small{font-size:12.5px;font-weight:450;color:var(--d-mute);margin-left:8px}
 .wb-icon{width:44px;display:grid;place-items:center;font-family:var(--f-mono)!important;font-size:13px!important;border-radius:2px}
 .wb-icon:hover{background:rgba(238,236,231,.08)}
@@ -43,7 +40,9 @@
 .info-btn:hover{border-color:var(--paper)!important}
 .info-btn .mono{font-family:var(--f-mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;opacity:.75}
 .info-btn[aria-expanded=true]{background:var(--paper)!important;color:var(--ink)!important}
-.world-body{position:relative;flex:1;min-height:0;overflow:clip}
+.world-body{position:relative;flex:1;min-height:0;overflow:clip;transition:padding-top .4s var(--ease-out)}
+/* 한 줄 안내 띠가 떠 있는 동안 세계 첫 줄이 그 밑에 숨지 않게 (V3.1 항목 19) */
+.world:has(> .coach-intro:not(.out)) .world-body{padding-top:40px}
 /* overflow:clip은 스크롤 영역이 아니라서 scrollIntoView가 세계 전체를 밀어 올리지 못한다 */
 @supports not (overflow:clip){.world,.world-body,.vd,.vwin{overflow:hidden}}
 
@@ -152,7 +151,7 @@
 
 /* ---------- 토스트 ---------- */
 .toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);z-index:75;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 16px;
-  font-family:var(--f-mono);font-size:12px;letter-spacing:.02em;white-space:nowrap;box-shadow:0 10px 30px -8px rgba(0,0,0,.35);animation:toastIn .35s var(--ease-out)}
+  font-family:var(--f-sans);font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 10px 30px -8px rgba(0,0,0,.35);animation:toastIn .35s var(--ease-out)}
 .toast i{width:6px;height:6px;border-radius:50%;background:var(--signal)}
 .toast.out{opacity:0;transition:opacity .3s}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-8px)}}
@@ -172,8 +171,9 @@
   .back-btn{padding:0 8px}
   .coach-intro{white-space:normal;height:auto;padding:10px 16px;font-size:13.5px;line-height:1.45}
   .coach-intro.out{height:0;padding-block:0}
+  .world:has(> .coach-intro:not(.out)) .world-body{padding-top:62px}
 }
-@media (max-width:420px){.world-name .wn-no{display:none}.wb-txt{padding:0 6px;font-size:12.5px!important}.info-btn{padding:0 10px!important;font-size:12.5px!important;margin-left:2px}.world-name{font-size:13px}.ev-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-m:nth-child(3){padding-left:0;border-left:0}.ev-m:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:420px){.wb-txt{padding:0 6px;font-size:12.5px!important}.info-btn{padding:0 10px!important;font-size:12.5px!important;margin-left:2px}.world-name{font-size:13px}.ev-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-m:nth-child(3){padding-left:0;border-left:0}.ev-m:nth-child(n+3){border-top:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){
   .coach-ring{animation:none}
   .world-info,.world-info.open{transition:none}

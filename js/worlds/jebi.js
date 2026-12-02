@@ -151,7 +151,7 @@
       var s = B.fortuneSlip('오늘의 운세 쪽지', FORTUNE_TEXT);
       if (onClose) s.appendChild(h('button', { type: 'button', class: 'x', 'aria-label': '쪽지 닫기', onclick: onClose }, '×'));
       wrap.appendChild(s);
-      wrap.appendChild(h('p', { class: 'jb-slip-src mono' }, '2026.12.02 실제 쪽지에서 옮긴 줄만 · 사주 근거 줄은 뺌'));
+      wrap.appendChild(h('p', { class: 'jb-slip-src' }, '2026.12.02 실제 쪽지에서 옮긴 줄만, 사주 근거 줄은 뺐습니다'));
     });
     return wrap;
   }
@@ -163,14 +163,14 @@
     var cv = h('canvas', { class: 'jb-cv', role: 'img', 'aria-label': o.label || '제비. 누르면 반응하고, 누른 채 문지르면 쓰다듬어집니다' });
     var live = h('p', { class: 'sr-only', 'aria-live': 'polite' });
     host.appendChild(cv); host.appendChild(live);
-    var bird = null, dead = false, listeners = [], queued = [];
+    var bird = null, dead = false, listeners = [], queued = [], lastX = 0.5;
     function emit(n) { listeners.slice().forEach(function (f) { f(n); }); }
     function start(B) {
       if (dead || bird) return;
       if (!cv.clientHeight) { T.t(function () { start(B); }, 120); return; }
       bird = B.create(cv, {
         scale: o.scale ? o.scale(cv) : Math.max(1, Math.min(2.6, cv.clientHeight / 130)),
-        t: o.t, facing: o.facing, walk: o.walk, rare: o.rare, chatter: o.chatter,
+        t: o.t, facing: o.facing, walk: o.walk, rare: o.rare, chatter: o.chatter, blush: o.blush, floorFrac: o.floorFrac,
         onSay: function (t) { live.textContent = t; }, onEvent: emit
       });
       if (o.scene) bird.setScene(o.scene);
@@ -181,9 +181,14 @@
     function use(f) { if (bird) f(bird); else queued.push(f); }
     var ro = window.ResizeObserver ? new ResizeObserver(function () { if (bird) bird.resize(); }) : null;
     if (ro) ro.observe(cv);
+    host._jb = function () { return bird; };   // 검사용: 새 상태와 위치
     return {
       cv: cv, use: use, on: function (f) { listeners.push(f); },
-      feed: function () { use(function (b) { b.feed(); }); emit('feed'); },
+      /* 간식은 매번 다른 자리(폭 15–85%)에 떨어지고, 새는 위젯 코드 그대로 날아가 먹는다 */
+      feed: function () {
+        use(function (b) { var x; do { x = 0.15 + Math.random() * 0.7; } while (Math.abs(x - lastX) < 0.12); lastX = x; b.feed(x); });
+        emit('feed');
+      },
       dance: function (ms) { use(function (b) { b.dance(ms || 9000); }); emit('dance'); },
       pet: function () { use(function (b) { b.pet(2600); }); emit('pet'); },
       poke: function () { use(function (b) { b.poke(); }); emit('poke'); },
@@ -198,7 +203,7 @@
   }
   function sceneRow(onPick, cls) {
     var note = h('span', { class: 'jb-sc-note' }, SCENES[0].note);
-    var row = h('div', { class: 'jb-scenes ' + (cls || ''), role: 'group', 'aria-label': '날짜 바꿔 보기' }, [h('span', { class: 'jb-sc-l mono' }, '날짜 바꿔 보기')].concat(SCENES.map(function (s, i) {
+    var row = h('div', { class: 'jb-scenes ' + (cls || ''), role: 'group', 'aria-label': '날짜 바꿔 보기' }, [h('span', { class: 'jb-sc-l' }, '날짜 바꿔 보기')].concat(SCENES.map(function (s, i) {
       return h('button', { type: 'button', class: 'jb-sc' + (i ? '' : ' on'), 'aria-pressed': i ? 'false' : 'true', 'data-sc': s.id, onclick: function () {
         [].forEach.call(row.querySelectorAll('.jb-sc'), function (b) { b.classList.toggle('on', b === this); b.setAttribute('aria-pressed', b === this ? 'true' : 'false'); }, this);
         note.textContent = s.note; onPick(s);
@@ -239,7 +244,26 @@
   var VIZ_LAB = '<figure class="jb-lab">' +
     '<div class="jb-lab-stage" data-jb-live="lab"></div>' +
     '<div class="jb-swatch" aria-label="새의 색"><span style="--c:#3b322b">선 #3B322B</span><span style="--c:#f8f5ef">몸 #F8F5EF</span><span style="--c:#f5b273">부리·발 #F5B273</span></div>' +
-    '<figcaption class="mono"><span>실제 바탕화면 위젯의 그림·동작 코드를 그대로 가져와 그린 새</span><span>새를 톡 누르거나 문질러 보세요</span></figcaption></figure>';
+    '<figcaption>실제 위젯의 그림·동작 코드로 그린 새입니다. 톡 누르거나 문질러 보세요.</figcaption></figure>';
+
+  /* 동작 디렉션: 제비-비하인드.md 1-부록 '표정·모션'·'캐릭터' 원문(날짜는 기록 기준), 고친 기록은 1장 (b) */
+  var DIRECT = [
+    { mv: 'dance', label: '노래 틀기', date: '2026.09.10', q: '비트타는게 약간 위아래로 까딱까딱 느낌이었음 좋겠어 좀 쫀득하게 까딱.',
+      fix: '다음 날(09.11) 완성본을 보고 "박자 너무 잘탄다 너무 귀여워!!"' },
+    { mv: 'fly', label: '날기', date: '2026.09.11', q: '날때 발이 약간 진행방향 반대쪽으로 떨어지며 펴지게. 투명 발목이 있다고 생각해야함.',
+      fix: '따로 한 번 더: "아래로 내려가면서 날 때 날갯짓을 안 하니 부자연스럽다"' },
+    { mv: 'loaf', label: '식빵 자세', date: '2026.09.10', q: '식빵될때 머리는 너무 눌리지 않았으면 한다 다만 아래로 내리는 방식으로 부피 줄이기. 몸은 찌부돼도 됨.',
+      fix: '09.09 "마우스 비켜주는 배려" → 09.10 이 규칙 → 09.11 움직임 전체를 고칠 때도 식빵은 그대로 → 11.01 잘 때는 60~70%만' },
+    { mv: 'feed', label: '간식 먹기', date: '2026.10.04', q: '그냥 이런 모든 규칙적이고 프로그램적인 움직임이 사실 마음에 안들어 실제 새같은 느낌을 원해.',
+      fix: '09.15 부리가 까매짐 → 09.22 벌릴 때만 키움 → 09.28 부리 벌리는 곳 14군데를 빼고 몸짓으로 → 10.04 먹으러 가는 길' }
+  ];
+  var DIRECT_LIST = '<ol class="jb-dir">' + DIRECT.map(function (d) {
+    return '<li><time>' + d.date + '</time><blockquote>' + W.esc(d.q) + '</blockquote><p>' + W.esc(d.fix) + '</p>' +
+      '<button type="button" class="jb-dir-play" data-mv="' + d.mv + '">▶ ' + d.label + ' 보기</button></li>';
+  }).join('') + '</ol>';
+  var VIZ_DIRECT = '<figure class="jb-lab jb-direct">' +
+    '<div class="jb-lab-stage" data-jb-live="direct"></div>' +
+    '<figcaption>왼쪽 동작을 누르면 위젯 코드 그대로 재생합니다. 식빵은 새 위에 커서를 올려도 됩니다.</figcaption></figure>';
 
   var VIZ_BIRDLOG = '<ol class="jb-steps">' +
     '<li><span class="mono">09.10</span><b>타원 몇 개</b><p>첫 설계는 "도형 먼저, 나중에 픽셀 아트"였습니다.</p></li>' +
@@ -251,7 +275,7 @@
   var VIZ_PROPS = '<figure class="jb-lab jb-props">' +
     '<div class="jb-lab-stage" data-jb-live="props"></div>' +
     '<div class="jb-props-q" data-jb-props-q></div>' +
-    '<figcaption class="mono"><span>소품은 실제 위젯의 날짜 조건과 그림을 그대로 씁니다</span><span>날짜를 눌러 보세요</span></figcaption></figure>';
+    '<figcaption>소품은 실제 위젯의 날짜 조건과 그림을 그대로 씁니다. 날짜를 눌러 보세요.</figcaption></figure>';
   /* 날짜별로 무엇이 바뀌었고 왜인지 한 문장씩 (대화 원문은 옮기지 않는다) */
   function pn(t) { return '<p class="jb-props-n">' + t + '</p>'; }
   var PROP_QUOTES = {
@@ -275,19 +299,19 @@
     '<tr><td>혼잣말 #224</td><td>5</td><td>C + D</td></tr>' +
     '<tr><td>상세 창 #160</td><td>배치 3</td><td>B, 디자이너 추천과 다름</td></tr>' +
     '</tbody></table>' +
-    '<div class="jb-mut"><p class="mono">#224 혼잣말 말풍선, 최종</p>' +
+    '<div class="jb-mut"><p class="jb-mut-h">혼잣말 말풍선 #224, 최종</p>' +
     '<div class="jb-mut-row"><span class="m-sfx">(휘잉)</span><small>효과음은 글자만</small></div>' +
     '<div class="jb-mut-row"><span class="m-pill">여가 내 자리</span><small>보통 혼잣말은 테 없는 알약</small></div>' +
     '<div class="jb-mut-row"><span class="m-ai">반듯한 도안을 묵묵히 매만지는 모양새가 참 보기 좋더라꼬예</span><small>AI 혼잣말과 알림은 원래 말풍선</small></div></div>' +
     '</div>';
 
   var VIZ_VOICE = '<div class="jb-voice">' +
-    '<figure class="jb-vc"><figcaption class="mono">운세 쪽지 · fortune-slip.ts가 그린 실제 쪽지</figcaption><div class="jb-vc-slip" data-jb-live="slip"></div></figure>' +
-    '<figure class="jb-vc"><figcaption class="mono">AI 혼잣말 · 위젯 로그 원문</figcaption>' +
+    '<figure class="jb-vc"><figcaption>운세 쪽지, 위젯 코드가 그린 실제 쪽지</figcaption><div class="jb-vc-slip" data-jb-live="slip"></div></figure>' +
+    '<figure class="jb-vc"><figcaption>AI 혼잣말, 위젯 로그 원문</figcaption>' +
     '<p class="jb-bub">입체 도안을 묵묵히 빚어가는 솜씨가 참 야무지디예<small>2026.11.30 22:53</small></p>' +
     '<p class="jb-bub">벌써 두 시가 넘었으니 둥지 찾아 가야지예 행님<small>2026.12.02 04:33, 실제로는 4시 33분</small></p>' +
     '<p class="jb-bub bad">한참 동안 도구 창을 붙잡고 코드를 짜고 계시네예 행님아파트 다 지어간다이거지예~<small>말끝이 늘어지다 잘린 답. 이 뒤로 잘린 답은 앞쪽의 온전한 문장만 건집니다</small></p></figure>' +
-    '<figure class="jb-vc"><figcaption class="mono">제비 일기 · 11월 27일과 28일 · 실제 일기, 파일 이름은 가림</figcaption>' +
+    '<figure class="jb-vc"><figcaption>제비 일기 11월 27일과 28일, 파일 이름은 가림</figcaption>' +
     '<blockquote>한글 창에 <span class="jb-redact" title="가림" role="img" aria-label="가림">가림</span> 파일이 최종v2에서 최종v4로 넘어가는 걸 나는 책상 모서리에서 하나하나 봤어예. 최종이라 해 놓고 또 최종이 붙는 게 웃기면서도 안쓰러웠네예.</blockquote>' +
     '<blockquote>(다음 날) …최종v7이라고 붙어 있는 걸 보고 나는 속으로 웃음이 났어예.</blockquote></figure>' +
     '</div>';
@@ -311,7 +335,7 @@
       '<div class="pv-bird"><canvas class="pv-cv" data-jb-live="home" aria-hidden="true"></canvas></div>' +
     '</div>' +
     '<div class="pv-task" aria-hidden="true"><i></i><i></i><span class="clock"></span></div>' +
-    '<span class="home-strip">01 · 제비서 · CLICK TO ENTER</span></div>';
+    '</div>';
 
   /* 홈 새: 미리보기 장면마다 말을 하거나 춤을 춘다 */
   var homeBird = null;
@@ -330,11 +354,31 @@
       });
     } else if (kind === 'slip') {
       el.appendChild(slipEl(null));
-    } else if (kind === 'lab') {
-      var st = makeStage(T, el, { t: 0.5, facing: -1, chatter: true });
-      el.appendChild(h('div', { class: 'jb-lab-acts' }, [
-        actBtn('feed', '간식 던지기', st.feed), actBtn('dance', '노래 틀기', function () { st.dance(8000); }), actBtn('pet', '쓰다듬기', st.pet)
-      ]));
+    } else if (kind === 'lab' || kind === 'direct') {
+      /* 놀이 캔버스: 바닥선은 캔버스 높이 80%, 간식 자리(폭 15–85%)에서도 새가 캔버스 밖으로 나가지 않는 크기, 볼 홍조는 그리지 않는다 */
+      var st = makeStage(T, el, { t: 0.5, facing: -1, chatter: kind === 'lab', blush: false, floorFrac: 0.2,
+        scale: function (cv) { return Math.max(1, Math.min(2.2, cv.clientHeight / 150, cv.clientWidth / 300)); } });
+      if (kind === 'lab') {
+        el.appendChild(h('div', { class: 'jb-lab-acts' }, [
+          actBtn('feed', '간식 던지기', st.feed), actBtn('dance', '노래 틀기', function () { st.dance(8000); }), actBtn('pet', '쓰다듬기', st.pet)
+        ]));
+      } else {
+        var ch = el.closest('.chapter') || el.parentNode, loafT = 0;
+        var play = function (mv) {
+          if (mv === 'dance') return st.dance(6000);
+          if (mv === 'feed') return st.feed();
+          st.use(function (b) {
+            var p = b.pos();
+            if (mv === 'fly') b.visit(p.w * (p.x / p.w < 0.5 ? 0.78 : 0.22), p.floor, true);
+            if (mv === 'loaf') {   // 커서를 새 위에 잠시 둔 것처럼: 식빵은 커서가 다가오면 납작해지는 동작이다
+              var r = st.cv.getBoundingClientRect(), ev = { clientX: r.left + p.x * p.s, clientY: r.top + (p.y - 30) * p.s, pointerId: 1, bubbles: false };
+              st.cv.dispatchEvent(new PointerEvent('pointermove', ev));
+              clearTimeout(loafT); loafT = T.t(function () { st.cv.dispatchEvent(new PointerEvent('pointerleave', ev)); }, 3200);
+            }
+          });
+        };
+        [].forEach.call(ch.querySelectorAll('[data-mv]'), function (b) { b.addEventListener('click', function () { play(b.getAttribute('data-mv')); }); });
+      }
     } else if (kind === 'props') {
       var sp = makeStage(T, el, { t: 0.5, facing: -1, walk: false, chatter: false, rare: false, label: '철 소품을 쓴 제비' });
       var qbox = el.parentNode.querySelector('[data-jb-props-q]');
@@ -355,7 +399,7 @@
   W.worlds.jebi = {
     no: '01',
     title: '제비서 · 제비',
-    line: '메신저에 "내일 3시 회의"처럼 쓰면 달력에 넣어 주고, 밤마다 내일 일정을 알려 주는 비서입니다. 바탕화면에는 밥 먹고 춤추는 새가 삽니다.',
+    line: '디스코드에 "내일 3시 회의"처럼 쓰면 구글 캘린더에 넣어 주고, 밤마다 다음 날 일정을 알려 주는 비서입니다. 바탕화면에는 밥 먹고 춤추는 새가 삽니다. 서버에서 늘 켜져 있어 2026년 9월부터 매일 쓰고 있고, 자동 테스트 2,486개가 고장을 먼저 잡아 줍니다.',
     status: '2026년 9월부터 매일 씀',
     live: true,
     name: '제비서 <small>개인 비서 봇 + 바탕화면 새</small>',
@@ -376,11 +420,9 @@
       }
     },
     case: {
-      headline: '말로 넣은 일정은 캘린더로 가고, 바탕화면에는 제가 그려 달라고 조른 새가 삽니다',
       meta: [
         ['ROLE', '기획 · 디자인 디렉션 · 개발 단독'],
-        ['PERIOD', '매일 사용 2026.09–'],
-        ['STATUS', 'LIVE']
+        ['STACK', 'TypeScript · Cloudflare Workers · Tauri · Canvas']
       ],
       what: '디스코드에 말로 쓰면 구글 캘린더에 일정이 들어가고, 밤마다 다음 날 브리핑이 오는 개인 비서 봇입니다. Windows 바탕화면에는 제비가 살면서 할 일과 마감을 짚어 주고, 밥을 먹고, 노래에 맞춰 춤을 추고, 운세 쪽지를 물어 옵니다.',
       chapters: [
@@ -392,6 +434,10 @@
           body: '<p>제비는 그림 파일이 아니라 캔버스 코드로 그려집니다. 그림은 따로 연 그림 세션이 맡았고, 저는 손그림과 조정 도구로 값을 직접 맞춰 넘겼습니다. 몸이 기울 때 선까지 눌리면 싸구려처럼 보여서, 몸을 눌러도 선 굵기는 그대로 두게 했습니다.</p>' +
             '<p>참고 동물은 앵무새로 정했습니다. 머리와 몸이 따로 움직이고, 동작이 끝나면 원래 자리로 돌아가지 않고 끝난 자리에 머뭅니다. 대기 11개, 가끔 하는 동작 29개, 반응 37개를 모션 플레이어로 하나씩 돌려 보며 고쳤습니다. 아래 새는 위젯 저장소의 코드를 그대로 묶어 온 것이라 실제 위젯과 똑같이 움직입니다.</p>',
           viz: VIZ_LAB + VIZ_BIRDLOG },
+        { id: 'direct', label: '동작은 제가 디렉션했습니다', crit: ['BUILD', 'AI-NATIVE'],
+          body: '<p>코드는 AI 세션이 짰지만, 동작 하나하나는 제가 모션 플레이어로 돌려 보고 말로 고쳐 달라고 했습니다. 아래는 그때 쓴 말 그대로이고, 날짜는 세션 기록 기준입니다.</p>' + DIRECT_LIST +
+            '<p>10월 4일에는 동작을 정하는 일을 팀에 넘겼습니다. "내가 어떤식으로 프로그래밍된건지 알고 보니까 제비가 너무 로봇같이 보이는 역효과가 있더라구"라는 이유였습니다.</p>',
+          viz: VIZ_DIRECT },
         { id: 'props', label: '철 소품과 깜짝 소품', crit: ['VALIDATE'],
           body: '<p>크리스마스에는 산타 모자, 핼러윈에는 호박 모자, 비가 오면 우산, 눈이 오면 머리에 눈이 쌓입니다. 깜짝 소품은 소리 없이, 화면을 가리지 않게 나오고, 작은 크기에서 잘못 읽힌 적이 있어 지금은 실제 크기로 한 번 더 검수합니다.</p>',
           viz: VIZ_PROPS },
@@ -485,7 +531,7 @@
           ])
         ])
       ]);
-      W.win(d, { id: 'cal', title: 'Google Calendar', icon: IC.cal, theme: 'light', x: '50%', y: '4%', w: '47.5%', h: '50%', cls: 'jb-cal', body: gc, mobileOrder: 3 });
+      W.win(d, { id: 'cal', title: 'Google Calendar', icon: IC.cal, theme: 'light', x: '50%', y: '12%', w: '47.5%', h: '43%', cls: 'jb-cal', body: gc, mobileOrder: 3 });
 
       function range(a, b) { var r = []; for (var i = a; i < b; i++) r.push(i); return r; }
       var nDays = 7;
@@ -550,9 +596,55 @@
         if (s.id !== 'today') stage.say(s.label === '눈' ? '눈 오네예' : '(주섬주섬)', null, 1800);
       })]);
       d.area.appendChild(home);
-      var stage = makeStage(T, perch, { t: 0.62, facing: -1, chatter: true, scale: function (cv) { return Math.max(1.15, Math.min(1.7, cv.clientHeight / 140)); } });
+      /* 새는 바탕화면 전체를 덮는 투명 캔버스(.jb-sky)에 산다: 작업표시줄 위 바닥을 걷고 통통 뛰고, 가끔 창 위나 패널 위로 날아가 앉는다.
+         캔버스는 클릭을 막지 않고(pointer-events:none), 새 몸통을 누를 때만 그 입력을 새가 받는다. 좁은 화면(.compact)에서는 패널 옆 칸에 산다 */
+      var sky = h('div', { class: 'jb-sky' });
+      d.area.appendChild(sky);
+      var stage = makeStage(T, sky, { t: 0.86, facing: -1, chatter: true, walk: true, scale: function () { return 1.3; } });
       stage.on(function (n) { if (n === 'eat-end') act('eat-end'); if (n === 'poke' || n === 'pet-start') act(n); });
       offs.push(function () { stage.destroy(); });
+      function placeBird() {
+        var host = d.el.classList.contains('compact') ? perch : sky;
+        if (stage.cv.parentNode !== host) { host.insertBefore(stage.cv, host.firstChild); stage.use(function (b) { b.resize(); }); }
+      }
+      placeBird();
+      /* 새 몸통 입력만 캔버스로 넘긴다. 몸통을 누르면 그 아래 창이나 단추는 그 클릭을 받지 않는다 */
+      var pressing = false;
+      var fwd = function (e) {
+        if (stage.cv.parentNode !== sky) return;
+        stage.use(function (b) {
+          var on = b.hit(e);
+          if (e.type === 'pointerdown') {
+            if (!on || e.button !== 0) return;
+            pressing = true; e.preventDefault(); e.stopPropagation();
+            d.area.addEventListener('click', function eat(c) { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true });
+          } else if (e.type === 'pointerup' || e.type === 'pointercancel') {
+            if (!pressing) return;
+            pressing = false;
+          } else if (e.type === 'pointermove') d.area.classList.toggle('jb-on-bird', on || pressing);
+          stage.cv.dispatchEvent(new PointerEvent(e.type, { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, button: e.button, buttons: e.buttons }));
+        });
+      };
+      ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { d.area.addEventListener(t, fwd, true); });
+      /* 8–15초마다 한 번: 창 위 모서리나 패널 위로 날아가 앉았다 돌아오거나, 바닥의 다른 자리로 옮겨 앉는다.
+         날기는 위젯의 '커서 찾아가기' 비행을 그대로 쓴다 */
+      function hopAround() {
+        T.t(hopAround, 8000 + Math.random() * 7000);
+        if (document.hidden || W.reduce || stage.cv.parentNode !== sky) return;
+        stage.use(function (b) {
+          var p = b.pos(), k = p.s, ar = sky.getBoundingClientRect(), spots = [];
+          var top = function (r, x) { spots.push({ x: (x - ar.left) / k, y: (r.top - ar.top) / k }); };
+          [].forEach.call(d.area.querySelectorAll('.vwin'), function (w) {
+            var r = w.getBoundingClientRect(); if (r.width < 160) return;
+            top(r, r.right - 48); top(r, r.left + 48);
+          });
+          var pr = panel.getBoundingClientRect(); top(pr, pr.left + pr.width * 0.7);
+          spots = spots.filter(function (s) { return s.y > 80 && s.y < p.floor - 40 && s.x > 40 && s.x < p.w - 40 && Math.abs(s.x - p.x) > 60; });
+          if (!spots.length || Math.random() < 0.4) return b.visit(p.w * (0.2 + Math.random() * 0.7), p.floor, true);
+          var s = W.pick(spots); b.visit(s.x, s.y);
+        });
+      }
+      T.t(hopAround, 5000);
       /* AI 혼잣말은 실제 로그 문장을 가끔 큰 말풍선으로 */
       var ai = 0;
       T.i(function () { if (!document.hidden && !pop) stage.say(AI_MUTTER[ai++ % AI_MUTTER.length], 'ai', 4600); }, 23000);

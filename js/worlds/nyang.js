@@ -95,7 +95,7 @@
       h('div', { class: 'pg-doc-paper', html:
         '<h3>3주차 과제: 회귀분석</h3><p class="memo">오늘 할 일 · ' + W.esc(goal) + '</p>' +
         '<p>1. mtcars 데이터에서 mpg를 wt로 설명하는 모형을 세우고 결과를 해석하시오.</p>' +
-        '<pre>fit &lt;- lm(mpg ~ wt, data = mtcars)\nsummary(fit)\n# 여기서부터 해석 쓰기</pre><p class="caret">|</p>' })
+        '<pre>fit &lt;- lm(mpg ~ wt, data = mtcars)\nsummary(fit)\n# TODO: interpret</pre><p class="caret">|</p>' })
     ]);
     if (id === 'search') return h('div', { class: 'pg-search', html:
       '<div class="q">R lm() 회귀분석</div>' +
@@ -295,12 +295,12 @@
     '<rect x="372" y="78" width="168" height="64" stroke="var(--signal)" stroke-width="1.5"/><rect x="636" y="88" width="220" height="44"/></g>' +
     '<g fill="none" stroke="var(--ink)" stroke-width="1"><path data-draw d="M204 38C290 38 290 104 366 104"/><path data-draw d="M204 110H366"/><path data-draw d="M204 182C290 182 290 116 366 116"/><path data-draw d="M540 110H630"/><path d="M624 105l6 5-6 5"/></g>' +
     '<text class="vz-t" x="18" y="43">지금 화면</text><text class="vz-t" x="18" y="115">최근 30분 창 기록</text><text class="vz-t" x="18" y="187">오늘 메모</text>' +
-    '<text class="vz-t" x="388" y="108">핑계 + 근거 판정</text><text class="vz-t vz-m" x="388" y="128">CLAUDE</text>' +
+    '<text class="vz-t" x="388" y="115">Claude가 근거 판정</text>' +
     '<text class="vz-t" x="650" y="115">필요한 만큼만 허용</text>' +
     '</svg>' +
     '<ol class="vz-tall ny-vt" aria-hidden="true">' +
     '<li class="multi"><span>지금 화면</span><span>최근 30분 창 기록</span><span>오늘 메모</span></li>' +
-    '<li class="hot"><span>핑계 + 근거 판정</span><em>CLAUDE</em></li>' +
+    '<li class="hot"><span>Claude가 근거 판정</span></li>' +
     '<li><span>필요한 만큼만 허용</span></li></ol>' +
     '</div>';
 
@@ -316,21 +316,21 @@
     '<circle data-orbit data-orbit-path="nyLoopPath" r="6" fill="var(--signal)" cx="515" cy="65"/>' +
     '<g fill="var(--case-bg,var(--paper))" stroke="var(--ink)" stroke-width="1"><rect x="370" y="14" width="120" height="32"/><rect x="520" y="134" width="132" height="32"/><rect x="370" y="254" width="120" height="32"/><rect x="208" y="134" width="132" height="32"/></g>' +
     '<g text-anchor="middle"><text class="vz-t" x="430" y="35">로그 쌓임</text><text class="vz-t" x="586" y="155">Claude가 읽음</text><text class="vz-t" x="430" y="275">오판 찾기</text><text class="vz-t" x="274" y="155">고침</text>' +
-    '<text class="vz-t vz-m" x="430" y="155">EVERY 5 MIN</text></g>' +
+    '<text class="vz-t vz-m" x="430" y="155">5분마다</text></g>' +
     dots12 +
     '<text class="vz-t" x="568" y="317">v0.10.70 독립 리뷰 한 번 · 고침 12건</text>' +
     '</svg>' +
     '<div class="vz-tall" aria-hidden="true">' +
     '<ol class="ny-vt loop"><li><span>로그 쌓임</span></li><li><span>Claude가 읽음</span></li><li><span>오판 찾기</span></li><li><span>고침</span></li></ol>' +
-    '<p class="ny-vt-back">EVERY 5 MIN · 다시 처음으로</p>' +
+    '<p class="ny-vt-back">5분마다 다시 처음으로</p>' +
     '<p class="ny-vt-dots"><span>' + dots12h + '</span>v0.10.70 독립 리뷰 한 번 · 고침 12건</p></div>' +
     '</div>';
 
   /* 1장: 실제 팝업을 케이스 안에서 살아 있게. 남은 시간은 진짜로 줄고, 끝나면 3.5초 뒤 처음으로 돌아간다. */
   var VIZ_CATCH =
     '<div class="viz ny-catch" role="group" aria-label="냥교수가 딴짓을 잡았을 때 띄우는 팝업을 실제 앱과 같은 모양으로 다시 그린 것. 남은 시간이 1초씩 줄고, 한 줄 설명을 보내거나 버튼을 누르면 고양이가 답합니다.">' +
-    '<div class="ny-catch-host"></div>' +
-    '<p class="ny-cap"><span class="ny-live">LIVE</span>실제 앱의 팝업을 같은 모양과 글꼴로 다시 그렸습니다. 남은 시간은 진짜로 줄고, 설명을 써서 보내면 근거 카드가 켜집니다.</p>' +
+    '<div class="ny-catch-host" data-base-w="460"></div>' +
+    '<p class="ny-cap">실제 앱의 팝업을 같은 모양으로 다시 그렸습니다. 설명을 써서 보내 보세요.</p>' +
     '</div>';
 
   function wireCatch() {
@@ -417,16 +417,16 @@
 
   var VIZ_EVO =
     '<div class="viz ny-evo" role="group" aria-label="도트 고양이가 바뀐 과정. 11월 13일 코드로 찍은 첫 픽셀 시안에서 털 색 세 가지 중 A 은회색을 골랐고, 같은 날 30×16 격자로, 11월 16일 40×22 격자로 다시 그렸습니다.">' +
-    '<div class="ny-evo-step ny-evo-draft"><p class="ny-evo-h"><b>01</b><span>11.13 07:42 · 첫 픽셀 시안</span><em>40×26 · 코드로 찍음</em></p>' +
+    '<div class="ny-evo-step ny-evo-draft"><p class="ny-evo-h"><span>11.13 07:42 · 첫 픽셀 시안</span><em>40×26 · 코드로 찍음</em></p>' +
     '<div class="ny-evo-pals">' + DRAFT_PALS.map(function (p, i) {
       return '<figure class="ny-pal' + (p.pick ? ' pick' : '') + '"><div class="ny-pal-cv"><canvas data-pal="' + i + '" data-mood="watch" width="160" height="104" aria-hidden="true"></canvas>' +
         '<canvas data-pal="' + i + '" data-mood="happy" width="80" height="52" aria-hidden="true"></canvas><canvas data-pal="' + i + '" data-mood="sulk" width="80" height="52" aria-hidden="true"></canvas></div>' +
         '<figcaption>' + p.name + (p.pick ? '<i>골랐음</i>' : '') + '</figcaption></figure>';
     }).join('') + '</div>' +
     '<blockquote class="ny-q"><p>“A 은회색”</p><cite>11.13 07:58 · 세민</cite></blockquote></div>' +
-    '<div class="ny-evo-step"><p class="ny-evo-h"><b>02</b><span>11.13 08:21 · 식빵 자세</span><em>30×16</em></p>' +
+    '<div class="ny-evo-step"><p class="ny-evo-h"><span>11.13 08:21 · 식빵 자세</span><em>30×16</em></p>' +
     '<div class="ny-evo-cat"><img src="' + SPR('watch', true) + '" alt="30×16 격자로 그린 예전 냥교수" width="30" height="16"></div></div>' +
-    '<div class="ny-evo-step now"><p class="ny-evo-h"><b>03</b><span>11.16 · 지금 그림</span><em>40×22 · 12색</em></p>' +
+    '<div class="ny-evo-step now"><p class="ny-evo-h"><span>11.16 · 지금 그림</span><em>40×22 · 12색</em></p>' +
     '<div class="ny-evo-cat"><img src="' + SPR('watch') + '" alt="40×22 격자로 다시 그린 지금 냥교수" width="40" height="22"></div></div>' +
     '</div>';
 
@@ -434,11 +434,11 @@
     '<div class="viz ny-faces" role="group" aria-label="도트 고양이 표정 9개와 깜빡임 프레임. 표정을 고르면 크게 보이고, 예전 30×16 그림과 표정마다 바뀌는 픽셀만 따로 볼 수 있습니다.">' +
     '<div class="ny-stage"><div class="ny-stage-cv"><img class="ny-big" src="' + SPR('watch') + '" alt="watch 표정" width="40" height="22"><img class="ny-big-layer" src="" alt="" hidden></div>' +
     '<div class="ny-stage-tools" role="group" aria-label="보기"><button type="button" class="ny-tg" data-tg="classic" aria-pressed="false">30×16 예전</button><button type="button" class="ny-tg" data-tg="layer" aria-pressed="false">바뀌는 픽셀만</button></div>' +
-    '<p class="ny-stage-lab"><b>WATCH</b><span>지켜봄</span><em>기본 얼굴. 5.4초마다 한 번 깜빡입니다</em></p></div>' +
+    '<p class="ny-stage-lab"><b>watch</b><span>지켜봄</span><em>기본 얼굴. 5.4초마다 한 번 깜빡입니다</em></p></div>' +
     '<div class="ny-grid">' + MOODS.map(function (m, i) {
-      return '<button type="button" class="ny-sw' + (i ? '' : ' on') + '" data-face="' + m[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '"><img src="' + SPR(m[0]) + '" alt="" width="40" height="22"><span><b>' + m[0].toUpperCase() + '</b>' + m[1] + '</span></button>';
+      return '<button type="button" class="ny-sw' + (i ? '' : ' on') + '" data-face="' + m[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '"><img src="' + SPR(m[0]) + '" alt="" width="40" height="22"><span><b>' + m[0] + '</b>' + m[1] + '</span></button>';
     }).join('') + '</div>' +
-    '<div class="ny-palrow"><span class="ny-palh">PALETTE · 12</span>' + Object.keys(PAL).map(function (k) {
+    '<div class="ny-palrow"><span class="ny-palh">색 12개</span>' + Object.keys(PAL).map(function (k) {
       return '<span class="ny-chipc" title="' + k + ' ' + PAL[k] + '"><i style="background:' + PAL[k] + '"></i>' + PAL[k].slice(1).toUpperCase() + '</span>';
     }).join('') + '</div>' +
     '</div>';
@@ -456,7 +456,7 @@
         fc.classList.toggle('is-classic', classic);
         fc.classList.toggle('is-layer', showLayer);
         lay.hidden = !showLayer; if (showLayer) lay.src = A + 'layer-' + cur + '.png';
-        lab.innerHTML = '<b>' + cur.toUpperCase() + '</b><span>' + m[1] + '</span><em>' + (showLayer ? 'watch 그림 위에 이 픽셀만 얹으면 ' + m[1] + ' 얼굴이 됩니다' : m[2]) + '</em>';
+        lab.innerHTML = '<b>' + cur + '</b><span>' + m[1] + '</span><em>' + (showLayer ? 'watch 그림 위에 이 픽셀만 얹으면 ' + m[1] + ' 얼굴이 됩니다' : m[2]) + '</em>';
       }
       function pick(b) {
         [].forEach.call(fc.querySelectorAll('.ny-sw'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
@@ -529,13 +529,12 @@
     '<div class="pv-cat">' + ['watch', 'hmm', 'think', 'stern', 'blink'].map(function (f) { return '<img class="f-' + f + '" src="' + SPR(f) + '" alt="">'; }).join('') + '</div>' +
     '</div>' +
     '<div class="pv-bar"><i></i><i></i><i></i><span class="clock"></span></div>' +
-    '</div><span class="home-strip">02 · 냥교수 · CLICK TO ENTER</span></div>';
+    '</div></div>';
 
   W.worlds.nyang = {
     no: '02',
     title: '냥교수',
-    line: '공부 중에 딴짓 창을 열면 바탕화면의 고양이가 알아채고 말을 겁니다.',
-    status: 'LIVE · WINDOWS · v0.11 · SINCE 2026.11',
+    line: '공부 중에 딴짓 창을 열면 바탕화면의 고양이가 알아채고 말을 겁니다. 공부할 때마다 제 컴퓨터에 켜 두고 매일 씁니다.',
     live: true,
     name: '냥교수 <small>딴짓을 보면 말을 거는 데스크톱 고양이</small>',
     wall: 'linear-gradient(160deg,#D9DEE4,#AEB7C1)',
@@ -551,19 +550,22 @@
     },
 
     case: {
-      headline: '딴짓인지는 Claude가 화면을 보고 판단합니다',
       meta: [
         ['ROLE', '기획 · 도트 디자인 · 개발 단독'],
         ['PERIOD', '2026.11.12–'],
-        ['STACK', 'Windows 앱 · Claude'],
-        ['STATUS', 'LIVE v0.11']
+        ['STACK', 'Windows 앱 · Claude']
       ],
       what: '작업표시줄 위에 사는 도트 고양이입니다. 공부 중에 딴짓 창을 열면 고양이가 알아채고 말을 겁니다. 그래도 계속 보고 있으면 탭을 닫거나 창을 내립니다.',
       chapters: [
         {
           id: 'what', label: '무엇을 하나', crit: ['AI-NATIVE'],
-          body: '<p>공부 중에 딴짓 창을 열면 고양이가 알아채고 말을 겁니다. 처음엔 표정으로, 다음엔 말풍선으로, 그래도 안 되면 팝업을 띄웁니다. 시간이 지나도 그대로면 탭을 닫거나 창을 내립니다.</p><p>같은 영상 사이트라도 강의인지 쇼츠인지는 화면을 봐야 알 수 있어서, 딴짓인지 아닌지는 정해 둔 목록 대신 AI(Claude)가 화면을 보고 판단하게 했습니다. 화면을 AI에게 보여 주는 프로그램이라 무엇을 보여 주지 않을지도 먼저 정했습니다. 창 제목을 먼저 보고 모자랄 때만 화면을 찍고, 비밀번호와 은행과 결제 창은 아예 찍지 않으며, 판정이 끝난 화면은 바로 지웁니다.</p>',
-          viz: VIZ_CATCH + VIZ_PIPE
+          body: '<p>고양이는 처음부터 화내지 않습니다. 처음엔 표정으로, 다음엔 말풍선으로, 그래도 안 되면 팝업을 띄웁니다. 시간이 지나도 그대로면 탭을 닫거나 창을 내립니다.</p>',
+          viz: VIZ_CATCH
+        },
+        {
+          id: 'judge', label: '판단은 Claude가', crit: ['AI-NATIVE'],
+          body: '<p>같은 영상 사이트라도 강의인지 쇼츠인지는 화면을 봐야 알 수 있어서, 딴짓인지 아닌지는 정해 둔 목록 대신 AI(Claude)가 화면을 보고 판단하게 했습니다. 화면을 AI에게 보여 주는 프로그램이라 무엇을 보여 주지 않을지도 먼저 정했습니다. 창 제목을 먼저 보고 모자랄 때만 화면을 찍고, 비밀번호와 은행과 결제 창은 아예 찍지 않으며, 판정이 끝난 화면은 바로 지웁니다.</p>',
+          viz: VIZ_PIPE
         },
         {
           id: 'excuse', label: '핑계를 듣는 법', crit: ['BUILD'],

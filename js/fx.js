@@ -5,6 +5,34 @@ var W = window.W = { worlds: {}, order: [] };
 
 W.reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+/* 도구마다 한 줄 캡션: 모니터 미리보기 기본 캡션, 케이스 목차 줄에 같이 쓴다 */
+W.CAPTION = {
+  jebi: '말로 일정을 넣으면 캘린더에 들어갑니다',
+  nyang: '딴짓 창을 띄우면 고양이가 알아채고 닫습니다',
+  dog: '공부 중에 SNS를 오래 보면 디스코드에서 짖습니다',
+  talk: '자랑하듯 말하면 포트폴리오 문장이 됩니다'
+};
+
+/* ---------- 목업 맞춤: 기준 폭으로 그리고, 칸이 좁으면 비율째 줄인다(줄바꿈이 깨지지 않게) ----------
+   W.fitMock(el[, baseW]) — baseW가 없으면 el의 data-base-w. el을 .fit-mock 상자로 감싸고 높이를 맞춘다. */
+W.fitMock = function (el, baseW) {
+  baseW = +baseW || +el.getAttribute('data-base-w');
+  if (!el || !baseW || el.parentNode && el.parentNode.classList.contains('fit-mock')) return null;
+  var box = document.createElement('div');
+  box.className = 'fit-mock';
+  el.parentNode.insertBefore(box, el); box.appendChild(el);
+  el.style.width = baseW + 'px'; el.style.maxWidth = 'none'; el.style.transformOrigin = '0 0';
+  function fit() {
+    var k = Math.min(1, box.clientWidth / baseW);
+    el.style.transform = k < 1 ? 'scale(' + k.toFixed(4) + ')' : '';
+    box.style.height = k < 1 ? Math.ceil(el.offsetHeight * k) + 'px' : '';
+  }
+  fit();
+  if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(box); ro.observe(el); return ro; }
+  window.addEventListener('resize', fit);
+  return null;
+};
+
 W.h = function (tag, attrs, kids) {
   var e = document.createElement(tag);
   for (var k in (attrs || {})) {

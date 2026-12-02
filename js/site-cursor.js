@@ -1,8 +1,8 @@
 /* 커서 인터랙션 (DESIGN V11). (pointer:fine)에서만.
-   - 10px 점 + [data-cursor] 위에서 72px 링 라벨 (다크 띠 위에서는 색 반전)
+   - [data-cursor](모니터 화면·디자인 이미지·스킬 카드)에서만 포인터 오른쪽 아래 22px에 알약 라벨. 점은 그리지 않는다(OS 커서와 둘이 되지 않게).
+     스크롤만 해서 포인터 아래가 바뀌어도 elementFromPoint로 다시 판정하고, 타깃이 없으면 바로 숨긴다.
    - 자석 버튼(.magnetic): 반경 80px 안에서 최대 8px 끌림, 글자는 절반
    - 카드 들림([data-lift]): 160px 안이면 거리 비례로 최대 6px 위로, 바로 위면 ±4° 기울기
-   - 푸터 워드마크: 커서 반경 160px만 신호색
    포인터 좌표는 pointermove에서 저장만 하고 rAF 하나에서 그린다. 터치에서는 아무것도 하지 않는다(정보는 버튼 글자·aria-label에 이미 있다). */
 'use strict';
 (function () {
@@ -13,12 +13,12 @@
   html.classList.add('has-cursor');
   var lab = cur.querySelector('span');
   cur.style.transform = 'translate(-100px,-100px)';
-  var mx = -100, my = -100, px = -100, py = -100, lastLab = '', lastDark = null, target = null, running = false;
+  var mx = -100, my = -100, px = -100, py = -100, lastLab = '', target = null, running = false;
   var mags = [], lifts = [];
   function collect() {
     mags = [].slice.call(document.querySelectorAll('.magnetic')).map(function (el) {
       var inner = el.querySelector('.mg-in');
-      if (!inner && (el.classList.contains('btn') || el.closest('.hdr-pill'))) {
+      if (!inner && el.classList.contains('btn')) {
         /* 글자를 감싸 절반만 따라오게 한다 */
         inner = document.createElement('span'); inner.className = 'mg-in';
         while (el.firstChild) inner.appendChild(el.firstChild);
@@ -36,21 +36,20 @@
     if (e.pointerType !== 'mouse') return;
     mx = e.clientX; my = e.clientY; target = e.target; wake();
   }, { passive: true });
-  document.addEventListener('pointerleave', function () { mx = my = -100; wake(); });
-  window.addEventListener('scroll', wake, { passive: true });
+  document.addEventListener('pointerleave', function () { mx = my = -100; target = null; wake(); });
+  /* 스크롤하면 포인터 아래 요소가 바뀐다: 그 자리에서 다시 고른다 */
+  window.addEventListener('scroll', function () { if (mx > -50) { target = document.elementFromPoint(mx, my); wake(); } }, { passive: true });
 
 
   function frame() {
     var busy = false;
-    px += (mx - px) * .24; py += (my - py) * .24;
-    if (Math.abs(mx - px) + Math.abs(my - py) > .1) busy = true;
+    /* 라벨은 포인터에 바로 붙는다(늦게 따라오면 OS 커서와 겹친다) */
+    px = mx; py = my;
     cur.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
     /* 라벨 */
     var t = target && target.closest ? target.closest('[data-cursor]') : null;
-    var l = t ? t.getAttribute('data-cursor') : '';
+    var l = t && !html.classList.contains('entering') ? t.getAttribute('data-cursor') : '';
     if (l !== lastLab) { lastLab = l; cur.classList.toggle('label', !!l); if (l) lab.textContent = l; }
-    var dk = !!(target && target.closest && target.closest('.dark'));
-    if (dk !== lastDark) { lastDark = dk; cur.classList.toggle('on-dark', dk); }
     /* 자석 */
     var open = W.stage && W.stage.open;
     mags.forEach(function (m) {
