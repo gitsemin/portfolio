@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>홍세민 · Working Index</title>
+<meta name="description" content="디자인을 공부하는 홍세민이 Claude Code로 만들어 매일 쓰는 도구들. 컴퓨터 화면 속으로 들어가 직접 써 볼 수 있습니다.">
+<meta name="theme-color" content="#EEECE7">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="preload" as="image" href="assets/3d/orange-star.webp" type="image/webp">
+<link rel="stylesheet" href="css/worlds/base.css">
+<link rel="stylesheet" href="css/worlds/jebi.css">
+<link rel="stylesheet" href="css/worlds/nyang.css">
+<link rel="stylesheet" href="css/worlds/dog.css">
+<link rel="stylesheet" href="css/worlds/talk.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230C0C0D'/%3E%3Crect x='20' y='20' width='6' height='6' fill='%23FF4D00'/%3E%3C/svg%3E">
+<script>try{if(location.hash||sessionStorage.getItem('semin.booted')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-boot')}catch(e){document.documentElement.classList.add('no-boot')}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="js/fx.js" defer></script>
+<script src="js/worlds/jebi.js" defer></script>
+<script src="js/worlds/nyang.js" defer></script>
+<script src="js/worlds/dog.js" defer></script>
+<script src="js/worlds/talk.js" defer></script>
+<script src="js/site-cases.js" defer></script>
+<script src="js/stage.js" defer></script>
+<script src="js/site-hero.js" defer></script>
+<script src="js/site-motion.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#cases">본문으로 건너뛰기</a>
+
+<!-- 부트: 세션당 한 번 -->
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-half top"></div><div class="boot-half bottom"></div>
+  <div class="boot-read">
+    <p class="mono">INDEXING WORK <span id="bootN">000</span> <span class="boot-to">→ 100</span></p>
+    <ul class="mono"><li>COMMITS 6,900+</li><li>TESTS 4,200+</li><li>TOOLS 20+</li></ul>
+  </div>
+</div>
+
+<header class="hdr" id="hdr">
+  <a class="hdr-id" href="#top" aria-label="맨 위로"><b>HONG SEMIN</b><span>/ WORKING INDEX</span></a>
+  <nav class="hdr-res" aria-label="화면 바로 가기" id="hdrRes"></nav>
+  <nav class="hdr-nav" aria-label="섹션">
+    <a href="#criteria">RECEIPTS</a><a href="#cases">CASES</a><a href="#method">METHOD</a><a href="skills.html">SKILLS</a>
+    <button class="hdr-sound" id="soundBtn" type="button" aria-pressed="false"><span class="sd-lbl">SOUND</span> <span id="soundState">OFF</span></button>
+  </nav>
+</header>
+<div class="hdr-under" aria-hidden="true"><i id="hdrUnder"></i></div>
+<div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+<main id="main">
+<!-- §1+§2 STAGE -->
+<section class="stage" id="stage" aria-label="작업 소개와 컴퓨터">
+  <div class="stage-pin" id="stagePin">
+    <span id="top"></span>
+    <div class="hero" id="hero">
+      <p class="kicker mono"><span>고려대 디자인조형학부 2학년</span><i></i><span>DESIGNER / AI-NATIVE BUILDER</span><i></i><span>SINCE 2026.07</span></p>
+      <p class="hero-en" lang="en">Tools I build <em>and live with.</em></p>
+      <div class="h1-wrap" id="h1Wrap">
+        <div class="glass glass-a" aria-hidden="true">
+          <span class="g g-pill"><img src="assets/3d/glass-pill.webp" alt="" width="560" height="484" decoding="async"></span>
+          <span class="g g-star"><img src="assets/3d/orange-star.webp" alt="" width="541" height="560" decoding="async"></span>
+        </div>
+        <h1 class="h-xl" id="heroTitle"><span class="ln">쓰는 도구는</span> <span class="ln">직접 만듭니다<em class="dot">.</em></span></h1>
+        <div class="dt-ov" id="dtOv" aria-hidden="true">
+          <div class="dt-measure"><i class="dt-tk"></i><i class="dt-ln"></i><span class="mono">H1 · PRETENDARD 820</span><i class="dt-ln"></i><i class="dt-tk"></i></div>
+          <div class="dt-sel"><i></i><i></i><i></i><i></i></div>
+          <div class="dt-cur"><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1.5l15 8.2-6.6 1.7-3.6 6.3z" fill="#0C0C0D" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Semin</span></div>
+        </div>
+      </div>
+      <p class="lead hero-lead">디자인을 공부하는 홍세민입니다. 2026년 7월부터 Claude Code로 생활에 필요한 도구를 만들어 매일 쓰고 있습니다. 그중 넷이 이 컴퓨터 안에 살고 있고, 화면을 누르면 그 안에 들어가 직접 써 볼 수 있습니다.</p>
+      <div class="hero-cta">
+        <button class="btn magnetic" id="heroEnter" type="button">화면 속으로 들어가기 <span class="arr" aria-hidden="true">↗</span></button>
+        <a class="btn ghost" href="#cases">케이스 스터디 읽기 <span class="arr" aria-hidden="true">↓</span></a>
+      </div>
+      <div class="glass glass-b" aria-hidden="true">
+        <span class="g g-spheres"><img src="assets/3d/spheres.webp" alt="" width="554" height="560" decoding="async"></span>
+        <span class="g g-cursor"><img src="assets/3d/glass-cursor.webp" alt="" width="466" height="560" decoding="async"></span>
+      </div>
+    </div>
+
+    <div class="residents" id="residents">
+      <p class="res-head mono"><span>RESIDENTS</span><i></i><span>이 컴퓨터에 사는 것</span></p>
+      <ol class="res-list" id="resList"></ol>
+    </div>
+
+    <div class="scene" id="scene" data-cursor="DRAG">
+      <div class="counter mono" id="counter" aria-live="polite"><span class="ct-roll"><span id="ctNum">01</span></span> / 04</div>
+      <div class="rig" id="rig">
+        <div class="monitor" id="monitor">
+          <div class="mon-back"></div>
+          <div class="mon-side l"></div><div class="mon-side r"></div>
+          <div class="bezel" id="bezel">
+            <div class="screen" id="screen">
+              <div class="slides" id="slides"></div>
+              <div class="glare"></div>
+              <div class="wipe"></div>
+              <button class="screen-hit" id="screenHit" type="button" aria-label="화면으로 들어가기" data-cursor="ENTER ↗"></button>
+            </div>
+          </div>
+          <div class="stand" aria-hidden="true"><i class="stand-shadow"></i><i class="stand-foot"></i><i class="stand-arm"></i></div>
+        </div>
+      </div>
+      <div class="floor"></div>
+      <p class="annot-m mono" id="annotM"></p>
+      <p class="stage-cap" id="stageCap" aria-live="polite"><span></span></p>
+    </div>
+
+    <svg class="annot" id="annot" aria-hidden="true">
+      <polyline id="an1" points=""/><polyline id="an2" points=""/><polyline id="an3" points=""/>
+    </svg>
+    <span class="annot-l mono" id="al1"></span><span class="annot-l mono" id="al2"></span><span class="annot-l mono" id="al3"></span>
+
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track"><span>COMMITS 6,900+ / AUTOMATED TESTS 4,200+ / TOOLS IN DAILY USE 20+ / BOT SERVER 24H / CLOUDFLARE WORKERS / ORACLE CLOUD DOCKER / WINDOWS DESKTOP / SHAREFOLIO.KR / BUILT WITH CLAUDE CODE /&nbsp;</span><span>COMMITS 6,900+ / AUTOMATED TESTS 4,200+ / TOOLS IN DAILY USE 20+ / BOT SERVER 24H / CLOUDFLARE WORKERS / ORACLE CLOUD DOCKER / WINDOWS DESKTOP / SHAREFOLIO.KR / BUILT WITH CLAUDE CODE /&nbsp;</span></div>
+    </div>
+    <div class="scroll-cue mono" aria-hidden="true">SCROLL<i></i></div>
+  </div>
+</section>
+
+<!-- §8 MATRIX -->
+<section class="matrix dark" id="criteria" aria-labelledby="critH">
+  <div class="wrap">
+    <div class="rh mono"><span>[02]</span><span>RECEIPTS</span><i></i><span>BUILD · PUBLISH · VALIDATE</span></div>
+    <h2 class="h-l split en" id="critH">Receipts<em class="dot">.</em></h2>
+    <p class="lead mx-lead">무엇을 만들었고, 어디에 올렸고, 누가 쓰는지를 표 하나에 모았습니다. 칸을 누르면 그 내용이 나오는 케이스 스터디로 내려갑니다.</p>
+    <div class="mx-filter" role="group" aria-label="기준 강조">
+      <button type="button" data-col="0" aria-pressed="false">AI-NATIVE</button><button type="button" data-col="1" aria-pressed="false">BUILD</button><button type="button" data-col="2" aria-pressed="false">PUBLISH</button><button type="button" data-col="3" aria-pressed="false">VALIDATE</button>
+    </div>
+    <div class="mx" id="mx" role="table" aria-label="프로젝트별 심사 기준 표">
+      <div class="mx-row mx-headrow" role="row"><span class="mx-corner" role="columnheader"></span><span class="mx-ch mono" role="columnheader" data-col="0">AI-NATIVE</span><span class="mx-ch mono" role="columnheader" data-col="1">BUILD</span><span class="mx-ch mono" role="columnheader" data-col="2">PUBLISH</span><span class="mx-ch mono" role="columnheader" data-col="3">VALIDATE</span></div>
+      <div class="mx-row" role="row" data-key="jebi"><span class="mx-rh" role="rowheader"><i class="mono">01</i>제비서 · 제비</span>
+        <button role="cell" data-col="0" data-crit="AI-NATIVE">문서·인수인계로 세션을 이어 개발</button><button role="cell" data-col="1" data-crit="BUILD">TypeScript · 테스트 2,486 · 커밋 4,291</button><button role="cell" data-col="2" data-crit="PUBLISH">Cloudflare Workers · Windows 위젯</button><button role="cell" data-col="3" data-crit="VALIDATE">2026.09부터 매일 사용</button></div>
+      <div class="mx-row" role="row" data-key="nyang"><span class="mx-rh" role="rowheader"><i class="mono">02</i>냥교수</span>
+        <button role="cell" data-col="0" data-crit="AI-NATIVE">판정을 Claude CLI가 함 · 5분 개선 루프</button><button role="cell" data-col="1" data-crit="BUILD">Python · pywebview · 커밋 242</button><button role="cell" data-col="2" data-crit="PUBLISH">Windows 앱 v0.11</button><button role="cell" data-col="3" data-crit="VALIDATE">독립 리뷰 12건 반영 · 매일 사용</button></div>
+      <div class="mx-row" role="row" data-key="dog"><span class="mx-rh" role="rowheader"><i class="mono">03</i>딴짓하면 짖는개</span>
+        <button role="cell" data-col="0" data-crit="AI-NATIVE">잡담 판정 LLM · 재현율 97%</button><button role="cell" data-col="1" data-crit="BUILD">Python · Pillow · 테스트 1,431</button><button role="cell" data-col="2" data-crit="PUBLISH">Oracle Cloud Docker 24H</button><button role="cell" data-col="3" data-crit="VALIDATE">친구 서버 여러 곳 · 요청 당일 배포</button></div>
+      <div class="mx-row" role="row" data-key="talk"><span class="mx-rh" role="rowheader"><i class="mono">04</i>토크폴리오</span>
+        <button role="cell" data-col="0" data-crit="AI-NATIVE">되묻는 AI · 키 없으면 규칙 모드</button><button role="cell" data-col="1" data-crit="BUILD">대표로 기획·개발</button><button role="cell" data-col="2" data-crit="PUBLISH">sharefolio.kr · hongsemin.com</button><button role="cell" data-col="3" data-crit="VALIDATE">설문 74 · 현직자 19 연락</button></div>
+      <div class="mx-row" role="row" data-key="site"><span class="mx-rh" role="rowheader"><i class="mono">00</i>이 사이트</span>
+        <button role="cell" data-col="0" data-crit="AI-NATIVE" data-href="#method">Claude Code로 제작</button><button role="cell" data-col="1" data-crit="BUILD" data-href="#about">빌드 없음 · 정적 파일</button><button role="cell" data-col="2" data-crit="PUBLISH" data-href="#runs">GitHub Pages</button><button role="cell" data-col="3" data-crit="VALIDATE" data-href="#about">Edge로 데스크톱·모바일 확인</button></div>
+    </div>
+    <div class="mx-acc" id="mxAcc"></div>
+    <dl class="mx-extra">
+      <div><dt class="mono">ORIGINALITY</dt><dd>화면을 읽고 판단하는 데스크톱 고양이, 마이크를 끈 시간으로 공부를 세는 방식처럼 제 생활에서 나온 규칙으로 만들었습니다.</dd></div>
+      <div><dt class="mono">BUILDER POTENTIAL</dt><dd>2026년 7월부터 20개가 넘는 도구를 만들어 지금도 쓰고 있습니다. 서버 봇, 서버리스, 데스크톱 앱, 웹을 가리지 않습니다.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- §3–§6 CASES -->
+<section class="cases" id="cases" aria-labelledby="casesH" tabindex="-1">
+  <div class="sec-intro wrap">
+    <div class="rh mono"><span>[03]</span><span>CASE STUDIES</span><i></i><span>BUILD → PUBLISH → VALIDATE</span></div>
+    <h2 class="h-l split" id="casesH">매일 돌아가는 네 가지</h2>
+    <p class="lead">위 컴퓨터 속 네 가지를 하나씩 풀어 씁니다. 무엇을 하는지, 만들면서 무엇을 정했는지, 어디서 돌아가는지, 누가 쓰는지 순서로 적었습니다.</p>
+  </div>
+  <div id="caseList"></div>
+</section>
+
+<!-- §7 METHOD -->
+<section class="method dark" id="method" aria-labelledby="methodH">
+  <div class="method-pin" id="methodPin">
+    <div class="method-head wrap">
+      <div class="rh mono"><span>[04]</span><span>HOW I BUILD WITH AI</span><i></i><span>THIS SITE TOO</span></div>
+      <h2 class="h-l split" id="methodH">AI는 제가 일하는 방식입니다</h2>
+      <p class="lead">도구 하나를 만들 때마다 같은 순서를 밟습니다. 이 순서를 Claude Code 스킬로 만들어 두고 다시 씁니다.</p>
+    </div>
+    <div class="method-view">
+      <div class="method-track" id="methodTrack">
+        <div class="m-line" aria-hidden="true"><i id="mLine"></i></div>
+        <ol class="m-steps">
+          <li class="m-step"><span class="m-node" aria-hidden="true"></span><span class="m-no mono">01</span><h3>문서 먼저</h3><p>동작 명세와 결정 기록을 먼저 씁니다. 방향이 바뀌면 코드보다 문서를 먼저 고칩니다.</p>
+            <svg class="m-fig" viewBox="0 0 200 90" aria-hidden="true"><rect x="10" y="8" width="62" height="76" fill="none"/><path d="M20 24h42M20 34h42M20 44h30M20 58h42M20 68h24"/><path class="sg" d="M88 46h40"/><path class="sg" d="M120 40l8 6-8 6" fill="none"/><rect x="138" y="22" width="52" height="48" fill="none"/><path d="M148 36h32M148 46h32M148 56h20"/></svg></li>
+          <li class="m-step"><span class="m-node" aria-hidden="true"></span><span class="m-no mono">02</span><h3>세션을 팀처럼</h3><p>리더 세션 하나와 담당 세션 여럿을 git worktree로 갈라 동시에 개발합니다. 이 방식을 멀티세션 팀 스킬로 직접 만들었습니다.</p>
+            <svg class="m-fig" viewBox="0 0 200 90" aria-hidden="true"><circle class="sgf" cx="16" cy="45" r="5"/><path d="M21 45 C60 45 60 15 90 15 H120 C150 15 150 45 184 45"/><path d="M21 45 H184"/><path d="M21 45 C60 45 60 75 90 75 H120 C150 75 150 45 184 45"/><circle cx="105" cy="15" r="3.5"/><circle cx="105" cy="45" r="3.5"/><circle cx="105" cy="75" r="3.5"/><circle class="sgf" cx="186" cy="45" r="5"/></svg></li>
+          <li class="m-step"><span class="m-node" aria-hidden="true"></span><span class="m-no mono">03</span><h3>인수인계</h3><p>세션이 바뀌어도 HANDOFF 문서를 읽고 바로 이어 갑니다.</p>
+            <svg class="m-fig" viewBox="0 0 200 90" aria-hidden="true"><rect x="10" y="20" width="56" height="50" fill="none"/><rect x="134" y="20" width="56" height="50" fill="none"/><rect class="sgs" x="82" y="30" width="36" height="30" fill="none"/><path d="M66 45h16M118 45h16"/><path d="M90 40h20M90 47h20M90 54h12"/></svg></li>
+          <li class="m-step"><span class="m-node" aria-hidden="true"></span><span class="m-no mono">04</span><h3>결과로 확인</h3><p>자동 테스트와 실제 화면 스크린샷으로 확인합니다. 주요 프로젝트의 자동 테스트는 4,200개가 넘습니다.</p>
+            <svg class="m-fig" viewBox="0 0 200 90" aria-hidden="true"><rect x="10" y="12" width="96" height="66" fill="none"/><path d="M10 24h96"/><circle cx="17" cy="18" r="1.6"/><circle cx="23" cy="18" r="1.6"/><path class="sg" d="M124 30l8 8 16-16M124 52l8 8 16-16"/><path d="M160 30h30M160 52h30"/></svg></li>
+          <li class="m-step"><span class="m-node" aria-hidden="true"></span><span class="m-no mono">05</span><h3>맞는 곳에 배포</h3><p>Cloudflare Workers, Oracle Cloud, Windows 바탕화면, 직접 운영하는 도메인에 올립니다.</p>
+            <svg class="m-fig" viewBox="0 0 200 90" aria-hidden="true"><circle class="sgf" cx="100" cy="45" r="6"/><path d="M100 45L30 14M100 45L170 14M100 45L30 76M100 45L170 76"/><rect x="14" y="6" width="22" height="16" fill="none"/><rect x="164" y="6" width="22" height="16" fill="none"/><rect x="14" y="68" width="22" height="16" fill="none"/><rect x="164" y="68" width="22" height="16" fill="none"/></svg></li>
+          <li class="m-step"><span class="m-node" aria-hidden="true"></span><span class="m-no mono">06</span><h3>매일 쓰며 고침</h3><p>제가 매일 쓰고 친구들도 쓰면서 나온 불편이 다음 버전이 됩니다.</p>
+            <svg class="m-fig" viewBox="0 0 200 90" aria-hidden="true"><path d="M40 45a28 28 0 1 1 8 20"/><path class="sg" d="M150 70 H40 V58" fill="none"/><path class="sg" d="M34 62l6-8 6 8" fill="none"/><path d="M150 20h40M150 32h28"/></svg></li>
+        </ol>
+        <p class="m-loop mono" aria-hidden="true"><span>06</span> → <span>01</span> 다시 처음으로</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §9 WHERE IT RUNS -->
+<section class="runs" id="runs" aria-labelledby="runsH">
+  <div class="wrap">
+    <div class="rh mono"><span>[05]</span><span>WHERE IT RUNS</span><i></i><span>LIVE</span></div>
+    <h2 class="h-l split" id="runsH">어디서 돌아가나</h2>
+    <div class="runs-map">
+      <svg class="runs-wires" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path data-draw d="M50 40 C50 4 30 4 30 40"/></svg>
+      <span class="wire-l mono" style="left:40%;top:2px" aria-hidden="true">SSH 터널</span>
+      <div class="runs-grid">
+        <article class="run"><p class="run-k mono"><i class="live" aria-hidden="true"></i>CLOUDFLARE WORKERS</p><h3>제비서</h3><ul><li>→ Google Calendar</li><li>→ Discord</li></ul></article>
+        <article class="run"><p class="run-k mono"><i class="live" aria-hidden="true"></i>ORACLE CLOUD · DOCKER · 24H</p><h3>딴짓하면 짖는개</h3><ul><li>친구들의 디스코드 공부방 여러 곳</li><li>← PC 감시 (ActivityWatch)</li></ul></article>
+        <article class="run run-hub"><p class="run-k mono"><i class="live" aria-hidden="true"></i>WINDOWS DESKTOP</p><h3>제비 위젯 · 냥교수</h3><ul><li>PC 감시 → SSH 터널</li><li>냥교수 → Claude CLI</li></ul><span class="run-node mono" aria-hidden="true">CLAUDE CLI · 구독</span></article>
+        <article class="run"><p class="run-k mono"><i class="live" aria-hidden="true"></i>WEB · DOMAINS</p><h3>쉐어폴리오</h3><ul><li><a href="https://sharefolio.kr" target="_blank" rel="noopener">sharefolio.kr ↗</a></li><li><a href="https://hongsemin.com" target="_blank" rel="noopener">hongsemin.com ↗</a></li><li>GitHub Pages (이 사이트)</li></ul></article>
+        <article class="run"><p class="run-k mono"><i class="live" aria-hidden="true"></i>REAL STORE</p><h3>스터디카페 예약 동기화</h3><ul><li>네이버 예약 ↔ 키오스크</li><li>룸 7개, 운영 중</li></ul></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- §10 INDEX -->
+<section class="idx" id="index" aria-labelledby="idxH">
+  <div class="wrap">
+    <div class="rh mono"><span>[06]</span><span>INDEX</span><i></i><span>20+ TOOLS</span></div>
+    <h2 class="h-l split" id="idxH">그 밖에 만들어 쓰는 것</h2>
+    <div class="big-stats">
+      <div><b data-count="6900" data-suffix="+">6,900+</b><span>주요 프로젝트 커밋</span></div>
+      <div><b data-count="4200" data-suffix="+">4,200+</b><span>자동 테스트</span></div>
+      <div><b data-count="20" data-suffix="+">20+</b><span>만들어 쓰는 도구</span></div>
+    </div>
+    <div class="idx-list" role="table" aria-label="그 밖의 도구 목록">
+      <div class="idx-row idx-headrow mono" role="row"><span role="columnheader">No.</span><span role="columnheader">이름</span><span role="columnheader">한 줄</span><span role="columnheader">상태 · 링크</span></div>
+      <div class="idx-row" role="row"><span class="i-no mono" role="cell">05</span><span class="i-name" role="cell">스터디카페 예약 동기화</span><span class="i-line" role="cell">실제 매장(룸 7개)의 네이버 예약과 키오스크를 자동으로 맞춥니다. 커밋 593, 테스트 370.</span><span class="i-st mono" role="cell"><i class="live" aria-hidden="true"></i>운영 중</span></div>
+      <a class="idx-row" role="row" href="demo/cooking-pomodoro/index.html" target="_blank" rel="noopener" data-cursor="OPEN ↗"><span class="i-no mono" role="cell">06</span><span class="i-name" role="cell">Cooking Pomodoro</span><span class="i-line" role="cell">집중한 시간이 요리가 되는 뽀모도로입니다.</span><span class="i-st mono" role="cell">demo/cooking-pomodoro/ ↗</span></a>
+      <a class="idx-row" role="row" href="demo/cursor-maker/index.html" target="_blank" rel="noopener" data-cursor="OPEN ↗"><span class="i-no mono" role="cell">07</span><span class="i-name" role="cell">내 커서 만들기</span><span class="i-line" role="cell">직접 그린 PNG를 윈도우 커서 세트로 바꿉니다.</span><span class="i-st mono" role="cell">demo/cursor-maker/ ↗</span></a>
+      <div class="idx-row" role="row"><span class="i-no mono" role="cell">08</span><span class="i-name" role="cell">강의자료 자동 정리</span><span class="i-line" role="cell">LMS 자료와 수업 녹음 스크립트를 과목 폴더로 정리합니다. 지인에게 exe로 나눠 썼습니다.</span><span class="i-st mono" role="cell">사용 중</span></div>
+      <div class="idx-row" role="row"><span class="i-no mono" role="cell">09</span><span class="i-name" role="cell">모닝 뮤직</span><span class="i-line" role="cell">아침에 정한 스피커로 음악 알람을 켭니다.</span><span class="i-st mono" role="cell">사용 중</span></div>
+      <div class="idx-row" role="row"><span class="i-no mono" role="cell">10</span><span class="i-name" role="cell">항공권 감시</span><span class="i-line" role="cell">매일 09시에 디스코드로 알려 줍니다.</span><span class="i-st mono" role="cell">사용 중</span></div>
+      <div class="idx-row" role="row"><span class="i-no mono" role="cell">11</span><span class="i-name" role="cell">메일 브리핑</span><span class="i-line" role="cell">받은 메일을 정리해 알려 줍니다.</span><span class="i-st mono" role="cell">사용 중</span></div>
+      <div class="idx-row" role="row"><span class="i-no mono" role="cell">12</span><span class="i-name" role="cell">과외 시험지 PDF</span><span class="i-line" role="cell">문제를 모아 시험지 형식 PDF로 만듭니다.</span><span class="i-st mono" role="cell">사용 중</span></div>
+      <a class="idx-row" role="row" href="skills.html" data-cursor="OPEN ↗"><span class="i-no mono" role="cell">13</span><span class="i-name" role="cell">Claude 스킬 묶음</span><span class="i-line" role="cell">대학봇, 6단계 발표 덱처럼 반복하는 일을 Claude Code가 따르는 절차서로 만들었습니다.</span><span class="i-st mono" role="cell">skills.html →</span></a>
+      <a class="idx-row" role="row" href="https://gitsemin.github.io/designproto/" target="_blank" rel="noopener" data-cursor="OPEN ↗"><span class="i-no mono" role="cell">14</span><span class="i-name" role="cell">디자인 프로토타이핑 과제</span><span class="i-line" role="cell">스크롤하면 램프가 돌아가는 3D 페이지 같은 수업 과제입니다.</span><span class="i-st mono" role="cell">gitsemin.github.io/designproto ↗</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- §11 ABOUT + COLOPHON -->
+<footer class="about dark" id="about" aria-labelledby="aboutH">
+  <div class="wrap about-grid">
+    <div class="about-me">
+      <div class="rh mono"><span>[07]</span><span>ABOUT</span><i></i><span>COLOPHON</span></div>
+      <h2 class="h-l" id="aboutH">홍세민</h2>
+      <p class="lead">고려대 디자인조형학부 2학년입니다. 2026년 7월부터 Claude Code로 제 생활에 필요한 도구를 하나씩 만들어 왔습니다. 위에 나온 것들은 지금도 매일 켜 두고 쓰고, 몇 개는 친구들의 공부방과 실제 매장에서 돌아가고 있습니다.</p>
+      <div class="big-links">
+        <a href="https://hongsemin.com" target="_blank" rel="noopener" data-cursor="OPEN ↗">hongsemin.com <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/gitsemin" target="_blank" rel="noopener" data-cursor="OPEN ↗">github.com/gitsemin <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="colophon mono">
+      <p class="co-h">COLOPHON</p>
+      <p class="co-lead">이 사이트도 Claude Code로 만들었습니다.</p>
+      <dl>
+        <div><dt>TYPE</dt><dd>Pretendard Variable, Instrument Serif, JetBrains Mono, Galmuri11(냥교수 안에서만)</dd></div>
+        <div><dt>MOTION</dt><dd>GSAP 3.12.5 + ScrollTrigger, Lenis 1.1.13</dd></div>
+        <div><dt>BUILD</dt><dd>없음. 정적 HTML, CSS, JS</dd></div>
+        <div><dt>CHECKED</dt><dd>Playwright(Edge)로 데스크톱과 모바일 화면을 찍어 확인</dd></div>
+        <div><dt>HOSTED</dt><dd>GitHub Pages</dd></div>
+        <div><dt>DEMOS</dt><dd>체험판은 브라우저 안에서만 돌아갑니다. 진짜는 캘린더, Claude, 디스코드에 붙어 있습니다.</dd></div>
+        <div><dt>KEYS</dt><dd>← → 화면 넘기기 · Enter 들어가기 · Esc 나오기 · G 격자</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="wordmark" id="wordmark" aria-hidden="true"><span>WORKING INDEX</span><span class="wm-lit">WORKING INDEX</span></div>
+</footer>
+
+<!-- 화면 속 세계 -->
+<div class="world" id="world" role="dialog" aria-modal="true" aria-labelledby="worldName" hidden>
+  <div class="world-bar">
+    <div class="wb-left"><button class="back-btn" id="backBtn" type="button"><span class="arr" aria-hidden="true">←</span><span class="lbl">INDEX</span><kbd>Esc</kbd></button></div>
+    <div class="world-name" id="worldName"></div>
+    <div class="wb-right">
+      <button class="wb-icon wb-nav" id="wPrev" type="button" aria-label="이전 화면">‹</button>
+      <button class="wb-icon wb-nav" id="wNext" type="button" aria-label="다음 화면">›</button>
+      <button class="wb-icon" id="helpBtn" type="button" aria-label="튜토리얼 다시 보기">?</button>
+      <button class="info-btn" id="infoBtn" type="button" aria-expanded="false" aria-controls="worldInfo">진짜는? <span class="mono">EVIDENCE</span></button>
+    </div>
+  </div>
+  <div class="world-body" id="worldBody"></div>
+  <aside class="world-info" id="worldInfo" aria-label="증거 서랍" tabindex="-1"></aside>
+</div>
+
+<!-- 증거 서랍(세계 없이 열 때) -->
+<div class="ev-solo" id="evSolo" hidden><div class="ev-scrim" data-close></div><aside class="world-info" id="evSoloInfo" aria-label="증거 서랍" tabindex="-1" role="dialog" aria-modal="true"></aside></div>
+
+<dialog class="lightbox" id="lightbox" aria-label="이미지 크게 보기"><form method="dialog"><button class="lb-x mono" aria-label="닫기">CLOSE ×</button></form><img alt=""><p class="mono lb-cap"></p></dialog>
+
+<div class="cursor" id="cursor" aria-hidden="true"><i></i><span></span></div>
+<div class="grid-ov" aria-hidden="true"><div class="wrap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홍세민 · 만들어 쓰는 것들</title>
+<meta name="description" content="Claude Code로 매일 쓰는 도구를 만들어 온 기록">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#fbf7f0; --card:#fffdf9; --ink:#2b2420; --sub:#6f6359; --line:#e9dfd2;
+  --accent:#e2683c; --accent-soft:#fbe3d6; --chip:#f3ece2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,sans-serif;line-height:1.65;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+header.top .name{font-weight:700;letter-spacing:-.01em}
+header.top nav a{margin-left:18px;color:var(--sub);text-decoration:none;font-size:15px}
+header.top nav a:hover{color:var(--ink)}
+
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;padding:48px 0 64px}
+.hero h1{font-size:clamp(30px,4.6vw,48px);line-height:1.25;letter-spacing:-.03em;margin:0 0 20px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--sub);font-size:17px;margin:0 0 12px;max-width:34em}
+.hero .cat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center}
+.hero .cat img{width:100%;max-width:360px;image-rendering:pixelated}
+.hero .cat .bubble{display:inline-block;margin-bottom:14px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px}
+.stats div{min-width:110px}
+.stats b{display:block;font-size:28px;letter-spacing:-.02em}
+.stats span{font-size:13px;color:var(--sub)}
+
+h2{font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
+.sec{padding:56px 0;border-top:1px solid var(--line)}
+.sec>.lead{color:var(--sub);margin:0 0 32px}
+
+.work{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px;margin-bottom:28px}
+.work.flip .shot{order:-1}
+.work>*,.hero>*{min-width:0}
+.shot .row img{max-width:46%;height:auto}
+.work h3{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+.work .kind{color:var(--accent);font-weight:600;font-size:14px;margin-bottom:14px}
+.work p{margin:0 0 12px}
+.work ul{margin:0 0 16px;padding-left:18px;color:var(--sub)}
+.work li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{background:var(--chip);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--sub)}
+.shot{margin:0;display:flex;flex-direction:column;gap:14px;align-items:center}
+.shot img{max-width:100%;border-radius:14px;border:1px solid var(--line);background:#fff}
+.shot img.px{image-rendering:pixelated;border:none;background:none}
+.shot .row{display:flex;gap:14px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.shot figcaption{font-size:13px;color:var(--sub);text-align:center}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;margin-right:8px;margin-top:4px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.btn:hover{opacity:.85}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.mini h4{margin:0 0 6px;font-size:17px}
+.mini p{margin:0;color:var(--sub);font-size:14.5px}
+.mini a{font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;display:inline-block;margin-top:10px}
+.play .mini{border-color:var(--accent-soft);background:#fff8f3}
+
+.how{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.how .mini p{font-size:15px}
+
+footer{padding:40px 0 60px;color:var(--sub);font-size:14px;border-top:1px solid var(--line)}
+footer a{margin-right:16px}
+
+@media (max-width:760px){
+  .hero,.work{grid-template-columns:1fr}
+  .work{padding:22px}
+  .work.flip .shot{order:0}
+  .hero{padding-top:20px}
+  header.top nav{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="name">홍세민</div>
+  <nav><a href="#works">대표작</a><a href="#play">바로 해 보기</a><a href="#more">그 밖에</a><a href="#how">일하는 방식</a></nav>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>필요한 건 직접 만들어서<br><em>매일 씁니다</em></h1>
+    <p>고려대 디자인조형학부 2학년이에요. 2026년 7월부터 Claude Code로 제 생활에 필요한 도구를 하나씩 만들어 왔어요.</p>
+    <p>공부하다 딴짓하면 잡아 주는 고양이, 친구들 디스코드 공부방을 지키는 강아지, 아침마다 일정을 알려 주는 비서 새처럼 지금도 매일 켜 두고 쓰는 것들이에요. 그중 몇 개는 친구들과 실제 매장에서도 쓰이고 있어요.</p>
+    <div class="stats">
+      <div><b>6,900+</b><span>주요 프로젝트 커밋</span></div>
+      <div><b>20+</b><span>만들어 쓰는 도구</span></div>
+      <div><b>4,200+</b><span>자동 테스트</span></div>
+    </div>
+  </div>
+  <div class="cat">
+    <div class="bubble">딴짓하면 탭 닫는다옹</div>
+    <img src="img/nyang-big.png" alt="안경 쓴 도트 고양이 냥교수">
+  </div>
+</section>
+
+<section class="sec" id="works">
+  <h2>대표작</h2>
+  <p class="lead">지금 실제로 돌아가고 있고, 제가 매일 쓰거나 다른 사람이 쓰고 있는 것들이에요.</p>
+
+  <article class="work">
+    <div>
+      <h3>냥교수</h3>
+      <div class="kind">딴짓을 잡아 주는 데스크톱 고양이 · Windows</div>
+      <p>화면 구석에 고양이가 앉아서, 제가 지금 띄운 창이 오늘 할 일과 관계있는지 Claude에게 물어봐요. 쇼츠를 넘기고 있으면 화면에 보이는 걸 그대로 짚으며 말을 걸고, 시간이 지나면 그 탭을 닫아요.</p>
+      <ul>
+        <li>핑계를 적으면 지금 화면과 최근 30분 창 기록을 함께 보고 믿을 만한지 판단해요. 받아 주면 그 일에 필요한 만큼만 시간을 줘요.</li>
+        <li>자리를 오래 비우면 불러 보고, 돌아오면 몇 분 비웠는지 알려 줘요.</li>
+        <li>비밀번호, 은행, 결제 창은 찍지 않고, 판정이 끝난 화면은 바로 지워요.</li>
+        <li>제가 쓰면서 남긴 기록을 Claude가 읽고 잘못 잡은 경우를 찾아 고치는 루프로 다듬고 있어요. 3주 동안 커밋 242개.</li>
+      </ul>
+      <div class="chips"><span>Python</span><span>pywebview</span><span>Claude CLI (구독, API 키 없음)</span><span>도트 그림 직접</span></div>
+    </div>
+    <figure class="shot">
+      <img src="img/nyang-catch.png" alt="딴짓이 걸렸을 때 뜨는 냥교수 팝업">
+      <figcaption>딴짓이 걸리면 뜨는 창. 핑계를 쓰거나 5분만 더 쉴 수 있어요.</figcaption>
+    </figure>
+  </article>
+
+  <article class="work flip">
+    <div>
+      <h3>딴짓하면 짖는개</h3>
+      <div class="kind">친구들과 쓰는 디스코드 공부방 봇 · 24시간 운영</div>
+      <p>음성 채널에서 다 같이 뽀모도로를 돌리는 봇이에요. 집중 시간에는 마이크를 꺼 주고 알림음으로 휴식을 알려요. 공부 중에 인스타를 1분 넘게 보면 강아지가 채널에서 그 사람을 부르며 짖어요.</p>
+      <ul>
+        <li>친구들 디스코드 서버 여러 곳에서 매일 쓰고 있어요. 요청이 오면 고쳐서 바로 배포해요.</li>
+        <li>주간 통계 카드, 약속 예약, 디데이, 20주 공부 잔디를 이미지로 그려 줘요.</li>
+        <li>채팅이 잡담으로 흐르면 AI가 판단해서 짧게 잔소리해요.</li>
+        <li>Oracle Cloud 무료 서버에 Docker로 올렸고, 자동 테스트 1,400개 이상으로 배포 전에 확인해요.</li>
+      </ul>
+      <div class="chips"><span>Python · discord.py</span><span>Oracle Cloud</span><span>Docker</span><span>Pillow</span><span>Gemini Flash Lite</span></div>
+    </div>
+    <figure class="shot">
+      <img src="img/studypot-week.png" alt="주간 공부 통계 카드" style="max-width:min(100%,420px)">
+      <figcaption>매주 월요일에 올라오는 통계 카드 (미리보기용 예시 데이터)</figcaption>
+    </figure>
+  </article>
+
+  <article class="work">
+    <div>
+      <h3>제비서와 제비</h3>
+      <div class="kind">제 일정을 챙기는 개인 비서 봇과 바탕화면 새 위젯</div>
+      <p>디스코드에 "내일 3시 팀 회의" 하고 말하면 구글 캘린더에 들어가고, 밤마다 다음 날 일정을 정리해서 알려 줘요. 화면 구석에는 제비라는 새가 앉아 있어서 할 일과 마감, 오늘의 운세 쪽지를 보여 줘요.</p>
+      <ul>
+        <li>2026년 9월부터 매일 쓰고 있어요. 커밋 4,291개, 자동 테스트 2,486개.</li>
+        <li>디스코드가 끊기면 캘린더에 경고 일정을 만들어서 놓치지 않게 했어요.</li>
+        <li>새 그림, 소품, 말풍선까지 직접 그리고 시안을 비교하며 다듬었어요.</li>
+      </ul>
+      <div class="chips"><span>TypeScript</span><span>Cloudflare Workers</span><span>Google Calendar API</span><span>Discord</span><span>Vitest</span></div>
+    </div>
+    <figure class="shot">
+      <div class="row">
+        <img src="img/jebi-bird.png" alt="빼빼로를 문 제비" style="width:150px;border:none;background:none">
+        <img src="img/jebi-fortune.png" alt="오늘의 운세 쪽지 패널" style="width:230px">
+      </div>
+      <figcaption>빼빼로데이에 빼빼로를 문 제비, 그리고 오늘의 운세 쪽지</figcaption>
+    </figure>
+  </article>
+
+  <article class="work flip">
+    <div>
+      <h3>쉐어폴리오</h3>
+      <div class="kind">창업 아이템 · 모두의창업 진행 중</div>
+      <p>디자인 취업을 준비하는 학생에게, 그 회사에 붙은 선배의 실제 포트폴리오를 선배의 해설과 함께 보여 주는 서비스예요. 학생 설문과 현직자 인터뷰로 수요를 확인하면서 만들고 있어요.</p>
+      <ul>
+        <li>랜딩 페이지를 Claude Code로 만들어 직접 도메인에 배포하고 운영하고 있어요.</li>
+        <li>자랑하듯 말하면 AI가 되물어서 포트폴리오 문장으로 정리해 주는 프로토타입(Talkfolio)도 만들었어요.</li>
+      </ul>
+      <a class="btn" href="https://sharefolio.kr" target="_blank" rel="noopener">sharefolio.kr</a>
+    </div>
+    <figure class="shot">
+      <img src="img/sharefolio.png" alt="쉐어폴리오 랜딩 페이지">
+    </figure>
+  </article>
+
+  <article class="work">
+    <div>
+      <h3>스터디카페 예약 동기화</h3>
+      <div class="kind">실제 매장에서 돌아가는 자동화</div>
+      <p>아는 분이 운영하는 스터디카페(룸 7개)에서 네이버 예약과 매장 키오스크 예약이 따로 놀아서 손으로 맞추고 있었어요. 두 쪽을 자동으로 맞춰 주는 프로그램을 만들어 지금 매장에서 쓰고 있어요.</p>
+      <ul>
+        <li>돈과 손님이 걸린 일이라 겹치는 예약과 취소를 꼼꼼히 다뤄요. 커밋 593개, 자동 테스트 370개.</li>
+        <li>매장 정보가 들어 있어 화면과 코드는 공개하지 않아요.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <div class="mini" style="width:100%;text-align:center;padding:36px 20px">
+        <div style="font-size:15px;color:var(--sub)">네이버 예약</div>
+        <div style="font-size:28px;margin:6px 0">⇅</div>
+        <div style="font-size:15px;color:var(--sub)">매장 키오스크</div>
+        <p style="margin-top:14px">새 예약, 변경, 취소를 양쪽에 맞춰요</p>
+      </div>
+    </figure>
+  </article>
+</section>
+
+<section class="sec play" id="play">
+  <h2>바로 해 보기</h2>
+  <p class="lead">설치 없이 브라우저에서 바로 열리는 것들이에요.</p>
+  <div class="grid">
+    <div class="mini">
+      <h4>Cooking Pomodoro</h4>
+      <p>집중한 시간이 요리가 되고, 하루 동안 만든 요리가 한 상으로 차려지는 뽀모도로 타이머.</p>
+      <a href="demo/cooking-pomodoro/" target="_blank" rel="noopener">열어 보기 →</a>
+    </div>
+    <div class="mini">
+      <h4>내 커서 만들기</h4>
+      <p>직접 그린 PNG를 윈도우 마우스 커서 세트로 바꿔 줘요. 템플릿을 받아 그리고, 넣고, 설치 파일을 받으면 끝.</p>
+      <a href="demo/cursor-maker/" target="_blank" rel="noopener">열어 보기 →</a>
+    </div>
+    <div class="mini">
+      <h4>디자인 프로토타이핑 과제</h4>
+      <p>수업에서 만든 웹 작업 모음. 스크롤하면 램프가 돌아가는 3D 페이지 등.</p>
+      <a href="https://gitsemin.github.io/designproto/" target="_blank" rel="noopener">열어 보기 →</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="more">
+  <h2>그 밖에 만들어 쓰는 것</h2>
+  <p class="lead">귀찮은 일이 생기면 일단 만들어 봐요.</p>
+  <div class="grid">
+    <div class="mini"><h4>강의자료 자동 정리</h4><p>학교 LMS 강의자료와 수업 녹음 스크립트를 매일 과목 폴더로 내려받아요. 친구들에게도 나눠 줬어요.</p></div>
+    <div class="mini"><h4>모닝 뮤직</h4><p>아침에 정한 스피커로 음악 알람을 틀어 주고, 설정은 폰 웹에서 바꿔요.</p></div>
+    <div class="mini"><h4>항공권 가격 감시</h4><p>매일 아침 클라우드에서 최저가와 특가를 찾아 디스코드로 알려 줘요.</p></div>
+    <div class="mini"><h4>메일 브리핑</h4><p>메일함을 읽기 전용으로 보고 중요한 것만 요약해서 보내 줘요.</p></div>
+    <div class="mini"><h4>과외 시험지 만들기</h4><p>작품별 기출 문항을 모아 수능 시험지처럼 2단 PDF로, 국어 본문은 필기용 PDF로 뽑아요.</p></div>
+    <div class="mini"><h4>대학 생활 Claude 스킬</h4><p>과목 진단, 교수님 기준 정리, 과제 착수 브리프, 발표 덱 제작까지 Claude가 따라 하는 절차로 묶었어요.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <h2>AI와 일하는 방식</h2>
+  <p class="lead">코드를 직접 치기보다 AI가 잘 일하도록 판을 짜는 데 시간을 써요.</p>
+  <div class="how">
+    <div class="mini"><h4>설계 문서가 먼저</h4><p>만들기 전에 동작 명세와 결정 기록을 먼저 쓰고, 방향이 바뀌면 코드보다 문서를 먼저 고쳐요. 세션이 바뀌어도 인수인계 문서를 읽고 바로 이어 가요.</p></div>
+    <div class="mini"><h4>여러 세션을 팀처럼</h4><p>큰 작업은 리더 세션 하나와 담당 세션 여럿으로 나누고, 세션마다 브랜치를 갈라 동시에 만들어요. 리더가 결과물을 검토하고 합쳐요.</p></div>
+    <div class="mini"><h4>테스트로 확인하고 직접 써 보기</h4><p>"됐다"는 말 대신 테스트 결과와 실제 화면으로 확인해요. 그리고 매일 직접 쓰면서 불편한 걸 바로 고쳐요.</p></div>
+  </div>
+</section>
+
+<footer>
+  <a href="https://hongsemin.com" target="_blank" rel="noopener">hongsemin.com</a>
+  <a href="https://github.com/gitsemin" target="_blank" rel="noopener">GitHub</a>
+  <div style="margin-top:10px">이 페이지도 Claude Code로 만들었어요.</div>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,345 @@
+/* 토크폴리오 / 쉐어폴리오
+ * 체험: 가상 macOS 데스크톱 위 브라우저 창에 실제 Talkfolio 앱 사본(demo/talkfolio/index.html#sample)을 iframe으로 띄운다.
+ * #sample이면 앱이 업로드 화면을 샘플 작업(Dongle 패키지 렌더)으로 채운 채 시작한다(demo/talkfolio/sample.js).
+ * 앱 안 상태와 버튼 위치는 앱이 postMessage로 알려 준다. file://에서도 같은 길로 돈다(iframe 안을 직접 읽지 않는다).
+ * 코치마크는 그 위치에 맞춘 투명 대리 요소(.tk-px)를 가리킨다. */
+'use strict';
+(function () {
+  var h = W.h;
+  var APP_SRC = 'demo/talkfolio/index.html#sample';
+  var APP_W = 1040, APP_H = 650;  /* 앱이 넓은 화면 배치(961px 이상, 높이 640 이상이면 한 화면에 맞춤)로 보이게 이 크기 이상으로 그리고 창에 맞게 줄인다 */
+  var MIN_SCALE = .8;            /* 이보다 작게 줄이면 글자가 읽히지 않는다. 그때는 높이 맞춤을 포기하고 앱 안에서 스크롤 */
+  var SAMPLE_IMG = 'assets/talk/dongle-box-720.webp';
+  var WALL = 'linear-gradient(160deg,#E9E6DF,#CFC9BE)';
+
+  /* 케이스 viz용 데이터. 실제 앱(demo/talkfolio/app.js)의 규칙 모드 순서와 같다. */
+  var SHORT = { role: '역할', constraint: '힘든 점', why: '고른 이유', iterate: '갈아엎기', change: '뿌듯한 데', again: '다시 한다면' };
+  var SIGNALS = [
+    { tag: 'TEAM', words: '팀 · 조별 · 같이', order: ['role', 'constraint', 'why', 'iterate', 'change', 'again'] },
+    { tag: 'CLASS', words: '과제 · 수업 · 공모', order: ['constraint', 'why', 'role', 'iterate', 'change', 'again'] },
+    { tag: 'SOLO', words: '혼자 · 취미 · 그냥', order: ['why', 'iterate', 'constraint', 'change', 'again', 'role'] }
+  ];
+  var DEFAULT_ORDER = ['role', 'constraint', 'why', 'iterate', 'change', 'again'];
+  var CELLS = ['무슨 문제였나', '어떤 제약과 결정', '무엇이 바뀌었나', '배운 것, 다시 한다면'];
+
+  /* ---------- 아이콘 ---------- */
+  var MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="tkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4A36"/><stop offset=".5" stop-color="#FF6B2B"/><stop offset="1" stop-color="#FFA04A"/></linearGradient></defs><rect width="24" height="24" rx="7" fill="url(#tkg)"/><ellipse cx="9" cy="11.6" rx="2" ry="3" fill="#1B0F0C"/><ellipse cx="15" cy="11.6" rx="2" ry="3" fill="#1B0F0C"/></svg>';
+  var LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1" fill="none" stroke="currentColor"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor"/></svg>';
+  var GUIDE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#FAFAF7" stroke="#0C0C0D" stroke-width="1.2"/><path d="M8 12.5l2.6 2.6L16 9.5" fill="none" stroke="#FF4D00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ---------- 케이스 viz (BRIEF 사실 목록 안에서만) ---------- */
+  var VIZ_EXAMPLE =
+    '<div class="viz tk-vz-ex" role="img" aria-label="예시. 작업 사진을 올리면 앱이 우와 이거 뭐야 하고 묻고, 블루투스 스피커 패키지야라고 답하면 그 말이 무슨 문제였나 칸에 들어갑니다.">' +
+      '<span class="tk-vz-l tk-vz-tag">EXAMPLE · 규칙 모드 · 샘플 작업</span>' +
+      '<div class="tk-vz-col tk-vz-shot"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" loading="lazy" decoding="async">' +
+        '<div class="tk-vz-call"><span class="tk-vz-react">오 새 작업이다</span><p class="tk-vz-q">우와, 이거 뭐야?</p><p class="tk-vz-a">블루투스 스피커 패키지야</p></div></div>' +
+      '<svg class="tk-vz-arrow" viewBox="0 0 96 24" aria-hidden="true"><path data-draw d="M2 12H88" fill="none" stroke="var(--ink)" stroke-width="1.2"/><path data-draw d="M80 5l8 7-8 7" fill="none" stroke="var(--ink)" stroke-width="1.2"/></svg>' +
+      '<div class="tk-vz-col tk-vz-doc">' + CELLS.map(function (c, i) {
+        return '<div class="tk-vz-cell' + (i ? '' : ' on') + '"><span class="tk-vz-l">0' + (i + 1) + ' ' + c + '</span>' +
+          (i ? '<i class="tk-vz-sk"></i><i class="tk-vz-sk s"></i>' : '<p class="tk-vz-s">블루투스 스피커 패키지야</p>') + '</div>';
+      }).join('') + '</div>' +
+    '</div>';
+  var VIZ_RULES = (function () {
+    var rows = SIGNALS.map(function (s) { return [s.tag, s.words, s.order]; }).concat([['DEFAULT', '신호 없음', DEFAULT_ORDER]]);
+    return '<div class="viz tk-vz-rules" role="img" aria-label="첫 답에 들어 있는 말에 따라 다음 질문 순서가 바뀝니다. 팀 작업이면 역할부터, 수업 과제면 힘든 점부터, 혼자 만든 거면 고른 이유부터 묻습니다.">' +
+      '<div class="tk-vz-rh"><span class="tk-vz-l">첫 답에서 찾는 말</span><span class="tk-vz-l">다음에 묻는 순서</span></div>' +
+      rows.map(function (r) {
+        return '<div class="tk-vz-row" data-fill><span class="tk-vz-sig"><span class="tk-vz-l">' + r[0] + '</span>' + r[1] + '</span>' +
+          '<svg class="tk-vz-line" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true"><path data-draw d="M0 5H40" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>' +
+          '<ol class="tk-vz-ord">' + r[2].map(function (k, j) { return '<li' + (j ? '' : ' class="first"') + '>' + SHORT[k] + '</li>'; }).join('') + '</ol></div>';
+      }).join('') +
+      '<p class="tk-vz-foot">모인 답은 문제, 결정, 결과, 배운 것 네 칸에 나뉘어 들어갑니다. 키가 없으면 말한 그대로 들어가고, AI를 연결하면 사진을 보고 되묻고 문장을 다듬습니다.</p></div>';
+  })();
+
+  /* ---------- 모니터 미리보기 (실제 앱의 "사진에 짚기" 화면을 따라 그린 축소판) ---------- */
+  var HOME =
+    '<div class="home talk">' +
+      '<div class="pv-cam">' +
+        '<div class="tkp-top"><i class="tkp-mk"></i><b>Talkfolio</b><span class="tkp-sp"></span><span class="tkp-pill">규칙 기반</span></div>' +
+        '<div class="tkp-stage">' +
+          '<div class="tkp-drop"><b>자랑할 결과물을 툭 던져 줘</b><span>사진, 캡처, PDF 다 돼</span></div>' +
+          '<figure class="tkp-photo"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" decoding="async"></figure>' +
+          '<div class="tkp-call">' +
+            '<span class="tkp-react">오 새 작업이다</span>' +
+            '<p class="tkp-q">우와, 이거 뭐야?</p>' +
+            '<div class="tkp-ta"><span class="tkp-ph">자랑하듯 막 말해</span><span class="tkp-type">블루투스 스피커 패키지야</span></div>' +
+            '<div class="tkp-btns"><span class="tkp-next">다음</span><span class="tkp-skip">건너뛰기</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tkp-slots">' + CELLS.map(function (c, i) {
+          return '<div class="tkp-slot s' + i + '"><b>' + c + '</b>' + (i ? '<i></i><i class="s"></i>' : '<p>블루투스 스피커 패키지야</p>') + '</div>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<span class="home-strip">04 · 토크폴리오 · CLICK TO ENTER</span>' +
+    '</div>';
+
+  W.worlds.talk = {
+    no: '04',
+    title: '토크폴리오',
+    line: '작업 사진을 올리고 자랑하듯 말하면, 친구처럼 되물어서 포트폴리오 문장으로 정리해 줍니다.',
+    status: 'PROTOTYPE · AI 연결 모드 + 키 없는 체험 모드',
+    live: false,
+    name: '토크폴리오 <small>창업 준비 중인 쉐어폴리오의 앱 · 실제 앱</small>',
+    wall: WALL,
+    home: HOME,
+    preview: {
+      still: 3,
+      steps: [
+        { dur: 1500, cap: '작업 사진 한 장을 올리면', focus: '.tkp-photo', zoom: 1.2 },
+        { dur: 1700, cap: '친구처럼 되묻고', focus: '.tkp-call', zoom: 1.6 },
+        { dur: 1900, cap: '편하게 답하면', focus: '.tkp-call', zoom: 1.6 },
+        { dur: 2200, cap: '포트폴리오 네 칸이 하나씩 채워집니다', focus: '.tkp-slots', zoom: 1.3 }
+      ]
+    },
+
+    /* SHELL의 FOUNDER 섹션(#founder)이 쓰는 데이터. DESIGN V5 문장 그대로, 숫자는 BRIEF 사실 목록 안에서만 */
+    founder: {
+      company: 'SHAREFOLIO',
+      status: '모두의창업 진행 중',
+      titleEn: "I'm building a company.",
+      title: '합격한 선배의 포트폴리오를 해설과 함께 봅니다',
+      steps: [
+        { k: 'PROBLEM', h: '볼 길은 없고, 정리는 귀찮다', p: '디자인 취준생은 합격한 포트폴리오를 볼 길이 거의 없고, 자기 작업을 포트폴리오 문장으로 정리하는 일은 귀찮습니다.' },
+        { k: 'SOLUTION', h: '선배의 포트폴리오와 해설, 그리고 Talkfolio', p: '쉐어폴리오는 합격한 선배의 실제 포트폴리오를 선배의 해설과 함께 보여 줍니다. 정리가 귀찮은 사람을 위해서는 자랑하듯 말하면 문장으로 정리해 주는 Talkfolio를 붙입니다.' },
+        { k: 'PROOF', h: '설문 74명, 현직자 19명', p: '학생 설문에서 74명이 답했고, 현직자 19명에게 연락했습니다. 랜딩 sharefolio.kr을 운영하고 있습니다.' },
+        { k: 'NOW', h: 'KU AI 창업경진대회 BM 1라운드 통과', p: '모두의창업을 진행하고 있고, KU AI 창업경진대회 비즈니스모델 1라운드를 통과했습니다.' },
+        { k: 'ROLE', h: '기획부터 개발까지 직접', p: '대표로서 기획, 디자인, 개발을 모두 맡고 있습니다.' }
+      ],
+      numbers: [
+        { value: 74, suffix: '명', label: '설문 응답' },
+        { value: 19, suffix: '명', label: '현직자 연락' }
+      ],
+      chips: ['KU AI 창업경진대회 BM 1R 통과', '모두의창업 진행 중'],
+      site: { href: 'https://sharefolio.kr', label: 'sharefolio.kr', img: 'img/sharefolio.png' },
+      links: [
+        { href: 'https://sharefolio.kr', label: 'sharefolio.kr ↗' },
+        { href: 'https://hongsemin.com', label: 'hongsemin.com ↗' },
+        { world: 'talk', href: '#talk', label: 'Talkfolio 써 보기 ↗' }
+      ]
+    },
+
+    case: {
+      headline: '자랑하듯 말하면 포트폴리오 문장이 됩니다',
+      meta: [
+        ['ROLE', '대표 · 기획 · 디자인 · 개발'],
+        ['PERIOD', '모두의창업 진행 중'],
+        ['STACK', 'Web · LLM 모드 + 규칙 모드'],
+        ['STATUS', 'PROTOTYPE']
+      ],
+      what: '작업을 자랑하듯 편하게 말하면 AI가 되물어서 포트폴리오에 쓸 문장으로 정리해 주는 앱 프로토타입입니다. 제가 대표로 기획과 개발을 맡은 창업 아이템 쉐어폴리오의 한 기능으로 만들고 있습니다.',
+      chapters: [
+        {
+          id: 'what', label: '무엇을 하나', crit: ['AI-NATIVE', 'BUILD'],
+          body: '<p>작업 사진을 올리고 이야기를 편하게 하면 앱이 친구처럼 반말로 되묻고, 답은 문제, 결정, 결과, 배운 것 네 칸에 나뉘어 쌓입니다. 없는 성과를 부추기는 질문은 하지 않도록 규칙으로 막아 두었습니다.</p>' +
+            '<p>AI 키가 없을 때는 규칙 기반 질문으로 끝까지 동작합니다. 위 컴퓨터 속 토크폴리오 화면에 들어가면 이 실제 앱을 그 모드로, 제 제품디자인 작업 사진 한 장을 샘플로 바로 써 볼 수 있습니다.</p>',
+          viz: VIZ_EXAMPLE
+        },
+        {
+          id: 'rules', label: '키가 없을 때의 질문 규칙', crit: ['BUILD'],
+          body: '<p>첫 답에 팀, 과제, 혼자 같은 말이 들어 있으면 그에 맞춰 다음 질문 순서를 바꿉니다. 팀 작업이면 어디까지 맡았는지부터, 수업 과제면 무엇이 힘들었는지부터, 혼자 만든 거면 왜 그 방법을 골랐는지부터 묻습니다.</p>',
+          viz: VIZ_RULES
+        },
+        {
+          id: 'founder', label: '쉐어폴리오', crit: ['PUBLISH', 'VALIDATE'],
+          body: '<p>토크폴리오는 창업 아이템 쉐어폴리오에 붙일 앱입니다. 쉐어폴리오는 합격한 선배의 실제 포트폴리오를 선배의 해설과 함께 보여 주는 서비스이고, 랜딩 sharefolio.kr을 운영하고 있습니다. 학생 설문 74명, 현직자 19명 연락, KU AI 창업경진대회 비즈니스모델 1라운드 통과까지의 이야기는 <a class="tk-fd-link" href="#founder">Founder</a>에 따로 적었습니다.</p>'
+        }
+      ],
+      metrics: [
+        { value: 74, suffix: '명', label: '설문 응답' },
+        { value: 19, suffix: '명', label: '현직자 연락' }
+      ],
+      bpv: {
+        build: ['대표로 기획 · 디자인 · 개발', '빌드 없는 웹앱, 키 없으면 규칙 모드'],
+        publish: ['sharefolio.kr, hongsemin.com 운영', '모두의창업 진행 중'],
+        validate: ['학생 설문 74명', '현직자 19명 연락'],
+        ai: ['LLM 모드는 사진을 보고 되묻고 문장을 다듬음', '키가 없으면 규칙 모드로 계속 동작']
+      },
+      links: [
+        { href: 'https://sharefolio.kr', label: 'sharefolio.kr ↗' },
+        { href: 'https://hongsemin.com', label: 'hongsemin.com ↗' }
+      ],
+      note: '체험 화면은 실제 Talkfolio 앱의 사본을 키 없는 규칙 모드로 띄운 것입니다. 답은 이 브라우저에만 저장됩니다.'
+    },
+
+    mount: function (root) {
+      var T = W.timers(), coach = null, sfWin = null, hooks = {}, mkWin = W.win, reduce = W.reduce;
+      var st = { screen: '', filled: 0, answered: 0, sample: false, rects: {}, heard: false };
+      var scale = 1;
+
+      var d = W.desk(root, { os: 'mac', wallpaper: WALL });
+      d.el.classList.add('tk-desk');
+      if (d.bar) d.bar.insertBefore(h('span', { class: 'tk-menu', 'aria-hidden': 'true' }, [h('b', {}, 'Talkfolio'), h('span', {}, '파일'), h('span', {}, '편집'), h('span', {}, '보기'), h('span', {}, '창')]), d.bar.children[1] || null);
+
+      /* ---------- 실제 앱 창 (브라우저) ---------- */
+      var frame = h('iframe', { class: 'tk-frame', src: APP_SRC, title: 'Talkfolio 실제 앱 (규칙 기반 모드)' });
+      var px = {};   /* 코치마크용 대리 요소: 앱 안 버튼 위치를 따라간다 */
+      var wrap = h('div', { class: 'tk-frame-w' }, [frame].concat(['start', 'answer', 'slots', 'result'].map(function (k) {
+        return (px[k] = h('span', { class: 'tk-px', 'data-px': k, 'aria-hidden': 'true' }));
+      })));
+      var appBody = h('div', { class: 'tk-br' }, [
+        h('div', { class: 'tk-url' }, [
+          h('span', { class: 'tk-url-f' }, [h('span', { class: 'tk-url-l', html: LOCK }), h('span', { class: 'tk-url-t' }, 'talkfolio · 실제 앱')]),
+          h('span', { class: 'tk-mode-c' }, [h('i'), h('b', {}, '체험 모드'), ' · AI 키 없이 규칙으로 답해요']),
+          h('a', { class: 'tk-url-go', href: APP_SRC, target: '_blank', rel: 'noopener', 'data-cursor': 'OPEN ↗' }, '새 탭 ↗')
+        ]),
+        wrap
+      ]);
+      var app = mkWin(d, { id: 'app', title: 'Talkfolio', icon: MARK, theme: 'light', x: '2.4%', y: '16px', w: '70%', h: 'calc(100% - 104px)', cls: 'tk-win tk-app', body: appBody, mobileOrder: 2 });
+
+      /* 앱을 APP_W 폭으로 그리고 창에 맞춰 줄인다. 좁은 화면(compact)에서는 앱 자체의 모바일 배치를 쓴다 */
+      function fit() {
+        var w = wrap.clientWidth, hh = wrap.clientHeight;
+        if (!w || !hh) return;
+        if (d.el.classList.contains('compact')) scale = 1;
+        else {
+          scale = Math.min(1, w / APP_W, hh / APP_H);
+          if (scale < MIN_SCALE) scale = Math.min(1, w / APP_W);
+        }
+        if (scale === 1) { frame.style.width = frame.style.height = frame.style.transform = ''; }
+        else { frame.style.width = (w / scale) + 'px'; frame.style.height = (hh / scale) + 'px'; frame.style.transform = 'scale(' + scale + ')'; }
+        place();
+      }
+      var ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+      if (ro) ro.observe(wrap); else T.i(fit, 500);
+      fit();
+
+      function place() {
+        Object.keys(px).forEach(function (k) {
+          var r = st.rects[k], s = px[k].style;
+          var vis = r && (r[1] + r[3] > 0) && (r[1] < wrap.clientHeight / scale);
+          /* 아직 위치를 모르면 앱 위쪽 가장자리를 가리킨다. 앱 전체를 가리키면 말풍선이 앱 화면 위에 얹힌다 */
+          if (!vis) { s.left = '0'; s.top = '0'; s.width = '100%'; s.height = '2px'; px[k].classList.remove('on'); return; }
+          /* 자랑 시작은 좌우로 조금 넓혀 가리킨다. 왼쪽에 붙는 말풍선이 카드 가장자리를 덮지 않게 */
+          var gx = k === 'start' ? 18 : 0;
+          s.left = (r[0] - gx) * scale + 'px'; s.top = Math.max(0, r[1] * scale) + 'px';
+          s.width = (r[2] + gx * 2) * scale + 'px'; s.height = Math.min(r[3] * scale, wrap.clientHeight - Math.max(0, r[1] * scale)) + 'px';
+          px[k].classList.add('on');
+        });
+      }
+
+      /* ---------- 시작 안내 창 ---------- */
+      var stepEls = [], cellN, note;
+      var guideBody = h('div', { class: 'tk-gd' }, [
+        h('span', { class: 'tk-lab' }, 'TRY THE REAL APP'),
+        h('h3', { class: 'tk-gd-h' }, '샘플 작업으로 바로 해 봅니다'),
+        h('p', { class: 'tk-gd-p' }, '왼쪽은 실제 Talkfolio 앱입니다. 제가 만든 블루투스 스피커 Dongle의 패키지 렌더를 샘플로 올려 두었어요.'),
+        h('figure', { class: 'tk-gd-fig' }, [
+          h('img', { src: SAMPLE_IMG, alt: '샘플 작업. 블루투스 스피커 Dongle 패키지 렌더', width: 720, height: 497, decoding: 'async' }),
+          h('figcaption', { class: 'tk-lab' }, 'SAMPLE · DONGLE PACKAGE')
+        ]),
+        h('ol', { class: 'tk-gd-steps' }, [
+          ['자랑 시작 누르기'],
+          ['질문에 한 줄씩 답하기'],
+          ['네 칸이 차면 정리 보기']
+        ].map(function (s, i) {
+          var li = h('li', { class: 'tk-gd-s' + (i ? '' : ' now') }, [h('span', { class: 'tk-gd-n' }, '0' + (i + 1)), h('b', {}, s[0]), i === 1 ? (cellN = h('span', { class: 'tk-gd-c' }, '0 / 4')) : null]);
+          stepEls.push(li); return li;
+        })),
+        h('div', { class: 'tk-gd-acts' }, [
+          h('button', { type: 'button', class: 'tk-go', onclick: restart }, '샘플로 처음부터'),
+          h('a', { class: 'tk-gd-link', href: '#founder', onclick: toFounder }, '쉐어폴리오 창업 이야기 ↓')
+        ]),
+        note = h('p', { class: 'tk-gd-note' }, 'AI 키 없이 규칙으로 답하는 체험 모드입니다. 답은 이 브라우저에만 저장됩니다. 내 사진을 올려도 됩니다.')
+      ]);
+      mkWin(d, { id: 'guide', title: '시작하기', icon: GUIDE, theme: 'light', x: '74%', y: '16px', w: '23.6%', h: 'calc(100% - 104px)', cls: 'tk-win tk-guide', body: guideBody, mobileOrder: 1 });
+
+      function send(cmd, what) { try { frame.contentWindow.postMessage({ src: 'talk-site', cmd: cmd, what: what }, '*'); } catch (e) {} }
+      /* 코치 단계가 가리킬 앱 안 요소를 한 번 보이게 스크롤한다. 앱이 아직 안 떴으면 첫 소식이 올 때 보낸다 */
+      var want = null;
+      function reveal(what) { want = what; if (st.heard) { send('reveal', what); want = null; } }
+      function restart() {
+        send('sample');
+        if (d.el.classList.contains('compact')) T.t(function () { app.el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); }, 60);
+      }
+      function toFounder(e) {
+        var target = document.getElementById('founder') || document.getElementById('case-talk');
+        if (!W.stage || !target) return;            /* 없으면 기본 링크 동작 */
+        e.preventDefault();
+        W.stage.exit();
+        setTimeout(function () { W.stage.scrollToEl(target); }, 700);
+      }
+
+      /* ---------- 독 ---------- */
+      var dock = h('nav', { class: 'tk-dock', 'aria-label': '독' }, [
+        h('button', { type: 'button', class: 'tk-dk on', 'data-dock': 'app', 'aria-label': 'Talkfolio 창 앞으로', onclick: function () { app.focus(); } }, [h('span', { class: 'tk-dk-i', html: MARK }), h('span', { class: 'tk-dk-l' }, 'Talkfolio')]),
+        h('span', { class: 'tk-dk-sep', 'aria-hidden': 'true' }),
+        h('button', { type: 'button', class: 'tk-dk', 'data-dock': 'sharefolio', 'aria-label': 'sharefolio.kr 열기', onclick: openSf }, [h('span', { class: 'tk-dk-i tk-dk-sf' }, 'sf'), h('span', { class: 'tk-dk-l' }, 'sharefolio.kr')])
+      ]);
+      d.area.appendChild(dock);
+
+      function openSf() {
+        var btn = dock.querySelector('[data-dock=sharefolio]');
+        if (sfWin && sfWin.el.isConnected) { sfWin.focus(); return; }
+        var b = h('div', { class: 'tk-br' }, [
+          h('div', { class: 'tk-url' }, [h('span', { class: 'tk-url-f' }, [h('span', { class: 'tk-url-l', html: LOCK }), 'sharefolio.kr']),
+            h('a', { class: 'tk-url-go', href: 'https://sharefolio.kr', target: '_blank', rel: 'noopener', 'data-cursor': 'OPEN ↗' }, '새 탭 ↗')]),
+          h('div', { class: 'tk-frame-w tk-sf-w' }, [h('iframe', { class: 'tk-frame', src: 'https://sharefolio.kr', title: 'sharefolio.kr 실제 사이트', loading: 'lazy', referrerpolicy: 'no-referrer' })]),
+          h('p', { class: 'tk-sf-cap' }, [
+            '합격한 선배의 실제 포트폴리오를 선배 해설과 함께 보여 주는 서비스입니다. 토크폴리오는 여기에 붙일 앱입니다. ',
+            h('a', { href: '#founder', onclick: toFounder }, '창업 이야기 ↓')
+          ])
+        ]);
+        sfWin = mkWin(d, { id: 'sharefolio', title: 'sharefolio.kr', theme: 'light', x: '18%', y: '7%', w: '58%', h: '80%', cls: 'tk-win tk-sf', body: b, mobileOrder: 3,
+          onclose: function () { btn.classList.remove('on'); } });
+        sfWin.focus(); btn.classList.add('on');
+        if (d.el.classList.contains('compact')) T.t(function () { sfWin.el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); }, 60);
+      }
+
+      /* ---------- 앱이 보내는 상태 ---------- */
+      function fire(name) { var f = hooks[name]; if (f) { hooks[name] = null; f(); } }
+      function setStep(n) { stepEls.forEach(function (li, i) { li.classList.toggle('done', i < n); li.classList.toggle('now', i === n); }); }
+      function onMsg(e) {
+        if (e.source !== frame.contentWindow || !e.data || e.data.src !== 'talkfolio') return;
+        var m = e.data, prevA = st.answered, prevS = st.screen;
+        var first = !st.heard;
+        st.heard = true; st.screen = m.screen; st.filled = m.filled | 0; st.answered = m.answered | 0; st.sample = !!m.sample; st.rects = m.rects || {};
+        cellN.textContent = st.filled + ' / 4';
+        setStep(st.screen === 'result' ? 3 : st.screen === 'interview' ? (st.filled >= 4 ? 2 : 1) : 0);
+        if (st.screen === 'interview' || st.screen === 'result') fire('started');
+        if (st.answered > prevA && prevS) fire('answered');
+        place();
+        if (first && want) reveal(want);
+        if (!started && (st.rects.start || st.screen !== 'upload')) { started = 1; T.t(function () { started = false; startCoach(); }, 300); }
+      }
+      window.addEventListener('message', onMsg);
+      frame.addEventListener('load', function () { send('ping'); });
+
+      /* ---------- 튜토리얼 ----------
+       * 앱이 버튼 위치를 알려 온 뒤에 시작한다(늦게 뜨면 5초 뒤 그냥 시작). 말풍선은 버튼 옆, 앱의 빈 쪽에 둔다:
+       * 넓은 화면은 카드 왼쪽(사진 칸), 좁은 화면은 버튼 아래. 위로 두면 작업 종류 고르기 칸을 덮는다 */
+      var started = false;
+      function startCoach() {
+        if (started) return;
+        started = true;
+        var narrow = d.el.classList.contains('compact');
+        function wait(name, now, what) {
+          return function (next) {
+            if (what) reveal(what);
+            if (now && now()) { var id0 = setTimeout(next, 0); return function () { clearTimeout(id0); }; }
+            hooks[name] = next;
+            return function () { if (hooks[name] === next) hooks[name] = null; };
+          };
+        }
+        function timer(ms, what) { return function (next) { if (what) reveal(what); var id = setTimeout(next, ms); return function () { clearTimeout(id); }; }; }
+        coach = W.coach(root, [
+          { target: px.start, text: '샘플 작업이 올라가 있어요. 자랑 시작을 눌러 보세요', placement: narrow ? 'bottom' : 'left',
+            until: wait('started', function () { return st.screen === 'interview' || st.screen === 'result'; }, 'start') },
+          { target: px.answer, text: '친구처럼 되묻는 질문이에요. 한 줄만 편하게 답하고 다음을 눌러 보세요', placement: 'left',
+            until: wait('answered', function () { return st.screen === 'result'; }, 'answer') },
+          { target: px.slots, text: '방금 한 말이 포트폴리오 네 칸 중 한 칸에 들어갔어요. 네 칸이 차면 정리된 문장이 나옵니다', placement: 'top', until: timer(3600, 'slots') },
+          { target: '[data-dock=sharefolio]', text: '이 앱을 붙일 서비스, 쉐어폴리오의 실제 랜딩입니다', placement: 'top', until: 'click' }
+        ], { key: 'talk', intro: '실제 Talkfolio 앱입니다. 작업 사진 한 장을 올리면 친구처럼 되묻고 포트폴리오 문장으로 정리합니다', done: '앱 안에서 끝까지 답하면 정리된 결과를 볼 수 있어요' });
+      }
+      T.t(startCoach, 5000);
+
+      return function () {
+        T.clear(); hooks = {};
+        window.removeEventListener('message', onMsg);
+        if (ro) ro.disconnect();
+        if (coach && coach.stop) coach.stop();
+        if (d.destroy) d.destroy();
+      };
+    }
+  };
+  W.order.push('talk');
+})();

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>세민이 컴퓨터</title>
+<meta name="description" content="홍세민이 Claude Code로 만들어 매일 쓰는 것들. 화면 속으로 들어가서 직접 써 보세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/worlds.css">
+<link rel="icon" href="assets/jebi.png">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="spark s4">♡</span>
+</div>
+
+<header class="topbar">
+  <div class="me"><img src="assets/jebi.png" alt=""><span>홍세민</span></div>
+  <nav>
+    <a href="#about">소개</a>
+    <a href="#more">더 만든 것</a>
+    <button class="sound" id="soundBtn" aria-pressed="true" title="소리">🔊</button>
+  </nav>
+</header>
+
+<main class="stage-wrap">
+  <div class="intro">
+    <p class="eyebrow">Claude Code로 만들어 매일 쓰는 것들</p>
+    <h1>제 컴퓨터에 <em>얘네가</em> 살아요</h1>
+    <p class="sub">화면을 넘겨 보고, 누르면 그 안으로 들어가서 직접 써 볼 수 있어요.</p>
+  </div>
+
+  <div class="scene" id="scene">
+    <div class="rig" id="rig">
+      <div class="monitor" id="monitor">
+        <div class="bezel">
+          <div class="screen" id="screen">
+            <div class="slides" id="slides"></div>
+            <div class="glare"></div>
+          </div>
+          <div class="chin"><span class="led"></span></div>
+        </div>
+        <div class="back"></div>
+        <div class="neck"></div>
+        <div class="foot"></div>
+      </div>
+      <div class="floor-shadow"></div>
+    </div>
+    <button class="nav prev" id="prevBtn" aria-label="이전 화면">‹</button>
+    <button class="nav next" id="nextBtn" aria-label="다음 화면">›</button>
+  </div>
+
+  <div class="caption" id="caption">
+    <div class="dots" id="dots"></div>
+    <h2 id="capTitle"></h2>
+    <p id="capLine"></p>
+    <button class="enter" id="enterBtn">화면 속으로 들어가기 <span>→</span></button>
+  </div>
+</main>
+
+<section class="bpv-main" id="proof">
+  <h2>아이디어 말고, 돌아가는 것들</h2>
+  <p class="lead">만들고, 내보내고, 쓰는 사람의 반응으로 고쳐 온 기록이에요.</p>
+  <div class="flow">
+    <div class="step s-ai"><em>AI-NATIVE</em><b>AI는 일하는 방식</b><p>설계 문서를 먼저 쓰고 Claude Code 세션 여럿을 팀처럼 굴려요. 냥교수는 판정 자체를 Claude가 하고, 제 사용 기록을 Claude가 읽어 스스로 고칠 점을 찾아요.</p></div>
+    <div class="step s-b"><em>BUILD</em><b>혼자 끝까지</b><p>기획, 그림, 코드, 테스트까지 혼자 해요. 주요 프로젝트 커밋 6,900개, 자동 테스트 4,200개 이상.</p></div>
+    <div class="step s-p"><em>PUBLISH</em><b>실제로 돌아가요</b><p>Cloudflare Workers, Oracle Cloud(Docker, 24시간), 직접 산 도메인(sharefolio.kr), Windows 앱까지 각자 맞는 곳에 올려 운영해요.</p></div>
+    <div class="step s-v"><em>VALIDATE</em><b>쓰는 사람이 있어요</b><p>친구들 디스코드 서버 여러 곳, 실제 스터디카페 매장, 학생 설문 74명과 현직자 19명. 친구 요청은 그날 고쳐서 배포해요.</p></div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-card">
+    <h2>안녕하세요, 홍세민이에요</h2>
+    <p>고려대 디자인조형학부 2학년이에요. 2026년 7월부터 Claude Code로 제 생활에 필요한 도구를 하나씩 만들어 왔어요. 위 화면에 사는 애들은 전부 지금도 매일 켜 두고 쓰는 것들이고, 몇 개는 친구들과 실제 매장에서도 쓰이고 있어요.</p>
+    <p>이 사이트의 체험판은 브라우저 안에서만 돌아가도록 다시 만든 데모예요. 진짜 제비서는 구글 캘린더에, 냥교수는 Claude에, 딴짓개는 디스코드 서버에 붙어 있어요.</p>
+    <div class="stats">
+      <div><b>6,900+</b><span>주요 프로젝트 커밋</span></div>
+      <div><b>4,200+</b><span>자동 테스트</span></div>
+      <div><b>20+</b><span>만들어 쓰는 도구</span></div>
+      <div><b>24시간</b><span>돌아가는 봇 서버</span></div>
+    </div>
+  </div>
+  <div class="about-card how">
+    <h3>AI와 일하는 방식</h3>
+    <ul>
+      <li><b>설계 문서가 먼저.</b> 동작 명세와 결정 기록을 먼저 쓰고, 방향이 바뀌면 코드보다 문서를 먼저 고쳐요. 세션이 바뀌어도 인수인계 문서를 읽고 바로 이어 가요.</li>
+      <li><b>세션 여럿을 팀처럼.</b> 큰 작업은 리더 세션과 담당 세션으로 나누고 브랜치를 갈라 동시에 만들어요.</li>
+      <li><b>결과로 확인.</b> 테스트와 실제 화면으로 확인하고, 매일 직접 쓰면서 불편한 걸 바로 고쳐요. 냥교수는 제 사용 기록을 Claude가 읽고 잘못 잡은 경우를 찾아 고치는 루프로 다듬고 있어요.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="more" id="more">
+  <h2>그 밖에 만들어 쓰는 것</h2>
+  <div class="cards">
+    <a class="card play" href="demo/cooking-pomodoro/" target="_blank" rel="noopener"><i>🍳</i><b>Cooking Pomodoro</b><span>집중한 시간이 요리가 되는 뽀모도로. 바로 해 보기</span></a>
+    <a class="card play" href="demo/cursor-maker/" target="_blank" rel="noopener"><i>🖱️</i><b>내 커서 만들기</b><span>그린 PNG를 윈도우 커서 세트로. 바로 해 보기</span></a>
+    <a class="card play" href="https://sharefolio.kr" target="_blank" rel="noopener"><i>📮</i><b>쉐어폴리오</b><span>토크폴리오가 자라는 창업 아이템. 대표로 기획·개발</span></a>
+    <div class="card"><i>☕</i><b>스터디카페 예약 동기화</b><span>실제 매장의 네이버 예약과 키오스크를 자동으로 맞춰요. 커밋 593, 테스트 370</span></div>
+    <div class="card"><i>📚</i><b>강의자료 자동 정리</b><span>LMS 자료와 수업 녹음 스크립트를 매일 과목 폴더로</span></div>
+    <div class="card"><i>⏰</i><b>모닝 뮤직</b><span>아침에 정한 스피커로 음악 알람</span></div>
+    <div class="card"><i>✈️</i><b>항공권 감시</b><span>매일 아침 최저가를 디스코드로</span></div>
+    <div class="card"><i>📝</i><b>과외 시험지 만들기</b><span>기출을 모아 수능 시험지처럼 2단 PDF로</span></div>
+    <a class="card play" href="https://gitsemin.github.io/designproto/" target="_blank" rel="noopener"><i>💡</i><b>디자인 프로토타이핑</b><span>스크롤하면 램프가 돌아가는 3D 페이지 등</span></a>
+  </div>
+  <footer>
+    <a href="https://hongsemin.com" target="_blank" rel="noopener">hongsemin.com</a>
+    <a href="https://github.com/gitsemin" target="_blank" rel="noopener">GitHub</a>
+    <span>이 사이트도 Claude Code로 만들었어요.</span>
+  </footer>
+</section>
+
+<!-- 화면 속 세계 -->
+<div class="world" id="world" hidden>
+  <div class="world-bar">
+    <button class="back-btn" id="backBtn">← 내 컴으로</button>
+    <div class="world-name" id="worldName"></div>
+    <button class="info-btn" id="infoBtn">진짜는?</button>
+  </div>
+  <div class="world-body" id="worldBody"></div>
+  <aside class="world-info" id="worldInfo" hidden></aside>
+</div>
+
+<script src="js/fx.js"></script>
+<script src="js/worlds/jebi.js"></script>
+<script src="js/worlds/nyang.js"></script>
+<script src="js/worlds/dog.js"></script>
+<script src="js/worlds/talk.js"></script>
+<script src="js/stage.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+/* ================= 토크폴리오 ================= */
+.w-talk, .home.talk, .case-talk{
+  --tk-ink:#0C0C0D; --tk-ink2:#2E2E31; --tk-mute:#6F6C66; --tk-paper:#EEECE7; --tk-sig:#FF4D00;
+  --tk-line:rgba(12,12,13,.12); --tk-line2:rgba(12,12,13,.22);
+  --tk-sans:var(--f-sans,"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif);
+  --tk-mono:var(--f-mono,"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace);
+}
+
+/* ---------- 썸네일 (모니터 화면 + 들어갈 때 커버) ---------- */
+.home.talk{display:block;text-align:left;font-family:var(--tk-sans);color:var(--tk-ink);
+  background:linear-gradient(160deg,#E9E6DF,#CFC9BE);overflow:hidden}
+.home.talk *{box-sizing:border-box}
+.home.talk .tkh-menu{position:absolute;left:0;right:0;top:0;height:calc(var(--mw)*.03);display:flex;align-items:center;gap:calc(var(--mw)*.016);
+  padding:0 calc(var(--mw)*.016);background:rgba(250,250,247,.62);backdrop-filter:blur(8px);font-size:calc(var(--mw)*.0135);color:var(--tk-ink2)}
+.home.talk .tkh-menu b{font-weight:700;color:var(--tk-ink)}
+.home.talk .tkh-menu .clock{position:static;margin-left:auto;font-size:inherit;font-family:var(--tk-mono)}
+.home.talk .tkh-area{position:absolute;left:0;right:0;top:calc(var(--mw)*.03);bottom:0}
+.home.talk .tkh-win{position:absolute;background:#F7F7F5;border:1px solid rgba(0,0,0,.14);border-radius:calc(var(--mw)*.008);
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 calc(var(--mw)*.02) calc(var(--mw)*.05) calc(var(--mw)*-.012) rgba(0,0,0,.35);overflow:hidden}
+.home.talk .tkh-bar{height:calc(var(--mw)*.032);display:flex;align-items:center;gap:.5em;padding:0 .9em;background:#fff;border-bottom:1px solid var(--tk-line);
+  font-size:calc(var(--mw)*.013);font-weight:600}
+.home.talk .tkh-mk{width:1.1em;height:1.1em;border-radius:.28em;background:var(--tk-ink);position:relative}
+.home.talk .tkh-mk::after{content:"";position:absolute;right:.16em;bottom:.16em;width:.32em;height:.32em;border-radius:50%;background:var(--tk-sig)}
+.home.talk .tkh-app{left:6%;top:6%;width:56%;height:84%;display:flex;flex-direction:column}
+.home.talk .tkh-log{flex:1;padding:calc(var(--mw)*.022);display:flex;flex-direction:column;gap:calc(var(--mw)*.012);font-size:calc(var(--mw)*.0165)}
+.home.talk .tkh-log p{margin:0;max-width:78%;padding:.62em .9em;border-radius:.8em;line-height:1.35}
+.home.talk .tkh-ai{background:#fff;border:1px solid var(--tk-line);border-top-left-radius:.25em;font-weight:600}
+.home.talk .tkh-me{align-self:flex-end;background:var(--tk-ink);color:var(--tk-paper);border-top-right-radius:.25em}
+.home.talk .tkh-in{margin:0 calc(var(--mw)*.018) calc(var(--mw)*.018);height:calc(var(--mw)*.05);border:1px solid var(--tk-line2);border-radius:.6em;background:#fff;
+  display:flex;align-items:center;padding:0 1em;font-family:var(--tk-mono);font-size:calc(var(--mw)*.011);color:var(--tk-mute);letter-spacing:.06em}
+.home.talk .tkh-doc{left:64%;top:10%;width:32%;height:76%;background:#FAFAF7;padding-bottom:1em}
+.home.talk .tkh-doc .tkh-bar{margin-bottom:calc(var(--mw)*.014)}
+.home.talk .tkh-lab{display:block;margin:calc(var(--mw)*.012) calc(var(--mw)*.018) calc(var(--mw)*.006);font-family:var(--tk-mono);font-size:calc(var(--mw)*.0095);letter-spacing:.08em;color:var(--tk-mute)}
+.home.talk .tkh-line{margin:0 calc(var(--mw)*.018);font-size:calc(var(--mw)*.0155);font-weight:600;line-height:1.4;padding-bottom:calc(var(--mw)*.01);border-bottom:1px solid var(--tk-line)}
+.home.talk .tkh-sk{display:block;height:calc(var(--mw)*.009);margin:calc(var(--mw)*.007) calc(var(--mw)*.018) 0;width:calc(100% - var(--mw)*.036);border-radius:2px;background:rgba(12,12,13,.07)}
+.home.talk .tkh-sk.s{width:52%}
+.home.talk .tkh-dock{position:absolute;left:50%;bottom:calc(var(--mw)*.042);transform:translateX(-50%);display:flex;gap:calc(var(--mw)*.008);padding:calc(var(--mw)*.007);
+  border-radius:calc(var(--mw)*.012);background:rgba(250,250,247,.55);border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(8px)}
+.home.talk .tkh-dock i{width:calc(var(--mw)*.03);height:calc(var(--mw)*.03);border-radius:calc(var(--mw)*.007);background:var(--tk-ink)}
+.home.talk .tkh-dock .d2{background:#FAFAF7;border:1px solid var(--tk-line2)}
+.home.talk .tkh-dock .d3{background:#fff;border:1px solid var(--tk-line2);box-shadow:inset 0 0 0 calc(var(--mw)*.008) #fff,inset 0 0 0 calc(var(--mw)*.02) #FF6B2C}
+
+/* ---------- 창 공통 ---------- */
+.tk-menu{display:flex;align-items:center;gap:16px;margin-left:4px;font-size:12.5px;color:#2E2E31}
+.tk-menu b{font-weight:700;color:#0C0C0D}
+@media (max-width:520px){.tk-menu span:nth-child(n+4){display:none}}
+.tk-desk{font-family:var(--tk-sans);color:var(--tk-ink)}
+.tk-win .vwin-body{display:flex;flex-direction:column;min-height:0}
+.tk-desk button{font-family:inherit;cursor:pointer}
+.tk-lab{font:500 10.5px/1.3 var(--tk-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tk-mute)}
+
+/* ---------- 브라우저 창 (실제 앱 / sharefolio) ---------- */
+.tk-br{display:flex;flex-direction:column;flex:1;min-height:0;background:#fff}
+.tk-url{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#F1F1EF;border-bottom:1px solid var(--tk-line)}
+.tk-url-f{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#fff;font-size:13px;color:var(--tk-ink2);white-space:nowrap;overflow:hidden}
+.tk-url-t{overflow:hidden;text-overflow:ellipsis}
+.tk-url-l{display:inline-flex;flex:none;width:12px;height:12px;color:var(--tk-mute)}.tk-url-l svg{width:12px;height:12px}
+.tk-url-go{flex:none;font-size:12.5px;color:var(--tk-ink);white-space:nowrap;text-underline-offset:3px}
+.tk-mode-c{flex:none;display:inline-flex;align-items:center;gap:6px;font:500 10.5px var(--tk-mono);letter-spacing:.08em;color:var(--tk-ink2);padding:4px 8px;border:1px solid var(--tk-line2);border-radius:4px;white-space:nowrap}
+.tk-mode-c i{width:7px;height:7px;border-radius:50%;background:var(--tk-sig)}
+.tk-frame-w{position:relative;flex:1;min-height:0;background:#F7F7F5}
+.tk-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+.tk-sf-cap{margin:0;padding:10px 16px;border-top:1px solid var(--tk-line);font-size:13px;line-height:1.5;color:var(--tk-ink2)}
+
+/* ---------- 시작 안내 창 ---------- */
+.tk-guide .vwin-body{background:#FAFAF7}
+.tk-gd{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:18px 18px 16px;overscroll-behavior:contain}
+.tk-gd-h{margin:0;font-size:20px;font-weight:750;letter-spacing:-.03em;line-height:1.25;word-break:keep-all}
+.tk-gd-p{margin:0;font-size:13.5px;line-height:1.6;color:var(--tk-ink2);word-break:keep-all}
+.tk-gd-fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.tk-gd-fig img{display:block;width:100%;height:auto;max-height:150px;aspect-ratio:10/7;object-fit:cover;border:1px solid var(--tk-line);border-radius:4px;background:#FFF8EC;image-rendering:pixelated}
+.tk-go{min-height:44px;padding:0 16px;border:0;border-radius:2px;background:var(--tk-ink);color:var(--tk-paper);font-size:14.5px;font-weight:650;letter-spacing:-.01em;transition:background .15s,transform .15s}
+.tk-go:hover:not(:disabled){background:var(--tk-sig);color:#0C0C0D}
+.tk-go:active:not(:disabled){transform:scale(.98)}
+.tk-go:disabled{opacity:.55;cursor:default}
+.tk-gd-steps{list-style:none;margin:4px 0 0;padding:0;border-top:1px solid var(--tk-line)}
+.tk-gd-s{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--tk-line);color:var(--tk-mute);transition:color .25s}
+.tk-gd-s b{display:block;font-size:14px;font-weight:650;color:inherit}
+.tk-gd-s span span{display:block;font-size:12.5px;line-height:1.5;margin-top:2px;word-break:keep-all}
+.tk-gd-n{font:500 11px/1.6 var(--tk-mono);letter-spacing:.06em}
+.tk-gd-c{font:500 11px/1.6 var(--tk-mono);font-variant-numeric:tabular-nums}
+.tk-gd-s.now{color:var(--tk-ink)}
+.tk-gd-s.now::before{content:"";position:absolute;left:-18px;top:-1px;bottom:-1px;width:2px;background:var(--tk-sig)}
+.tk-gd-s.now .tk-gd-n{color:var(--tk-sig)}
+.tk-gd-s.done{color:var(--tk-ink2)}
+.tk-gd-s.done .tk-gd-n::before{content:"✓ "}
+.tk-gd-note{margin:auto 0 0;font-size:12px;line-height:1.5;color:var(--tk-mute)}
+.tk-gd-note.warn{color:var(--tk-ink);padding:8px 10px;border-left:2px solid var(--tk-sig);background:#fff}
+
+/* ---------- 독 ---------- */
+.tk-dock{position:absolute;z-index:500;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:8px;padding:7px;
+  border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.tk-dk{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:none;transition:transform .2s var(--ease-out,ease)}
+.tk-dk:hover{transform:translateY(-4px)}
+.tk-dk-i{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.tk-dk-i svg{width:100%;height:100%}
+.tk-dk-sf{background:#fff;color:#FF5A1F;font:800 17px/1 var(--tk-sans);letter-spacing:-.06em}
+.tk-dk::after{content:"";position:absolute;bottom:-5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--tk-ink);opacity:0;transition:opacity .2s}
+.tk-dk.on::after{opacity:.7}
+.tk-dk-l{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);padding:4px 8px;border-radius:4px;background:var(--tk-ink);color:var(--tk-paper);font:500 11px var(--tk-mono);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.tk-dk:hover .tk-dk-l,.tk-dk:focus-visible .tk-dk-l{opacity:1;transform:translate(-50%,0)}
+.tk-dk-sep{align-self:stretch;width:1px;margin:4px 2px;background:var(--tk-line2)}
+
+/* ---------- 좁은 창 / 모바일 ---------- */
+.vd.compact .tk-app .vwin-body{height:min(680px,calc(100svh - 170px));flex:none}
+.vd.compact .tk-sf .vwin-body{height:min(600px,calc(100svh - 170px));flex:none}
+.vd.compact .tk-guide .vwin-body{height:auto;flex:none}
+.vd.compact .tk-gd{overflow:visible;padding:14px}
+.vd.compact .tk-gd-fig{display:none}
+.vd.compact .tk-gd-s.now::before{left:-14px}
+.vd.compact .tk-dock{order:99;position:relative;left:auto;bottom:auto;transform:none;align-self:center;margin:16px auto 0;flex:none}
+.vd.compact .tk-dk-l{display:none}
+@media (max-width:520px){.tk-desk .tk-mode-c{display:none}}
+
+/* ---------- 케이스 viz (site-cases.js가 렌더하는 .case-talk 안) ---------- */
+.case-talk .tk-vz-l{font:500 11px/1.3 var(--tk-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute,var(--tk-mute))}
+.case-talk .tk-vz-ex{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);align-items:center;gap:20px;padding:44px 28px 28px;
+  background:var(--paper-2);border:1px solid var(--line);font-family:var(--tk-sans);color:var(--ink)}
+.case-talk .tk-vz-tag{position:absolute;left:28px;top:16px}
+.case-talk .tk-vz-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.case-talk .tk-vz-q,.case-talk .tk-vz-a{margin:0;max-width:92%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.45}
+.case-talk .tk-vz-q{background:var(--paper);border:1px solid var(--line);border-top-left-radius:4px;font-weight:600}
+.case-talk .tk-vz-a{align-self:flex-end;background:var(--ink);color:var(--paper);border-top-right-radius:4px}
+.case-talk .tk-vz-arrow{width:100%;height:24px}
+.case-talk .tk-vz-doc{padding:16px 18px;background:var(--paper);border:1px solid var(--line)}
+.case-talk .tk-vz-s{margin:0;font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.4;background:linear-gradient(transparent 62%,rgba(255,77,0,.2) 62%);align-self:flex-start}
+.case-talk .tk-vz-sk{display:block;height:8px;width:100%;background:var(--line)}
+.case-talk .tk-vz-sk.s{width:56%;margin-top:-4px}
+
+.case-talk .tk-vz-rules{display:flex;flex-direction:column;border-top:1px solid var(--line-strong,var(--ink));font-family:var(--tk-sans);color:var(--ink)}
+.case-talk .tk-vz-rh{display:grid;grid-template-columns:minmax(180px,1fr) 2.2fr;gap:24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.case-talk .tk-vz-row{display:grid;grid-template-columns:minmax(150px,.9fr) 40px 2.2fr;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.case-talk .tk-vz-sig{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.case-talk .tk-vz-line{width:40px;height:10px}
+.case-talk .tk-vz-ord{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;counter-reset:o}
+.case-talk .tk-vz-ord li{counter-increment:o;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.case-talk .tk-vz-ord li::before{content:counter(o);font:500 10.5px var(--tk-mono);color:var(--mute,var(--tk-mute))}
+.case-talk .tk-vz-ord li.first{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.case-talk .tk-vz-ord li.first::before{color:var(--signal)}
+.case-talk .tk-vz-foot{margin:14px 0 0;font-size:13px;line-height:1.6;color:var(--ink-2,var(--tk-ink2))}
+
+/* Founder: 문제 → 솔루션 → 검증 → 진행 */
+.case-talk .tk-vz-fd{font-family:var(--tk-sans);color:var(--ink);border-top:1px solid var(--line-strong,var(--ink))}
+.case-talk .tk-fd-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.case-talk .tk-fd-s{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px 22px 24px 0;margin-right:22px;border-bottom:1px solid var(--line)}
+.case-talk .tk-fd-s:not(:last-child)::after{content:"";position:absolute;right:-12px;top:23px;width:7px;height:7px;border-top:1.2px solid var(--ink);border-right:1.2px solid var(--ink);transform:rotate(45deg)}
+.case-talk .tk-fd-s:last-child{margin-right:0;padding-right:0}
+.case-talk .tk-fd-s .tk-vz-l em{font-style:normal;color:var(--ink)}
+.case-talk .tk-fd-s.now{background:linear-gradient(var(--signal),var(--signal)) top left / 100% 3px no-repeat}
+.case-talk .tk-fd-s.now .tk-vz-l em{color:var(--signal)}
+.case-talk .tk-fd-h{margin:0;font-size:clamp(17px,1.5vw,20px);font-weight:700;letter-spacing:-.025em;line-height:1.35;word-break:keep-all}
+.case-talk .tk-fd-p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2,var(--tk-ink2));word-break:keep-all}
+.case-talk .tk-fd-n{display:flex;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2,var(--tk-ink2))}
+.case-talk .tk-fd-n b{font-size:clamp(32px,3.4vw,46px);font-weight:750;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.case-talk .tk-fd-n small{font-size:.42em;font-weight:600;margin-left:2px;letter-spacing:0}
+.case-talk .tk-fd-role{display:flex;align-items:baseline;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;letter-spacing:-.01em}
+
+/* sharefolio.kr 실제 화면 판 (링크) */
+.case-talk .tk-live{display:block;max-width:880px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .35s var(--ease-out,ease),box-shadow .35s}
+.case-talk .tk-live:hover{transform:translateY(-3px);box-shadow:0 18px 40px -18px rgba(0,0,0,.35)}
+.case-talk .tk-live:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.case-talk .tk-live-bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;background:#ECEBE8;border-bottom:1px solid var(--line)}
+.case-talk .tk-live-bar > i{width:9px;height:9px;border-radius:50%;background:rgba(12,12,13,.18)}
+.case-talk .tk-live-url{flex:1;margin:0 10px;height:20px;border-radius:10px;background:#fff;font:500 11px/20px var(--tk-mono);text-align:center;color:var(--ink-2,var(--tk-ink2))}
+.case-talk .tk-live-tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;background:var(--ink);color:var(--paper);font:600 10.5px/1 var(--tk-mono);letter-spacing:.08em}
+.case-talk .tk-live-tag i{width:6px;height:6px;border-radius:50%;background:var(--signal);animation:tkLive 1.6s ease-in-out infinite}
+@keyframes tkLive{50%{opacity:.3}}
+.case-talk .tk-live:hover .tk-live-tag{background:var(--signal);color:#0C0C0D}
+.case-talk .tk-live:hover .tk-live-tag i{background:#0C0C0D}
+.case-talk .tk-live-scr{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#F5F3F1}
+.case-talk .tk-live-scr img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.case-talk .tk-live-scr iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .4s;background:#fff}
+.case-talk .tk-live.tk-on .tk-live-scr iframe{opacity:1}
+@media (prefers-reduced-motion:reduce){.case-talk .tk-live-tag i{animation:none}.case-talk .tk-live,.case-talk .tk-live:hover{transform:none}}
+
+@media (max-width:760px){
+  .case-talk .tk-vz-ex{grid-template-columns:1fr;padding:44px 18px 18px;gap:12px}
+  .case-talk .tk-vz-arrow{transform:rotate(90deg);width:40px;justify-self:center}
+  .case-talk .tk-vz-tag{left:18px}
+  .case-talk .tk-vz-rh{display:none}
+  .case-talk .tk-vz-row{grid-template-columns:1fr;gap:8px}
+  .case-talk .tk-vz-line{display:none}
+  .case-talk .tk-fd-steps{grid-template-columns:1fr}
+  .case-talk .tk-fd-s{margin-right:0;padding:18px 0 20px}
+  .case-talk .tk-fd-s:not(:last-child)::after{right:auto;left:auto;top:auto;bottom:-5px;left:2px;transform:rotate(135deg)}
+  .case-talk .tk-fd-role{flex-direction:column;gap:6px}
+}
+
+/* Founder는 가장 큰 장: 넓은 화면에서도 반쪽 열에 넣지 않고 전폭으로 */
+@media (min-width:1200px){
+  .case-talk #case-talk-founder>.ch-top,.case-talk #case-talk-founder>.ch-body,
+  .case-talk #case-talk-founder>.ch-fig{grid-column:1/-1;grid-row:auto;position:static}
+  .case-talk #case-talk-founder>.ch-body{max-width:760px}
+  .case-talk #case-talk-founder>.ch-fig{margin-top:12px}
+}
+@media (min-width:761px) and (max-width:1199px){
+  .case-talk .tk-fd-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .case-talk .tk-fd-s:nth-child(2n){margin-right:0;padding-right:0}
+  .case-talk .tk-fd-s:nth-child(2n)::after{display:none}
+}

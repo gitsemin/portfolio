@@ -1,0 +1,361 @@
+/* ================= 냥교수 =================
+   사이트 문법(종이·잉크·신호색)을 따르고, 제품 UI(고양이 말풍선·패널·핑계 창)에만 도트 문법과 Galmuri11을 쓴다. */
+@font-face{font-family:"Galmuri11";src:url(../../assets/Galmuri11.woff2) format("woff2");font-display:swap}
+
+.w-nyang,.case-nyang{
+  --ny-ink:var(--ink,#0C0C0D);--ny-sig:var(--signal,#FF4D00);--ny-mute:#5F6368;
+  --ny-px:"Galmuri11","Pretendard Variable",Pretendard,system-ui,sans-serif;
+  --ny-mono:var(--f-mono,"JetBrains Mono",ui-monospace,Consolas,monospace);
+  --ny-sans:var(--f-sans,"Pretendard Variable",Pretendard,system-ui,sans-serif);
+}
+
+/* ---------- 도트 상자: 모서리가 한 칸 빠진 픽셀 테두리 ---------- */
+.w-nyang .ny-px,.case-nyang .ny-px{position:relative;background:#fff;color:var(--ny-ink);margin:3px;
+  box-shadow:0 -3px 0 0 var(--ny-ink),0 3px 0 0 var(--ny-ink),-3px 0 0 0 var(--ny-ink),3px 0 0 0 var(--ny-ink),6px 6px 0 0 rgba(12,12,13,.16)}
+
+/* ---------- 고양이 쪽 (데스크톱 오른쪽 아래) ---------- */
+.w-nyang .vd-area{isolation:isolate}  /* 창·고양이 z-index를 영역 안에 가둬 코치 말풍선이 늘 위에 오게 */
+.w-nyang .ny-pet{position:absolute;right:1.6%;bottom:2%;z-index:5;width:min(300px,25%);display:flex;flex-direction:column;align-items:flex-end;gap:14px;font-family:var(--ny-px);pointer-events:none}
+.w-nyang .ny-pet>*{pointer-events:auto}
+.w-nyang .ny-panel{width:100%;box-sizing:border-box;padding:10px 12px 12px;font-size:12px;line-height:1.4}
+.w-nyang .ny-ph{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+.w-nyang .ny-ph b{font-weight:400;font-size:13px}
+.w-nyang .ny-ph small{font-size:11px;color:var(--ny-mute)}
+.w-nyang .ny-state{margin-left:auto;font-size:11px;display:inline-flex;align-items:center;gap:5px}
+.w-nyang .ny-state::before{content:"";width:6px;height:6px;background:var(--ny-ink)}
+.w-nyang .ny-state.hot{color:var(--ny-sig)}
+.w-nyang .ny-state.hot::before{background:var(--ny-sig)}
+.w-nyang .ny-state.idle::before{background:#B0B3B8}
+.w-nyang .ny-mode{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ny-ink);margin-bottom:10px}
+.w-nyang .ny-mode button{font:inherit;font-size:12px;min-height:30px;border:0;background:#fff;color:var(--ny-ink);cursor:pointer;padding:0}
+.w-nyang .ny-mode button+button{border-left:2px solid var(--ny-ink)}
+.w-nyang .ny-mode button:hover{background:#EDEDED}
+.w-nyang .ny-mode button.on{background:var(--ny-ink);color:#fff}
+.w-nyang .ny-lab{display:block;font-size:11px;color:var(--ny-mute);margin-bottom:8px}
+.w-nyang .ny-goal{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:12px;color:var(--ny-ink);border:2px solid var(--ny-ink);background:#fff;padding:5px 7px;border-radius:0}
+.w-nyang .ny-goal:focus{outline:2px solid var(--ny-sig);outline-offset:1px}
+.w-nyang .ny-row{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px}
+.w-nyang .ny-cells{display:grid;grid-template-columns:repeat(25,1fr);gap:2px}
+.w-nyang .ny-cells i{height:8px;background:#E3E4E6}
+.w-nyang .ny-cells i.f{background:var(--ny-ink)}
+
+/* 말풍선 */
+.w-nyang .ny-say{width:100%;box-sizing:border-box;padding:10px 12px;font-size:12px;line-height:1.6}
+.w-nyang .ny-say p{margin:0;word-break:keep-all}
+.w-nyang .ny-say::after{content:"";position:absolute;right:58px;bottom:-12px;width:9px;height:9px;background:var(--ny-ink);
+  box-shadow:-3px -3px 0 0 #fff,0 -3px 0 0 var(--ny-ink),3px 3px 0 0 var(--ny-ink)}
+.w-nyang .ny-say::before{content:"";position:absolute;right:61px;bottom:-3px;width:6px;height:6px;background:#fff;z-index:1}
+.w-nyang .ny-say.catch{padding-top:18px}
+.w-nyang .ny-rib,.case-nyang .ny-rib{position:absolute;top:-14px;left:10px;background:var(--ny-sig);color:var(--ny-ink);font-size:12px;padding:3px 10px;
+  box-shadow:0 -2px 0 0 var(--ny-ink),0 2px 0 0 var(--ny-ink),-2px 0 0 0 var(--ny-ink),2px 0 0 0 var(--ny-ink)}
+.w-nyang .ny-countrow,.case-nyang .ny-countrow{display:flex;align-items:center;gap:8px;margin:10px 0 8px}
+.w-nyang .ny-count,.case-nyang .ny-count{flex:1;display:grid;grid-template-columns:repeat(20,1fr);gap:2px;padding:2px;border:2px solid var(--ny-ink)}
+.w-nyang .ny-count i,.case-nyang .ny-count i{height:10px;background:transparent}
+.w-nyang .ny-count i.on,.case-nyang .ny-count i.on{background:var(--ny-sig)}
+.w-nyang .ny-left,.case-nyang .ny-left{font-size:11px;white-space:nowrap;min-width:6.5em;text-align:right;font-variant-numeric:tabular-nums}
+.w-nyang .ny-btns,.case-nyang .ny-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.w-nyang .ny-b,.case-nyang .ny-b{font:inherit;font-size:12px;min-height:32px;padding:0 10px;background:#fff;color:var(--ny-ink);border:2px solid var(--ny-ink);border-radius:0;cursor:pointer;box-shadow:2px 2px 0 0 var(--ny-ink)}
+.w-nyang .ny-b:hover,.case-nyang .ny-b:hover{background:#EDEDED}
+.w-nyang .ny-b:active,.case-nyang .ny-b:active{transform:translate(2px,2px);box-shadow:none}
+.w-nyang .ny-b.main,.case-nyang .ny-b.main{background:var(--ny-ink);color:#fff}
+.w-nyang .ny-b.main:hover,.case-nyang .ny-b.main:hover{background:#2E2E31}
+.w-nyang .ny-b:disabled{opacity:.45;cursor:default;transform:none}
+
+/* 고양이 + 판정 칩 */
+.w-nyang .ny-catwrap{position:relative;display:flex;flex-direction:column;align-items:flex-end;margin:16px 6px 0 0}
+.w-nyang .ny-cat{border:0;background:none;padding:0;cursor:pointer;line-height:0;filter:drop-shadow(0 6px 0 rgba(12,12,13,.12))}
+.w-nyang .ny-catimg{width:264px;height:136px;image-rendering:pixelated;display:block}
+.w-nyang .ny-chip{position:absolute;left:0;top:-22px;font-family:var(--ny-mono);font-size:11px;letter-spacing:.02em;line-height:1;padding:6px 8px;background:var(--ny-ink);color:#fff;white-space:nowrap}
+.w-nyang .ny-chip[hidden]{display:none}
+.w-nyang .ny-chip.busy::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;background:#fff;vertical-align:1px;animation:ny-blink .5s steps(2) infinite}
+.w-nyang .ny-chip.bad{background:var(--ny-sig);color:var(--ny-ink)}
+.w-nyang .ny-chip.good{background:var(--ny-ink);color:#fff}
+@keyframes ny-blink{50%{opacity:0}}
+
+.w-nyang .ny-ff{position:absolute;right:1.6%;top:12px;z-index:4;font-family:var(--ny-mono);font-size:11px;letter-spacing:.04em;padding:5px 8px;background:rgba(12,12,13,.86);color:#EEECE7}
+
+/* ---------- 브라우저 창 (크롬) ---------- */
+.w-nyang .ny-browser .vwin-body{padding:0;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.w-nyang .nb{flex:1;min-height:0;display:flex;flex-direction:column;font-family:var(--ny-sans);color:#202124;height:100%}
+.w-nyang .nb-strip{display:flex;align-items:flex-end;gap:2px;background:#DEE1E6;padding:6px 8px 0;min-height:40px;box-sizing:border-box}
+.w-nyang .nb-tabs{display:flex;align-items:flex-end;min-width:0;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
+.w-nyang .nb-tabs::-webkit-scrollbar{display:none}
+.w-nyang .nb-tab{position:relative;display:flex;align-items:center;gap:8px;height:34px;box-sizing:border-box;padding:0 6px 0 12px;width:196px;min-width:120px;flex:0 1 196px;
+  border-radius:8px 8px 0 0;font-size:12.5px;color:#3C4043;cursor:pointer;white-space:nowrap;overflow:hidden;transition:max-width .25s,padding .25s,opacity .25s}
+.w-nyang .nb-tab:hover{background:rgba(255,255,255,.45)}
+.w-nyang .nb-tab+.nb-tab::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:#A8ABB0}
+.w-nyang .nb-tab.on,.w-nyang .nb-tab.on+.nb-tab::before,.w-nyang .nb-tab:hover+.nb-tab::before{background-color:#fff}
+.w-nyang .nb-tab.on::before,.w-nyang .nb-tab:hover::before{display:none}
+.w-nyang .nb-tab.on{color:#202124}
+.w-nyang .nb-tab:focus-visible{outline:2px solid var(--ny-sig);outline-offset:-2px}
+.w-nyang .nb-tab.closing{max-width:0!important;min-width:0;padding:0;opacity:0}
+.w-nyang .nb-fav{width:16px;height:16px;flex:0 0 16px;line-height:0}
+.w-nyang .nb-fav svg{width:16px;height:16px}
+.w-nyang .nb-tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.w-nyang .nb-x{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#5F6368;font-size:15px;line-height:1;cursor:pointer;padding:0}
+.w-nyang .nb-x:hover{background:#E8EAED}
+.w-nyang .nb-plus{width:28px;height:28px;margin:0 0 3px 4px;border:0;border-radius:50%;background:none;color:#3C4043;font-size:19px;line-height:1;cursor:pointer;flex:0 0 28px}
+.w-nyang .nb-plus:hover{background:rgba(255,255,255,.55)}
+.w-nyang .nb-bar{display:flex;align-items:center;gap:10px;padding:5px 10px;background:#fff;border-bottom:1px solid #E3E3E3}
+.w-nyang .nb-nav{display:flex;gap:14px;color:#5F6368;line-height:0}
+.w-nyang .nb-nav svg{width:16px;height:16px}
+.w-nyang .nb-omni{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;background:#F1F3F4;font-size:13px;color:#202124}
+.w-nyang .nb-lock{color:#5F6368;line-height:0}
+.w-nyang .nb-lock svg{width:13px;height:13px}
+.w-nyang .nb-url{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.w-nyang .nb-info{display:flex;align-items:center;gap:12px;padding:7px 12px;background:#FFF4EE;border-bottom:1px solid rgba(255,77,0,.35);font-size:13px;color:#202124}
+.w-nyang .nb-info[hidden]{display:none}
+.w-nyang .nb-info-t{flex:1;min-width:0}
+.w-nyang .nb-info em{font-style:normal;font-weight:600}
+.w-nyang .nb-restore{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 10px;border:1px solid var(--ny-ink);background:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border-radius:4px}
+.w-nyang .nb-restore:hover{background:var(--ny-ink);color:#fff}
+.w-nyang .nb-restore kbd{font-family:var(--ny-mono);font-size:10.5px;font-weight:500;opacity:.7}
+.w-nyang .nb-view{position:relative;flex:1;min-height:0}
+.w-nyang .nb-page{position:absolute;inset:0;overflow:auto}
+.w-nyang .nb-scan{position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,77,0,.3);box-shadow:0 0 0 1px rgba(255,77,0,.12),0 -24px 32px rgba(255,77,0,.08);opacity:0;pointer-events:none}
+.w-nyang .nb-scan.go{animation:ny-scan 1.2s cubic-bezier(.45,0,.55,1) forwards}
+@keyframes ny-scan{0%{opacity:1;top:0}92%{opacity:1}100%{opacity:0;top:100%}}
+
+/* 페이지들 */
+.w-nyang .pg-doc{min-height:100%;background:#F8F9FA}
+.w-nyang .pg-doc-tool{display:flex;gap:16px;padding:6px 16px;font-size:12.5px;color:#444746;background:#F8F9FA;border-bottom:1px solid #E3E3E3}
+.w-nyang .pg-doc-paper{max-width:640px;margin:20px auto 28px;background:#fff;padding:40px 48px;box-shadow:0 1px 3px rgba(60,64,67,.15);font-size:14.5px;line-height:1.7;color:#202124}
+.w-nyang .pg-doc-paper h3{margin:0 0 12px;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.w-nyang .pg-doc-paper .memo{display:inline-block;margin:0 0 14px;padding:3px 8px;background:#F1F3F4;font-size:12.5px;color:#444746}
+.w-nyang .pg-doc-paper pre{background:#F6F8FA;padding:12px 14px;font-family:var(--ny-mono);font-size:12.5px;line-height:1.6;overflow:auto;border:1px solid #E3E3E3}
+.w-nyang .pg-doc-paper .caret{margin:0;color:#1A73E8;font-weight:300}
+.w-nyang .pg-search{max-width:640px;padding:20px 28px 32px;font-size:14px;line-height:1.55}
+.w-nyang .pg-search .q{display:inline-block;min-width:60%;padding:9px 18px;border:1px solid #DADCE0;border-radius:22px;margin-bottom:18px;box-shadow:0 1px 4px rgba(32,33,36,.12)}
+.w-nyang .pg-search article{margin-bottom:20px}
+.w-nyang .pg-search cite{font-style:normal;font-size:12px;color:#4D5156}
+.w-nyang .pg-search h4{margin:2px 0 4px;font-size:18px;font-weight:500;color:#1A0DAB}
+.w-nyang .pg-search p{margin:0;color:#4D5156}
+.w-nyang .pg-short{min-height:100%;display:grid;place-items:center;background:#0F0F0F;padding:16px 0;box-sizing:border-box}
+.w-nyang .reel{position:relative;height:min(520px,calc(100% - 8px));min-height:300px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;color:#fff;font-size:13px}
+.w-nyang .reel-art{position:absolute;inset:0}
+.w-nyang .reel-art svg{width:100%;height:100%;display:block}
+.w-nyang .reel-side{position:absolute;right:8px;bottom:70px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.w-nyang .reel-side svg{width:26px;height:26px;margin-top:10px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.w-nyang .reel-cap{position:absolute;left:12px;right:50px;bottom:20px;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.w-nyang .reel-cap b{font-weight:600}
+.w-nyang .reel-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.3)}
+.w-nyang .reel-prog i{display:block;width:38%;height:100%;background:#fff}
+.w-nyang .pg-grid{padding:20px 24px 28px}
+.w-nyang .pg-grid-head{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+.w-nyang .pg-grid-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
+.w-nyang .gi{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.w-nyang .gi-img{aspect-ratio:3/4;background:linear-gradient(160deg,hsl(calc(200 + var(--k)*22) 10% 72%),hsl(calc(200 + var(--k)*22) 12% 52%))}
+.w-nyang .gi small{font-size:11px;color:#5F6368}
+
+/* ---------- 핑계 창 ---------- */
+.w-nyang .ny-excuse .vwin-body{background:#fff}
+.w-nyang .ny-ex{padding:12px 14px 14px;font-family:var(--ny-px);font-size:12px;color:var(--ny-ink)}
+.w-nyang .ny-ex-now{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:11px;color:var(--ny-mute)}
+.w-nyang .ny-ex-now code{font-family:var(--ny-mono);font-size:11px;color:var(--ny-ink);background:#F1F3F4;padding:2px 6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-nyang .ny-ex .ny-lab{margin-bottom:4px}
+.w-nyang .ny-ta{display:block;width:100%;box-sizing:border-box;resize:none;font:inherit;font-size:12.5px;line-height:1.55;padding:7px 8px;border:2px solid var(--ny-ink);border-radius:0;background:#fff;color:var(--ny-ink)}
+.w-nyang .ny-ta:focus{outline:2px solid var(--ny-sig);outline-offset:1px}
+.w-nyang .ny-ex-eg{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 2px;font-size:11px;color:var(--ny-mute)}
+.w-nyang .ny-eg{font:inherit;font-size:11px;min-height:28px;padding:0 8px;border:1px dashed var(--ny-ink);background:#fff;color:var(--ny-ink);cursor:pointer;border-radius:0;text-align:left}
+.w-nyang .ny-eg:hover{background:#EDEDED}
+.w-nyang .ny-ev{display:grid;gap:5px;margin-top:10px}
+.w-nyang .ny-ev:empty{display:none}
+.w-nyang .ny-card{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border:2px solid #D5D7DA;color:#9AA0A6;transition:none}
+.w-nyang .ny-card b{font-weight:400;font-size:11px}
+.w-nyang .ny-card span{font-size:11.5px;word-break:keep-all}
+.w-nyang .ny-card.lit{color:var(--ny-ink);border-color:var(--ny-ink)}
+.w-nyang .ny-card.lit b::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;vertical-align:1px;background:var(--ny-ink)}
+.w-nyang .ny-card.lit.no b::before{background:var(--ny-sig)}
+.w-nyang .ny-verdict{min-height:1.6em;margin:10px 0 8px;font-size:12.5px;line-height:1.55}
+.w-nyang .ny-verdict.no{color:#B33600}
+
+/* ---------- 모바일: 창이 쌓이고 고양이는 아래에 붙는다 ---------- */
+.w-nyang .vd.compact .ny-pet{position:sticky;bottom:0;left:0;right:0;width:auto;margin:0;padding:10px 12px 12px;box-sizing:border-box;
+  display:grid;grid-template-columns:1fr auto;grid-template-areas:"say cat" "panel panel";align-items:end;gap:8px 10px;
+  background:linear-gradient(180deg,rgba(174,183,193,0),rgba(174,183,193,.94) 26%);order:99;z-index:800}
+.w-nyang .vd.compact .ny-say{grid-area:say;margin:3px}
+.w-nyang .vd.compact .ny-pet.ny-exopen{position:relative;background:none}
+.w-nyang .vd.compact .ny-pet.ny-exopen .ny-say,.w-nyang .vd.compact .ny-pet.ny-exopen .ny-panel{display:none}
+.w-nyang .vd.compact .ny-say::after{right:-12px;bottom:14px;box-shadow:-3px 3px 0 0 #fff,-3px 0 0 0 var(--ny-ink),3px 3px 0 0 var(--ny-ink)}
+.w-nyang .vd.compact .ny-say::before{right:-3px;bottom:17px}
+.w-nyang .vd.compact .ny-catwrap{grid-area:cat;margin:0}
+.w-nyang .vd.compact .ny-catimg{width:132px;height:68px}
+.w-nyang .vd.compact .ny-chip{top:-24px;font-size:10.5px}
+.w-nyang .vd.compact .ny-panel{grid-area:panel;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:center;padding:8px 10px}
+.w-nyang .vd.compact .ny-ph,.w-nyang .vd.compact .ny-mode,.w-nyang .vd.compact .ny-lab{margin:0}
+.w-nyang .vd.compact .ny-ph{grid-column:1/-1}
+.w-nyang .vd.compact .ny-lab{display:none}
+.w-nyang .vd.compact .ny-row{margin:0}
+.w-nyang .vd.compact .ny-cells{grid-column:1/-1}
+.w-nyang .vd.compact .ny-ff{position:static;align-self:flex-start;margin:10px 12px 0;order:-1}
+.w-nyang .vd.compact .ny-browser{height:min(600px,72vh)!important}
+.w-nyang .vd.compact .nb-tab{width:104px;flex:0 0 104px;min-width:0;padding-right:8px}
+.w-nyang .vd.compact .nb-tab:not(.on) .nb-x{display:none}
+.w-nyang .vd.compact .nb-tab.on{flex-basis:132px;width:132px}
+.w-nyang .vd.compact .pg-doc-paper{margin:12px;padding:22px 20px}
+.w-nyang .vd.compact .ny-excuse{height:auto!important}
+
+@media (min-width:1680px){.w-nyang .ny-pet{width:min(340px,25%)}.w-nyang .ny-catimg{width:396px;height:204px}}
+@media (prefers-reduced-motion:reduce){.w-nyang .nb-scan.go{animation:none;opacity:0}.w-nyang .ny-chip.busy::before{animation:none}.w-nyang .nb-tab{transition:none}}
+
+/* ---------- 모니터 썸네일 (.home.nyang) ----------
+   멈춰 있을 때(그리고 루프의 처음과 끝) = mount 직후: 문서 탭, 감시 중 고양이, "오늘도 감시한다옹."
+   .home.is-active일 때 8초 루프: 쇼츠 탭 → 흠… → claude -p 판정 칩 → 딱 걸렸다옹 3·2·1 → 탭이 접히고 문서로. */
+.home.nyang{background:linear-gradient(160deg,#D9DEE4,#AEB7C1)}
+.home.nyang .hn-win{position:absolute;left:3%;top:4%;width:70%;height:78%;background:#fff;border-radius:calc(var(--mw)*.006);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 calc(var(--mw)*.014) calc(var(--mw)*.036) calc(var(--mw)*-.01) rgba(0,0,0,.35)}
+.home.nyang .hn-tabs{flex:0 0 auto;display:flex;align-items:flex-end;gap:calc(var(--mw)*.003);height:calc(var(--mw)*.034);padding:0 calc(var(--mw)*.008);background:#DEE1E6;box-sizing:border-box;overflow:hidden}
+.home.nyang .hn-tabs i{flex:0 0 auto;width:17%;height:68%;border-radius:calc(var(--mw)*.005) calc(var(--mw)*.005) 0 0;background:linear-gradient(90deg,#5F6368 0 calc(var(--mw)*.012),transparent 0) calc(var(--mw)*.008) 50%/100% 34% no-repeat}
+.home.nyang .hn-tabs i.t-doc{background-color:#fff}
+.home.nyang .hn-addr{flex:0 0 auto;height:calc(var(--mw)*.028);padding:calc(var(--mw)*.005) calc(var(--mw)*.01);box-sizing:border-box;border-bottom:1px solid #E3E3E3}
+.home.nyang .hn-addr i{display:block;height:100%;width:62%;margin-left:12%;border-radius:99px;background:#F1F3F4}
+.home.nyang .hn-page{position:relative;flex:1;min-height:0;overflow:hidden}
+.home.nyang .hn-doc{position:absolute;inset:0;background:#F8F9FA}
+.home.nyang .hn-paper{position:absolute;left:50%;top:7%;bottom:0;width:64%;transform:translateX(-50%);background:#fff;box-shadow:0 1px 3px rgba(60,64,67,.15);padding:calc(var(--mw)*.03) calc(var(--mw)*.034);box-sizing:border-box}
+.home.nyang .hn-paper>*{display:block;margin-bottom:calc(var(--mw)*.011);background:#DADCE0;height:calc(var(--mw)*.007)}
+.home.nyang .hn-paper b{width:52%;height:calc(var(--mw)*.014);background:#3C4043}
+.home.nyang .hn-paper u{width:38%;height:calc(var(--mw)*.012);background:#F1F3F4}
+.home.nyang .hn-paper i:nth-of-type(2){width:72%}
+.home.nyang .hn-paper s{height:calc(var(--mw)*.05);background:#F6F8FA;border:1px solid #E3E3E3}
+.home.nyang .hn-paper i:last-child{width:4%;background:#1A73E8}
+.home.nyang .hn-short{position:absolute;inset:0;background:#0F0F0F;opacity:0}
+.home.nyang .hn-reel{position:absolute;left:50%;top:8%;transform:translateX(-50%);height:84%;aspect-ratio:9/16;border-radius:calc(var(--mw)*.006);overflow:hidden}
+.home.nyang .hn-reel svg{width:100%;height:100%;display:block}
+.home.nyang .hn-scan{position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,77,0,.85);box-shadow:0 calc(var(--mw)*-.02) calc(var(--mw)*.03) rgba(255,77,0,.25);opacity:0}
+
+.home.nyang .hn-pet{position:absolute;right:2.4%;bottom:12%;display:flex;flex-direction:column;align-items:flex-end}
+.home.nyang .hn-says{position:relative;align-self:stretch;height:0}
+.home.nyang .hn-say{position:absolute;right:0;bottom:calc(var(--mw)*.042);font-family:"Galmuri11",var(--f-sans,sans-serif);font-size:calc(var(--mw)*.0165);line-height:1.4;color:#0C0C0D;background:#fff;white-space:nowrap;
+  padding:calc(var(--mw)*.008) calc(var(--mw)*.011);margin:3px;box-shadow:0 -3px 0 0 #0C0C0D,0 3px 0 0 #0C0C0D,-3px 0 0 0 #0C0C0D,3px 0 0 0 #0C0C0D;opacity:0}
+.home.nyang .hn-say::after{content:"";position:absolute;right:28%;bottom:-9px;width:6px;height:6px;background:#0C0C0D;box-shadow:-3px -3px 0 0 #fff,3px 3px 0 0 #0C0C0D}
+.home.nyang .hn-say.s0{opacity:1}
+.home.nyang .hn-say.s2{width:calc(var(--mw)*.25);white-space:normal;padding-top:calc(var(--mw)*.016)}
+.home.nyang .hn-say.s2 p{margin:0;word-break:keep-all}
+.home.nyang .hn-rib{position:absolute;top:calc(var(--mw)*-.012);left:calc(var(--mw)*.01);background:var(--signal,#FF4D00);color:#0C0C0D;font-size:.86em;padding:0 calc(var(--mw)*.008);
+  box-shadow:0 -2px 0 0 #0C0C0D,0 2px 0 0 #0C0C0D,-2px 0 0 0 #0C0C0D,2px 0 0 0 #0C0C0D}
+.home.nyang .hn-cd{display:flex;align-items:center;gap:calc(var(--mw)*.006);margin-top:calc(var(--mw)*.007);font-size:.86em}
+.home.nyang .hn-bar{flex:1;height:calc(var(--mw)*.012);padding:2px;border:2px solid #0C0C0D}
+.home.nyang .hn-bar i{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,var(--signal,#FF4D00) 0 calc(var(--mw)*.006),transparent 0 calc(var(--mw)*.008))}
+.home.nyang .hn-num{display:inline-block;height:1.4em;line-height:1.4em;overflow:hidden;font-variant-numeric:tabular-nums}
+.home.nyang .hn-num>span{display:block}
+.home.nyang .hn-num em{display:block;font-style:normal;height:1.4em}
+
+.home.nyang .hn-cat{position:relative;width:calc(var(--mw)*.2)}
+.home.nyang .hn-cat img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.home.nyang .hn-cat img+img{position:absolute;left:0;top:0;opacity:0}
+.home.nyang .hn-chip{position:absolute;left:0;top:calc(var(--mw)*-.024);font-family:var(--f-mono,"JetBrains Mono",monospace);font-size:calc(var(--mw)*.0125);line-height:1;white-space:nowrap;
+  padding:calc(var(--mw)*.005) calc(var(--mw)*.007);background:#0C0C0D;color:#fff;opacity:0}
+.home.nyang .hn-chip::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.5em;background:#fff;vertical-align:.05em}
+
+.home.nyang.is-active .hn-tabs .t-doc{animation:nyh-tdoc 8s infinite}
+.home.nyang.is-active .hn-tabs .t-sh{animation:nyh-tsh 8s infinite}
+.home.nyang.is-active .hn-short{animation:nyh-short 8s infinite}
+.home.nyang.is-active .hn-scan{animation:nyh-scan 8s infinite}
+.home.nyang.is-active .f-watch{animation:nyh-watch 8s infinite}
+.home.nyang.is-active .f-hmm{animation:nyh-hmm 8s infinite}
+.home.nyang.is-active .f-think{animation:nyh-think 8s infinite}
+.home.nyang.is-active .f-angry{animation:nyh-angry 8s infinite}
+.home.nyang.is-active .hn-chip{animation:nyh-think 8s infinite}
+.home.nyang.is-active .hn-chip::before{animation:nyh-blink .5s steps(2) infinite}
+.home.nyang.is-active .s0{animation:nyh-s0 8s infinite}
+.home.nyang.is-active .s1{animation:nyh-s1 8s infinite}
+.home.nyang.is-active .s2{animation:nyh-s2 8s infinite}
+.home.nyang.is-active .s3{animation:nyh-s3 8s infinite}
+.home.nyang.is-active .hn-bar i{animation:nyh-bar 8s infinite}
+.home.nyang.is-active .hn-num>span{animation:nyh-num 8s infinite}
+
+@keyframes nyh-tdoc{0%,9.9%{background-color:#fff}10%,80.9%{background-color:transparent}81%,100%{background-color:#fff}}
+@keyframes nyh-tsh{0%,9.9%{background-color:transparent;width:17%;opacity:1}10%,75%{background-color:#fff;width:17%;opacity:1}
+  81%{background-color:#fff;width:0;opacity:0}81.1%,92%{background-color:transparent;width:0;opacity:0}100%{background-color:transparent;width:17%;opacity:1}}
+@keyframes nyh-short{0%,9.9%{opacity:0}10.6%,77%{opacity:1}80%,100%{opacity:0}}
+@keyframes nyh-scan{0%,29.9%{opacity:0;top:0}30%{opacity:1;top:0}44%{opacity:1;top:100%}45%,100%{opacity:0;top:100%}}
+@keyframes nyh-watch{0%,17.4%{opacity:1}17.5%,80.9%{opacity:0}81%,100%{opacity:1}}
+@keyframes nyh-hmm{0%,17.4%{opacity:0}17.5%,29.9%{opacity:1}30%,100%{opacity:0}}
+@keyframes nyh-think{0%,29.9%{opacity:0}30%,44.9%{opacity:1}45%,100%{opacity:0}}
+@keyframes nyh-angry{0%,44.9%{opacity:0}45%,80.9%{opacity:1}81%,100%{opacity:0}}
+@keyframes nyh-s0{0%,17.4%{opacity:1}17.5%,91.9%{opacity:0}92%,100%{opacity:1}}
+@keyframes nyh-s1{0%,17.4%{opacity:0}17.5%,44.9%{opacity:1}45%,100%{opacity:0}}
+@keyframes nyh-s2{0%,44.9%{opacity:0;transform:none}45%{opacity:1;transform:translateX(-3px)}45.6%{transform:translateX(3px)}46.2%,74.9%{opacity:1;transform:none}75%,100%{opacity:0}}
+@keyframes nyh-s3{0%,74.9%{opacity:0}75%,91.9%{opacity:1}92%,100%{opacity:0}}
+@keyframes nyh-bar{0%,45%{width:100%;animation-timing-function:steps(3,end)}75%,100%{width:0}}
+@keyframes nyh-num{0%,45%{transform:translateY(0);animation-timing-function:steps(3,end)}75%,100%{transform:translateY(-4.2em)}}
+@keyframes nyh-blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.home.nyang.is-active *,.home.nyang.is-active *::before{animation:none!important}}
+
+/* ---------- 케이스 viz (.case-nyang) ---------- */
+.case-nyang .viz{display:block;width:100%;height:auto;max-height:none}
+.case-nyang .viz svg{display:block;width:100%;height:auto;max-height:360px}
+.case-nyang .viz svg .vz-t{font-family:var(--f-mono,"JetBrains Mono",monospace);font-size:13px;letter-spacing:.02em;fill:var(--ink)}
+.case-nyang .viz svg .vz-m{font-size:11px;letter-spacing:.08em;fill:var(--signal)}
+.case-nyang .viz svg .vz-inv{fill:var(--paper,#EEECE7);font-size:11px}
+.case-nyang .ny-sheet{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:16px;align-items:stretch;max-height:none}
+.case-nyang .ny-sheet-big{margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border:1px solid var(--line-strong,#0C0C0D);background:var(--paper-2,#E4E1DA);padding:24px 12px;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:12px 12px}
+.case-nyang .ny-sheet-big img{width:min(264px,100%);height:auto;image-rendering:pixelated}
+.case-nyang .ny-sheet .vz-t{font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.case-nyang .ny-sheet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line-strong,#0C0C0D);border-left:1px solid var(--line-strong,#0C0C0D)}
+.case-nyang .ny-sheet-grid::after{content:"7 FACES · DRAWN BY HAND";display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-family:var(--f-mono,monospace);font-size:10.5px;letter-spacing:.08em;color:var(--mute,#6F6C66);border-right:1px solid var(--line-strong,#0C0C0D);border-bottom:1px solid var(--line-strong,#0C0C0D)}
+.case-nyang .ny-sw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:12px 6px;border:0;border-right:1px solid var(--line-strong,#0C0C0D);border-bottom:1px solid var(--line-strong,#0C0C0D);background:transparent;color:var(--ink);cursor:pointer}
+.case-nyang .ny-sw img{width:100%;max-width:132px;height:auto;image-rendering:pixelated}
+.case-nyang .ny-sw:hover,.case-nyang .ny-sw.on{background:var(--ink);color:var(--paper,#EEECE7)}
+.case-nyang .ny-sw.on .vz-t{color:var(--signal)}
+@media (max-width:760px){.case-nyang .ny-sheet{grid-template-columns:1fr}.case-nyang .ny-sheet-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.case-nyang .ny-sw{min-height:72px}}
+
+/* 케이스 1장: 실제 앱의 '딱 걸렸다옹' 팝업 (위 .ny-px · .ny-rib · .ny-count · .ny-b 문법을 그대로 씀) */
+.case-nyang .ny-catch{padding-top:18px;margin-bottom:40px}
+.case-nyang .ny-pop{max-width:720px;box-sizing:border-box;padding:30px 24px 20px;font-family:var(--ny-px);font-size:14px;line-height:1.6}
+.case-nyang .ny-pop .ny-rib{left:50%;transform:translateX(-50%);top:-14px;font-size:14px;padding:4px 16px;white-space:nowrap}
+.case-nyang .ny-pop-top{display:flex;align-items:center;gap:22px}
+.case-nyang .ny-pop-cat{flex:0 0 auto;width:396px;height:204px;image-rendering:pixelated;display:block}
+.case-nyang .ny-pop-say{flex:1;min-width:0;margin:3px;padding:14px 16px;font-size:14px;line-height:1.7;word-break:keep-all;box-shadow:0 -3px 0 0 var(--ny-ink),0 3px 0 0 var(--ny-ink),-3px 0 0 0 var(--ny-ink),3px 0 0 0 var(--ny-ink)}
+/* 꼬리: 3px 계단으로 깎은 검정 삼각형 위에 흰 삼각형을 얹어 말풍선 테두리를 끊는다 */
+.case-nyang .ny-pop-say::before,.case-nyang .ny-pop-say::after{content:"";position:absolute;left:-12px;top:calc(50% - 7.5px);width:12px;height:15px}
+.case-nyang .ny-pop-say::before{background:var(--ny-ink);clip-path:polygon(12px 0,6px 0,6px 3px,3px 3px,3px 6px,0 6px,0 9px,3px 9px,3px 12px,6px 12px,6px 15px,12px 15px)}
+.case-nyang .ny-pop-say::after{background:#fff;clip-path:polygon(12px 3px,6px 3px,6px 6px,3px 6px,3px 9px,6px 9px,6px 12px,12px 12px)}
+.case-nyang .ny-pop .ny-countrow{margin:18px 0 14px}
+.case-nyang .ny-pop-n{flex:0 0 auto;min-width:2.4em;text-align:center;padding:2px 6px;background:var(--ny-sig);color:var(--ny-ink);font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--ny-ink)}
+.case-nyang .ny-pop .ny-count i{height:12px;transition:background-color .2s steps(2)}
+.case-nyang .ny-pop .ny-left{font-size:12px;min-width:8em}
+.case-nyang .ny-pop.done .ny-pop-n{background:#fff}
+.case-nyang .ny-pop .ny-b{font-size:13px;min-height:36px;padding:0 14px}
+.case-nyang .ny-pop-cap{margin:14px 0 0;font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.06em;color:var(--ink-2,#3A3833)}
+
+/* 세로 노드(760px 아래): 1px 테두리 상자 + 1px 연결선 + 화살촉 */
+.case-nyang .viz .vz-tall{display:none}
+.case-nyang .ny-vt{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px;font-family:var(--f-mono,monospace);font-size:13px;letter-spacing:.02em;color:var(--ink)}
+.case-nyang .ny-vt li{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--ink);background:var(--case-bg,var(--paper))}
+.case-nyang .ny-vt li+li::before{content:"";position:absolute;left:50%;top:-23px;height:22px;border-left:1px solid var(--ink)}
+.case-nyang .ny-vt li+li::after{content:"";position:absolute;left:calc(50% - 4px);top:-7px;width:6px;height:6px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);transform:rotate(45deg)}
+.case-nyang .ny-vt li.hot{border:1.5px solid var(--signal)}
+.case-nyang .ny-vt small{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.04em;color:var(--ink-2,#3A3833)}
+.case-nyang .ny-vt small svg{width:12px;height:14px;flex:0 0 12px}
+.case-nyang .ny-vt em{align-self:flex-start;font-style:normal;font-size:11px;letter-spacing:.06em;padding:2px 8px;background:var(--ink);color:var(--paper,#EEECE7)}
+.case-nyang .ny-why .ny-vt em{background:none;padding:0;color:var(--signal)}
+.case-nyang .ny-vt li.multi{border:0;padding:0;background:none;gap:6px}
+.case-nyang .ny-vt li.multi span{padding:10px 14px;border:1px solid var(--ink);background:var(--case-bg,var(--paper))}
+.case-nyang .ny-vt.loop{position:relative;margin-right:34px}
+.case-nyang .ny-vt.loop::before{content:"";position:absolute;right:-26px;top:22px;bottom:22px;width:26px;border:1px solid var(--ink);border-left:0}
+.case-nyang .ny-vt.loop::after{content:"";position:absolute;right:-1px;top:19px;width:6px;height:6px;border-left:1px solid var(--ink);border-bottom:1px solid var(--ink);transform:rotate(45deg);transform-origin:center}
+.case-nyang .ny-vt-back{margin:14px 0 0;font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.08em;color:var(--signal)}
+.case-nyang .ny-vt-dots{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 0;font-family:var(--f-mono,monospace);font-size:12px;color:var(--ink)}
+.case-nyang .ny-vt-dots span{display:flex;gap:6px}
+.case-nyang .ny-vt-dots i{width:10px;height:10px;background:var(--signal)}
+
+/* 가로/세로 전환은 화면 폭이 아니라 viz 칸 폭으로 정한다(가로 SVG 글자가 11px 밑으로 줄어드는 폭 = 740px 미만). 760px 아래 화면은 늘 여기에 걸린다. */
+.case-nyang .viz-wrap{container-type:inline-size}
+@container (max-width:740px){
+  .case-nyang .viz .vz-wide{display:none}
+  .case-nyang .viz .vz-tall{display:block}
+  .case-nyang .viz .vz-tall.ny-vt{display:flex}
+  .case-nyang .ny-pop{padding:26px 14px 16px;font-size:13px}
+  .case-nyang .ny-pop-top{flex-direction:column;align-items:stretch;gap:16px}
+  .case-nyang .ny-pop-cat{align-self:center}
+  .case-nyang .ny-pop-say{font-size:13px}
+  .case-nyang .ny-pop-say::before,.case-nyang .ny-pop-say::after{left:calc(50% - 6px);top:-13.5px;transform:rotate(90deg)}
+  .case-nyang .ny-pop .ny-countrow{flex-wrap:wrap}
+  .case-nyang .ny-pop .ny-count{flex:1 1 60%}
+  .case-nyang .ny-pop .ny-left{min-width:0;flex:1 0 100%;text-align:left}
+  .case-nyang .ny-pop .ny-btns{justify-content:stretch}
+  .case-nyang .ny-pop .ny-b{flex:1 1 auto}
+}
+@container (max-width:459px){.case-nyang .ny-pop-cat{width:264px;height:136px}}

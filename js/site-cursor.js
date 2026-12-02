@@ -1,0 +1,91 @@
+/* 커서 인터랙션 (DESIGN V11). (pointer:fine)에서만.
+   - 10px 점 + [data-cursor] 위에서 72px 링 라벨 (다크 띠 위에서는 색 반전)
+   - 자석 버튼(.magnetic): 반경 80px 안에서 최대 8px 끌림, 글자는 절반
+   - 카드 들림([data-lift]): 160px 안이면 거리 비례로 최대 6px 위로, 바로 위면 ±4° 기울기
+   - 푸터 워드마크: 커서 반경 160px만 신호색
+   포인터 좌표는 pointermove에서 저장만 하고 rAF 하나에서 그린다. 터치에서는 아무것도 하지 않는다(정보는 버튼 글자·aria-label에 이미 있다). */
+'use strict';
+(function () {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches || W.reduce) return;
+  var html = document.documentElement;
+  var cur = document.getElementById('cursor');
+  if (!cur) return;
+  html.classList.add('has-cursor');
+  var lab = cur.querySelector('span');
+  cur.style.transform = 'translate(-100px,-100px)';
+  var mx = -100, my = -100, px = -100, py = -100, lastLab = '', lastDark = null, target = null, running = false;
+  var mags = [], lifts = [];
+  function collect() {
+    mags = [].slice.call(document.querySelectorAll('.magnetic')).map(function (el) {
+      var inner = el.querySelector('.mg-in');
+      if (!inner && (el.classList.contains('btn') || el.closest('.hdr-pill'))) {
+        /* 글자를 감싸 절반만 따라오게 한다 */
+        inner = document.createElement('span'); inner.className = 'mg-in';
+        while (el.firstChild) inner.appendChild(el.firstChild);
+        el.appendChild(inner);
+      }
+      return { el: el, inner: inner, x: 0, y: 0 };
+    });
+    lifts = [].slice.call(document.querySelectorAll('[data-lift]')).map(function (el) { return { el: el, y: 0, rx: 0, ry: 0 }; });
+  }
+  collect();
+  document.addEventListener('design:ready', collect);
+
+  function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    mx = e.clientX; my = e.clientY; target = e.target; wake();
+  }, { passive: true });
+  document.addEventListener('pointerleave', function () { mx = my = -100; wake(); });
+  window.addEventListener('scroll', wake, { passive: true });
+
+
+  function frame() {
+    var busy = false;
+    px += (mx - px) * .24; py += (my - py) * .24;
+    if (Math.abs(mx - px) + Math.abs(my - py) > .1) busy = true;
+    cur.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
+    /* 라벨 */
+    var t = target && target.closest ? target.closest('[data-cursor]') : null;
+    var l = t ? t.getAttribute('data-cursor') : '';
+    if (l !== lastLab) { lastLab = l; cur.classList.toggle('label', !!l); if (l) lab.textContent = l; }
+    var dk = !!(target && target.closest && target.closest('.dark'));
+    if (dk !== lastDark) { lastDark = dk; cur.classList.toggle('on-dark', dk); }
+    /* 자석 */
+    var open = W.stage && W.stage.open;
+    mags.forEach(function (m) {
+      var tx = 0, ty = 0;
+      if (!open && mx > -50) {
+        var r = m.el.getBoundingClientRect();
+        if (r.width && r.bottom > 0 && r.top < innerHeight) {
+          var cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = mx - cx, dy = my - cy;
+          var reach = Math.max(r.width, r.height) / 2 + 80, d = Math.hypot(dx, dy);
+          if (d < reach) { var k = (1 - d / reach); tx = Math.max(-8, Math.min(8, dx * .35 * k)); ty = Math.max(-8, Math.min(8, dy * .35 * k)); }
+        }
+      }
+      m.x += (tx - m.x) * .18; m.y += (ty - m.y) * .18;
+      if (Math.abs(tx - m.x) + Math.abs(ty - m.y) > .05) busy = true;
+      var tf = Math.abs(m.x) + Math.abs(m.y) < .05 ? '' : 'translate(' + m.x.toFixed(2) + 'px,' + m.y.toFixed(2) + 'px)';
+      if (m.el.style.transform !== tf) m.el.style.transform = tf;
+      if (m.inner) { var ti = tf ? 'translate(' + (m.x * .5).toFixed(2) + 'px,' + (m.y * .5).toFixed(2) + 'px)' : ''; if (m.inner.style.transform !== ti) m.inner.style.transform = ti; }
+    });
+    /* 카드 들림 */
+    lifts.forEach(function (c) {
+      var ty = 0, rx = 0, ry = 0;
+      if (mx > -50) {
+        var r = c.el.getBoundingClientRect();
+        if (r.bottom > -200 && r.top < innerHeight + 200) {
+          var nx = Math.max(r.left, Math.min(mx, r.right)), ny = Math.max(r.top, Math.min(my, r.bottom));
+          var d = Math.hypot(mx - nx, my - ny);
+          if (d < 160) ty = -6 * (1 - d / 160);
+          if (d === 0) { ry = ((mx - r.left) / r.width - .5) * 8; rx = -((my - r.top) / r.height - .5) * 8; }
+        }
+      }
+      c.y += (ty - c.y) * .15; c.rx += (rx - c.rx) * .15; c.ry += (ry - c.ry) * .15;
+      if (Math.abs(ty - c.y) + Math.abs(rx - c.rx) + Math.abs(ry - c.ry) > .02) busy = true;
+      var tf = Math.abs(c.y) + Math.abs(c.rx) + Math.abs(c.ry) < .02 ? '' : 'perspective(900px) translateY(' + c.y.toFixed(2) + 'px) rotateX(' + c.rx.toFixed(2) + 'deg) rotateY(' + c.ry.toFixed(2) + 'deg)';
+      if (c.el.style.transform !== tf) { c.el.style.transform = tf; c.el.classList.toggle('lifted', c.y < -1); }
+    });
+    if (busy) requestAnimationFrame(frame); else running = false;
+  }
+})();
