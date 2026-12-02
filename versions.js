@@ -3,7 +3,8 @@
    note는 방문자가 읽는 한 줄 제목이다(작업 메모를 쓰지 않는다).
    보관 폴더(_v*)는 git 태그·브랜치에서 내보낸 사본이고, 빠진 에셋을 복사해 넣는 것 말고는 고치지 않는다. 돌아올 때는 브라우저 뒤로가기. */
 window.VERSIONS = [
-  { id: 'v3.3', label: 'v3.3', href: 'index.html', date: '2026-12-03', note: '지금 보고 있는 버전', current: true },
+  { id: 'v3.4', label: 'v3.4', href: 'index.html', date: '2026-12-03', note: '지금 보고 있는 버전', current: true },
+  { id: 'v3.3', label: 'v3.3', href: '_v3.3/index.html', date: '2026-12-03', note: '첫 화면을 크게 키운 버전' },
   { id: 'v3.2-wip', label: 'v3.2', href: '_v3.2-wip/index.html', date: '2026-12-03', note: '만드는 중에 남긴 사본' },
   { id: 'v3.1-wip', label: 'v3.1', href: '_v3.1-wip/index.html', date: '2026-12-03', note: '만드는 중에 남긴 사본' },
   { id: 'v3', label: 'v3', href: '_v3/index.html', date: '2026-12-03', note: '맥 모니터 버전' },

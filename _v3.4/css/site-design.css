@@ -1,0 +1,117 @@
+/* 디자인 섹션 (#design). 이미지는 모두 원본 비율: width:100%+height:auto 또는 height 고정+width:auto. 잘라 채우지 않는다. */
+.design{padding:clamp(64px,9vh,112px) 0;background:var(--paper);border-top:1px solid var(--line)}
+/* 스케치 책상이 끝이면 창업 구역과 바로 맞닿는다(사이 빈 띠 없이) */
+/* 스케치는 바탕 위에 바로 흩어진다(BRIEF 40): 책상 판 없이, 위아래 섹션과 이어지게 */
+.design:has(.sk-pile){padding-bottom:clamp(40px,8vh,96px)}
+.dz-lead{margin:14px 0 clamp(36px,6vh,64px);color:var(--ink-2)}
+.dz-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px var(--gutter);align-items:start;margin-bottom:clamp(48px,7vh,88px)}
+/* 묶음 띠: 묶음마다 한 줄 */
+.dz-band{display:flex;align-items:center;gap:14px;margin:0 0 22px;font-size:14px;font-weight:650;color:var(--ink)}
+.dz-band i{flex:1;height:1px;background:var(--line-strong);opacity:.5}
+.dz-band em{font-style:normal;font-family:var(--f-mono);font-size:12.5px;color:var(--signal)}
+/* 포스터 셋은 같은 폭으로 붙여 세운다(세로 비율이 거의 같아 빈 칸이 생기지 않는다) */
+.dz-r1>.dz-work{grid-column:span 4}
+.dz-r2>.dz-work{grid-column:span 6}
+.dz-r3>.dz-w{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start}
+.dz-w>.dz-img,.dz-w>.dz-more{grid-column:1/9}
+.dz-w>.dz-cap{grid-column:9/-1;grid-row:1/span 2;margin-top:0;align-self:start;position:sticky;top:calc(var(--hdr) + 24px)}
+.dz-work{margin:0;min-width:0}
+.dz-img{display:block;width:100%;padding:0;border:0;border-radius:6px;background:none;cursor:zoom-in}
+.dz-img img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line),0 18px 36px -26px rgba(12,12,13,.35);transition:box-shadow .4s}
+.dz-img.is-tilt{translate:0 -6px}
+.dz-img.is-tilt img{box-shadow:0 0 0 1px var(--line),0 46px 70px -34px rgba(12,12,13,.55)}
+.dz-img.tilt{transition:transform .6s var(--ease-out),translate .4s var(--ease-out)}
+.dz-img.tilt.is-tilt{transition:transform .14s linear,translate .4s var(--ease-out)}
+/* 썸네일: 같은 상자에 원본 비율 그대로(contain) */
+.dz-more{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:10px;margin-top:10px}
+.dz-th{display:block;aspect-ratio:16/9;padding:6px;border:0;border-radius:4px;background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--line);cursor:zoom-in;transition:transform .35s var(--ease-out),box-shadow .35s}
+.dz-th img{display:block;width:100%;height:100%;object-fit:contain}
+.dz-th:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px var(--line),0 16px 26px -16px rgba(12,12,13,.45)}
+/* 설명: 이미지 아래(또는 옆) 서리 유리 카드 + 둥근 칩. 이미지를 덮지 않는다 */
+.dz-cap{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:16px 18px 16px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(246,245,242,.42));border:1px solid rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:0 22px 44px -28px rgba(12,12,13,.3),inset 0 1px 0 #fff}
+.dz-cap b{font-size:clamp(17px,1.4vw,20px);font-weight:680;letter-spacing:-.02em;line-height:1.35}
+.dz-l{font-size:15px;line-height:1.6;color:var(--ink-2)}
+.dz-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dz-chip{display:inline-flex;align-items:center;height:26px;padding:0 11px;border:1px solid var(--line-strong);border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink-2);background:rgba(255,255,255,.4)}
+.dz-chip.team{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.dz-n{position:relative;padding-left:14px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.dz-n:before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--signal)}
+
+/* 스케치 더미 (site-pile.js): 책상 위 종이 */
+.sk-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:clamp(24px,4vh,48px) 0 14px}
+.sk-head h3{margin:0 0 4px;font-size:22px;font-weight:680;letter-spacing:-.02em}
+.sk-head p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-2);max-width:44em}
+.sk-tools{display:flex;gap:8px}
+.sk-btn{height:42px;padding:0 18px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font-size:14.5px;font-weight:650;transition:background .2s,color .2s,border-color .2s}
+.sk-btn:hover:not(:disabled){background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.sk-btn+.sk-btn{background:var(--paper);color:var(--ink)}
+.sk-btn:disabled{background:var(--paper-3);border-color:var(--paper-3);color:var(--ink-2);cursor:default}
+.sk-pile{position:relative;height:clamp(680px,118vh,1180px);margin:0 calc(var(--margin) * -1);overflow:visible;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:none}
+.sk-pile.grabbing{cursor:grabbing}
+.sk-p{position:absolute;left:0;top:0;display:block;padding:5px;border:0;background:#fffdf8;cursor:inherit;transform-origin:50% 50%;will-change:transform;
+  box-shadow:0 1px 1px rgba(40,30,10,.08),0 10px 22px -12px rgba(40,30,10,.26);transition:box-shadow .3s}
+.sk-p img:not([src]){visibility:hidden}
+/* 책상 안 안내: 처음 들어오면 떠 있고, 처음 누르면 사라진다 */
+.sk-hint{position:absolute;left:50%;top:18px;z-index:10001;margin:0;transform:translate(-50%,-8px);opacity:0;pointer-events:none;
+  padding:10px 18px;border-radius:999px;background:rgba(12,12,13,.88);color:var(--paper);font-size:14.5px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 14px 30px -14px rgba(0,0,0,.6);transition:opacity .5s .3s,transform .5s var(--ease-out) .3s}
+.sk-hint.in{opacity:1;transform:translate(-50%,0)}
+.sk-hint.gone{opacity:0;transform:translate(-50%,-8px);transition-delay:0s}
+.sk-hint-t{display:none}
+.sk-pile.deck .sk-hint-f{display:none}.sk-pile.deck .sk-hint-t{display:inline}
+@media (max-width:420px){.sk-hint{font-size:13px;padding:8px 14px}}
+.sk-p img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.sk-pile:not(.ready) .sk-p{opacity:0}
+.sk-p.picked{box-shadow:0 2px 4px rgba(0,0,0,.12),0 40px 70px -24px rgba(0,0,0,.5);cursor:zoom-in}
+.sk-pile:not(.deck) .sk-p:hover{box-shadow:0 2px 3px rgba(0,0,0,.1),0 22px 34px -14px rgba(0,0,0,.42)}
+.sk-p:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.sk-count{position:absolute;left:16px;bottom:12px;margin:0;z-index:10000;color:var(--ink-2);pointer-events:none;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-pile.deck{height:min(132vw,520px);margin:0;cursor:default}
+.sk-pile.deck .sk-p{cursor:pointer}
+
+/* 라이트박스 */
+.dz-lb{border:0;padding:0;width:min(1320px,96vw);max-width:none;max-height:94vh;background:var(--paper);color:var(--ink);border-radius:6px;overflow:hidden}
+.dz-lb::backdrop{background:rgba(12,12,13,.82)}
+.dz-lb-in{display:grid;grid-template-columns:minmax(0,1fr) 320px;max-height:94vh;height:min(86vh,900px)}
+.dz-lb-fig{margin:0;background:var(--paper-2);padding:24px;min-height:0;height:100%;display:grid;place-items:center}
+.dz-lb-fig img{display:block;max-width:100%;max-height:calc(min(86vh,900px) - 48px);width:auto;height:auto;object-fit:contain}
+.dz-lb-side{padding:28px 28px 24px;display:flex;flex-direction:column;gap:10px;overflow:auto;border-left:1px solid var(--line)}
+.dz-lb-n{margin:0;color:var(--mute)}
+.dz-lb-t{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.dz-lb-l{margin:0;font-size:15px;line-height:1.7;color:var(--ink-2)}
+.dz-lb-m,.dz-lb-x{margin:0;font-size:13px;line-height:1.6;color:var(--mute)}
+.dz-lb-nav{margin-top:auto;display:flex;gap:8px;padding-top:16px}
+.dz-lb-nav button{height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:2px;background:none;font-size:16px}
+.dz-lb-nav button:hover{background:var(--ink);color:var(--paper)}
+.dz-lb-nav .dz-x{margin-left:auto;font-size:14px;font-weight:600}
+
+@media (max-width:899px){
+  .dz-row{row-gap:40px}
+  .dz-row>.dz-work{grid-column:1/-1!important}
+  .dz-w>.dz-img,.dz-w>.dz-more,.dz-w>.dz-cap{grid-column:1/-1;grid-row:auto;position:static}
+  .dz-w>.dz-cap{margin-top:14px}
+  .dz-lb-in{grid-template-columns:1fr;max-height:94vh;height:auto;overflow:auto}
+  .dz-lb-fig{padding:12px;height:auto}
+  .dz-lb-fig img{max-height:60vh;object-fit:contain}
+  .dz-lb-side{border-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){.sk-p{transition:none}}
+
+/* V34 리뷰 1: 제목·설명·안내 알약은 늘 종이 위. 더미는 그 아래 한 덩어리 */
+.sk-head{position:relative;z-index:3}
+.sk-pile{z-index:1;isolation:isolate}
+.sk-hint{z-index:10001}
+.sk-pile:not(.deck){height:clamp(520px,calc(30vh + 330px),680px)}
+
+/* v3.4 QA 6: 대표 이미지가 오기 전에도 순백이 아니라 종이색 판(원본 비율) */
+.dz-img{background:var(--paper-2)}
+.dz-img img{aspect-ratio:var(--ar);background:var(--paper-2)}
+
+/* v3.5 14: 넘기기 더미(모바일) — 안내 알약은 종이 위 왼쪽 아래(site-pile.js가 자리), 더미 아래 빈 종이 140px 줄임 */
+.sk-hint.on-paper{transform:none;font-size:12.5px;padding:7px 12px;background:rgba(12,12,13,.82)}
+.sk-hint.on-paper.in{transform:none}
+.sk-hint.on-paper.gone{transform:translateY(6px)}
+.sk-pile.deck{height:calc(min(132vw,520px) - 140px)}
+@media (max-width:767px){.design:has(.sk-pile){padding-bottom:24px}}
