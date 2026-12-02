@@ -29,20 +29,20 @@
 
   /* ---------- 케이스 viz (BRIEF 사실 목록 안에서만) ---------- */
   var VIZ_EXAMPLE =
-    '<div class="viz tk-vz-ex" data-base-w="480" role="img" aria-label="예시. 작업 사진을 올리면 앱이 우와 이거 뭐야 하고 묻고, 블루투스 스피커 패키지야라고 답하면 그 말이 무슨 문제였나 칸에 들어갑니다.">' +
-      '<div class="tk-vz-in">' +
-        '<div class="tk-vz-col tk-vz-shot"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" loading="lazy" decoding="async">' +
-          '<p class="tk-vz-q">우와, 이거 뭐야?</p><p class="tk-vz-a">블루투스 스피커 패키지야</p></div>' +
-        '<div class="tk-vz-col tk-vz-doc">' + CELLS.map(function (c, i) {
-          return '<div class="tk-vz-cell' + (i ? '' : ' on') + '"><span class="tk-vz-k">' + c + '</span>' +
-            (i ? '<i class="tk-vz-sk"></i><i class="tk-vz-sk s"></i>' : '<p class="tk-vz-s">블루투스 스피커 패키지야</p>') + '</div>';
-        }).join('') + '</div>' +
-      '</div>' +
-    '</div>';
+    '<div class="tk-vz-wrap"><div class="viz tk-vz-ex" role="img" aria-label="예시. 작업 사진을 올리면 앱이 우와 이거 뭐야 하고 묻고, 블루투스 스피커 패키지야라고 답하면 그 말이 무슨 문제였나 칸에 들어갑니다.">' +
+      '<span class="tk-vz-l tk-vz-tag">EXAMPLE · 규칙 모드 · 샘플 작업</span>' +
+      '<div class="tk-vz-col tk-vz-shot"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" loading="lazy" decoding="async">' +
+        '<div class="tk-vz-call"><span class="tk-vz-react">오 새 작업이다</span><p class="tk-vz-q">우와, 이거 뭐야?</p><p class="tk-vz-a">블루투스 스피커 패키지야</p></div></div>' +
+      '<svg class="tk-vz-arrow" viewBox="0 0 96 24" aria-hidden="true"><path d="M2 12H88" fill="none" stroke="var(--ink)" stroke-width="1.2"/><path d="M80 5l8 7-8 7" fill="none" stroke="var(--ink)" stroke-width="1.2"/></svg>' +
+      '<div class="tk-vz-col tk-vz-doc">' + CELLS.map(function (c, i) {
+        return '<div class="tk-vz-cell' + (i ? '' : ' on') + '"><span class="tk-vz-l">0' + (i + 1) + ' ' + c + '</span>' +
+          (i ? '<i class="tk-vz-sk"></i><i class="tk-vz-sk s"></i>' : '<p class="tk-vz-s">블루투스 스피커 패키지야</p>') + '</div>';
+      }).join('') + '</div>' +
+    '</div></div>';
   var VIZ_RULES = (function () {
     var rows = SIGNALS.map(function (s) { return [s.tag, s.words, s.order]; }).concat([['DEFAULT', '신호 없음', DEFAULT_ORDER]]);
     return '<div class="viz tk-vz-rules" role="img" aria-label="첫 답에 들어 있는 말에 따라 다음 질문 순서가 바뀝니다. 팀 작업이면 역할부터, 수업 과제면 힘든 점부터, 혼자 만든 거면 고른 이유부터 묻습니다.">' +
-      '<div class="tk-vz-rh"><span class="tk-vz-k">첫 답에서 찾는 말</span><span class="tk-vz-k">다음에 묻는 순서</span></div>' +
+      '<div class="tk-vz-rh"><span class="tk-vz-l">첫 답에서 찾는 말</span><span class="tk-vz-l">다음에 묻는 순서</span></div>' +
       rows.map(function (r) {
         return '<div class="tk-vz-row" data-fill><span class="tk-vz-sig"><span class="tk-vz-l">' + r[0] + '</span>' + r[1] + '</span>' +
           '<svg class="tk-vz-line" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true"><path data-draw d="M0 5H40" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>' +
@@ -52,6 +52,13 @@
   })();
 
   /* ---------- 모니터 미리보기 (실제 앱의 "사진에 짚기" 화면을 따라 그린 축소판) ---------- */
+  /* 질문은 실제 앱(demo/talkfolio/app.js)의 질문 그대로, 답은 앱이 보기로 내미는 예시 답(quick, hint)이다.
+     칸 4개 중 마지막(배운 것)은 앱에 예시 답이 없어서 앱의 회색 안내 글씨를 그대로 둔다. */
+  var HOME_EX = [
+    { chip: '이거 뭐야?', react: '오 새 작업이다', q: '우와, 이거 뭐야?', a: '블루투스 스피커 패키지야', s: 0 },
+    { chip: '뭐가 힘들었어?', react: '', q: '만들면서 뭐가 제일 힘들었어?', a: '시간이 너무 없었어', s: 1 },
+    { chip: '뭐가 좋아졌어?', react: '', q: '끝나고 나서 뭐가 제일 좋아졌어?', a: '손에 잡기 편해졌어', s: 2 }
+  ];
   var HOME =
     '<div class="home talk">' +
       '<div class="pv-cam">' +
@@ -64,19 +71,120 @@
             '<p class="tkp-q">우와, 이거 뭐야?</p>' +
             '<div class="tkp-ta"><span class="tkp-ph">자랑하듯 막 말해</span><span class="tkp-type">블루투스 스피커 패키지야</span></div>' +
             '<div class="tkp-btns"><span class="tkp-next">다음</span><span class="tkp-skip">건너뛰기</span></div>' +
+            '<div class="tkp-chips"><span class="tkp-cue">눌러서 말해 보기</span>' + HOME_EX.map(function (e, i) {
+              return '<span class="tkp-chip' + (i ? '' : ' on') + '" data-ex="' + i + '">' + e.chip + '</span>';
+            }).join('') + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="tkp-slots">' + CELLS.map(function (c, i) {
-          return '<div class="tkp-slot s' + i + '"><b>' + c + '</b>' + (i ? '<i></i><i class="s"></i>' : '<p>블루투스 스피커 패키지야</p>') + '</div>';
+          var e = HOME_EX.filter(function (x) { return x.s === i; })[0];
+          return '<div class="tkp-slot s' + i + '"><b>' + c + '</b>' + (e ? '<p>' + e.a + '</p>' : '<p class="tkp-hint">하나만 꼽자면</p>') + '</div>';
         }).join('') + '</div>' +
       '</div>' +
+      '<span class="home-strip">04 · 토크폴리오 · CLICK TO ENTER</span>' +
     '</div>';
+
+  /* 모니터 화면 위 손놀림: 화면에 마우스를 올리면 지금 예시 답이 한 글자씩 쳐지고, 질문 칩을 누르면 다른 예시로 바뀌어 다시 쳐진다.
+     화면 전체는 shell의 투명 버튼(#screenHit)이 덮고 있어서, 칩은 좌표로 찾고(elementsFromPoint, 3D 기울기에도 맞다)
+     칩 위 클릭만 capture 단계에서 가로채 세계로 들어가지 않게 한다. 칩 밖을 누르면 원래대로 들어간다. */
+  (function () {
+    var timer = 0, cur = 0;
+    function home() {
+      var hm = document.querySelector('.slide[data-key="talk"] .home.talk');
+      return hm && hm.classList.contains('is-active') ? hm : null;
+    }
+    function chipAt(x, y) {
+      if (!document.elementsFromPoint) return null;
+      var els = document.elementsFromPoint(x, y);
+      for (var i = 0; i < els.length; i++) if (els[i].classList && els[i].classList.contains('tkp-chip') && els[i].closest('.home.talk.is-active')) return els[i];
+      return null;
+    }
+    function say(hm, i) {
+      var e = HOME_EX[i], q = hm.querySelector('.tkp-q'), r = hm.querySelector('.tkp-react'), t = hm.querySelector('.tkp-type');
+      clearInterval(timer); cur = i;
+      hm.classList.add('tk-live'); hm.classList.remove('tk-done');
+      q.textContent = e.q; r.textContent = e.react; r.hidden = !e.react;
+      [].forEach.call(hm.querySelectorAll('.tkp-chip'), function (c, k) { c.classList.toggle('on', k === i); });
+      [].forEach.call(hm.querySelectorAll('.tkp-slot'), function (s, k) { s.classList.toggle('hot', k === e.s); });
+      if (W.reduce) { t.textContent = e.a; hm.classList.add('tk-done'); return; }
+      var n = 0; t.textContent = '';
+      timer = setInterval(function () {
+        t.textContent = e.a.slice(0, ++n);
+        if (n >= e.a.length) {
+          clearInterval(timer);
+          hm.classList.add('tk-done');
+          var p = hm.querySelector('.tkp-slot.s' + e.s + ' p'); if (p) p.textContent = e.a;
+        }
+      }, 70);
+    }
+    function bind() {
+      var screen = document.getElementById('screen');
+      if (!screen) return;
+      screen.addEventListener('pointerenter', function (e) {
+        var hm = home(); if (hm && e.pointerType === 'mouse' && !hm.classList.contains('tk-live')) say(hm, cur);
+      });
+      screen.addEventListener('pointerleave', function () {
+        var hm = document.querySelector('.home.talk.tk-live');
+        clearInterval(timer);
+        if (hm) hm.classList.remove('tk-live', 'tk-done', 'tk-over');
+      });
+      screen.addEventListener('pointermove', function (e) {
+        var hm = home(); if (!hm) return;
+        var c = chipAt(e.clientX, e.clientY);
+        hm.classList.toggle('tk-over', !!c);
+        [].forEach.call(hm.querySelectorAll('.tkp-chip'), function (k) { k.classList.toggle('hov', k === c); });
+      });
+      document.addEventListener('click', function (e) {
+        var hm = home(); if (!hm || !screen.contains(e.target)) return;
+        var c = chipAt(e.clientX, e.clientY); if (!c) return;
+        e.stopPropagation(); e.preventDefault();
+        say(hm, +c.getAttribute('data-ex'));
+      }, true);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+  })();
+
+  /* 케이스 예시 그림(VIZ_EXAMPLE)도 손에 반응한다: 마우스를 올리거나 누를 때마다 다음 예시 질문으로 넘어가
+     답이 한 글자씩 쳐지고 그 답이 오른쪽 칸에 들어간다. 세 예시를 다 돌면 처음 모습으로 돌아간다. */
+  (function () {
+    var timer = 0, finish = null;
+    function play(ex) {
+      if (finish) finish();   /* 치던 답은 마저 채우고 넘어간다 */
+      var i = ((+ex.getAttribute('data-i') || 0) + 1) % HOME_EX.length, e = HOME_EX[i];
+      var cells = ex.querySelectorAll('.tk-vz-cell'), q = ex.querySelector('.tk-vz-q'), a = ex.querySelector('.tk-vz-a'), r = ex.querySelector('.tk-vz-react');
+      if (!ex._orig) ex._orig = [].map.call(cells, function (c) { return c.innerHTML; });
+      ex.setAttribute('data-i', i);
+      clearInterval(timer);
+      [].forEach.call(cells, function (c, k) {
+        if (!i) c.innerHTML = ex._orig[k];
+        c.classList.toggle('on', k === e.s);
+      });
+      q.textContent = e.q; r.textContent = e.react || ' ';
+      ex.classList.remove('tk-vz-pop'); void ex.offsetWidth; ex.classList.add('tk-vz-pop', 'tk-vz-typing');
+      function done() {
+        clearInterval(timer); finish = null;
+        a.textContent = e.a; ex.classList.remove('tk-vz-typing');
+        var c = cells[e.s]; if (c) c.innerHTML = '<span class="tk-vz-l">' + c.querySelector('.tk-vz-l').textContent + '</span><p class="tk-vz-s">' + e.a + '</p>';
+      }
+      if (W.reduce) return done();
+      var n = 0; a.textContent = ''; finish = done;
+      timer = setInterval(function () { a.textContent = e.a.slice(0, ++n); if (n >= e.a.length) done(); }, 70);
+    }
+    function hit(e) { return e.target && e.target.closest ? e.target.closest('.case-talk .tk-vz-ex') : null; }
+    document.addEventListener('pointerenter', function (e) {
+      var ex = e.pointerType === 'mouse' && e.target && e.target.classList && e.target.classList.contains('tk-vz-ex') ? e.target : null;
+      if (ex) play(ex);
+    }, true);
+    /* 치는 중에 누르면 그 답을 바로 채우고, 다 쳐진 뒤 누르면 다음 예시로 */
+    document.addEventListener('click', function (e) { var ex = hit(e); if (ex) { if (finish && ex.classList.contains('tk-vz-typing')) finish(); else play(ex); } });
+  })();
 
   W.worlds.talk = {
     no: '04',
     title: '토크폴리오',
     line: '작업 사진을 올리고 자랑하듯 말하면, 친구처럼 되물어서 포트폴리오 문장으로 정리해 줍니다. 창업 준비 중인 쉐어폴리오에 붙일 시제품이고, 쉐어폴리오 학생 설문에는 74명이 답했습니다.',
     live: false,
+    name: '토크폴리오 <small>창업 준비 중인 쉐어폴리오의 앱 · 실제 앱</small>',
     wall: WALL,
     home: HOME,
     preview: {
@@ -90,6 +198,7 @@
     },
 
     case: {
+      headline: '자랑하듯 말하면 포트폴리오 문장이 됩니다',
       meta: [
         ['ROLE', '대표 · 기획 · 디자인 · 개발'],
         ['PERIOD', '모두의창업 진행 중'],
@@ -148,6 +257,7 @@
       var appBody = h('div', { class: 'tk-br' }, [
         h('div', { class: 'tk-url' }, [
           h('span', { class: 'tk-url-f' }, [h('span', { class: 'tk-url-l', html: LOCK }), h('span', { class: 'tk-url-t' }, 'talkfolio · 실제 앱')]),
+          h('span', { class: 'tk-mode-c' }, [h('i'), h('b', {}, '체험 모드'), ' · AI 키 없이 규칙으로 답해요']),
           h('a', { class: 'tk-url-go', href: APP_SRC, target: '_blank', rel: 'noopener', 'data-cursor': 'OPEN ↗' }, '새 탭 ↗')
         ]),
         wrap
@@ -188,8 +298,13 @@
       /* ---------- 시작 안내 창 ---------- */
       var stepEls = [], cellN, note;
       var guideBody = h('div', { class: 'tk-gd' }, [
+        h('span', { class: 'tk-lab' }, 'TRY THE REAL APP'),
         h('h3', { class: 'tk-gd-h' }, '샘플 작업으로 바로 해 봅니다'),
-        h('p', { class: 'tk-gd-p' }, 'Talkfolio 창은 실제 앱의 사본입니다. 제가 만든 블루투스 스피커 Dongle의 패키지 렌더를 샘플로 올려 두었어요.'),
+        h('p', { class: 'tk-gd-p' }, '왼쪽은 실제 Talkfolio 앱입니다. 제가 만든 블루투스 스피커 Dongle의 패키지 렌더를 샘플로 올려 두었어요.'),
+        h('figure', { class: 'tk-gd-fig' }, [
+          h('img', { src: SAMPLE_IMG, alt: '샘플 작업. 블루투스 스피커 Dongle 패키지 렌더', width: 720, height: 497, decoding: 'async' }),
+          h('figcaption', { class: 'tk-lab' }, 'SAMPLE · DONGLE PACKAGE')
+        ]),
         h('ol', { class: 'tk-gd-steps' }, [
           ['자랑 시작 누르기'],
           ['질문에 한 줄씩 답하기'],

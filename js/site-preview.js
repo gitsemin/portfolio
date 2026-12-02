@@ -2,7 +2,7 @@
    세계가 W.worlds[key].preview = { still, steps:[{dur, cap, focus, zoom}], enter(homeEl,i) } 를 주면
    보이는 슬라이드 하나만 단계별로 돌리고, 시나리오가 끝나면 다음 도구로 넘어간다.
    모니터 아래 플레이어: [⏸/▶] [도구 칸 4개, 지금 칸이 시나리오 길이만큼 차오름] [01 / 04].
-   마우스를 화면에 올리면 멈춘다. 장면은 화면 안에 다 보이게 확대하지 않는다(focus·zoom은 쓰지 않는다). */
+   마우스를 올려도 멈추지 않는다(BRIEF 31): 멈춤은 버튼, 탭 숨김, 화면 밖, 모션 줄이기일 때만. 장면은 화면 안에 다 보이게 확대하지 않는다(focus·zoom은 쓰지 않는다). */
 'use strict';
 (function () {
   var html = document.documentElement;
@@ -24,7 +24,7 @@
     var sl = document.querySelector('.slide[data-key="' + key + '"]');
     return sl && sl.querySelector('.home');
   }
-  function paused() { return userPaused || document.hidden || html.classList.contains('stage-off') || html.classList.contains('in-world') || hover || (mobile.matches && !mobileSeen); }
+  function paused() { return userPaused || document.hidden || html.classList.contains('stage-off') || html.classList.contains('in-world') || (mobile.matches && !mobileSeen); }
   function total(p) { return p && p.steps ? p.steps.reduce(function (a, s) { return a + (s.dur || 1800); }, 0) : 6000; }
 
   /* ---------- 캡션 ---------- */
@@ -67,6 +67,7 @@
     player.classList.toggle('paused', p);
     plBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
     plBtn.setAttribute('aria-label', p ? '미리보기 재생' : '미리보기 일시정지');
+    var stx = document.getElementById('plSt'); if (stx) stx.textContent = p ? '멈춤' : '재생 중';
   }
   if (plBtn) plBtn.addEventListener('click', function () { userPaused = !userPaused; sync(); });
 

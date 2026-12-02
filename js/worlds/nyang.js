@@ -150,11 +150,12 @@
   function cardHTML(o) {
     return '<div class="fg fg-desk"><div class="fg-card">' +
       '<div class="fg-tab">' + W.esc(o.tab || '딱 걸렸다옹') + '</div>' +
-      '<div class="fg-scene"><div class="fg-catbox"><img class="fg-cat" src="' + SPR(o.mood || 'stern') + '" alt="" width="40" height="22" draggable="false"></div>' +
+      '<div class="fg-scene"><div class="fg-catbox"' + (o.eyes ? ' role="button" tabindex="0" aria-label="냥교수 찌르기"' : '') + '><img class="fg-cat" src="' + SPR(o.mood || 'stern') + '" alt="" width="40" height="22" draggable="false">' +
+      (o.eyes ? '<canvas class="fg-eyes" width="40" height="22" aria-hidden="true"></canvas>' : '') + '</div>' +
       '<div class="fg-say" aria-live="polite">' + W.esc(o.say || '') + (o.why ? '<small>' + W.esc(o.why) + '</small>' : '') + '</div></div>' +
       '<div class="fg-timer"><div class="fg-clock">' + (o.sec || 20) + '</div><div class="fg-bar"><i></i><span></span></div></div>' +
       '<div class="fg-field"><label class="fg-flab" for="' + o.uid + '">한 줄 설명 <small>일이면 무슨 일인지 써라옹</small></label>' +
-      '<textarea id="' + o.uid + '" class="fg-box" maxlength="200" rows="2" placeholder="일이면 어떤 일인지, 잠깐이면 몇 분인지"></textarea>' +
+      '<textarea id="' + o.uid + '" class="fg-box" maxlength="200" rows="2" placeholder="' + W.esc(o.ph || '일이면 어떤 일인지, 잠깐이면 몇 분인지') + '"></textarea>' +
       '<div class="fg-eg"><span>예시</span>' + EXAMPLES.map(function (e) { return '<button type="button" class="fg-egb">' + W.esc(e) + '</button>'; }).join('') + '</div>' +
       '<div class="fg-ev" hidden></div>' +
       '<div class="fg-sendrow"><button type="button" class="fg-btn sm ghost fg-send">보내기</button></div></div>' +
@@ -295,12 +296,12 @@
     '<rect x="372" y="78" width="168" height="64" stroke="var(--signal)" stroke-width="1.5"/><rect x="636" y="88" width="220" height="44"/></g>' +
     '<g fill="none" stroke="var(--ink)" stroke-width="1"><path data-draw d="M204 38C290 38 290 104 366 104"/><path data-draw d="M204 110H366"/><path data-draw d="M204 182C290 182 290 116 366 116"/><path data-draw d="M540 110H630"/><path d="M624 105l6 5-6 5"/></g>' +
     '<text class="vz-t" x="18" y="43">지금 화면</text><text class="vz-t" x="18" y="115">최근 30분 창 기록</text><text class="vz-t" x="18" y="187">오늘 메모</text>' +
-    '<text class="vz-t" x="388" y="115">Claude가 근거 판정</text>' +
+    '<text class="vz-t" x="388" y="108">Claude가 근거 판정</text><text class="vz-t vz-m" x="388" y="128">CLAUDE</text>' +
     '<text class="vz-t" x="650" y="115">필요한 만큼만 허용</text>' +
     '</svg>' +
     '<ol class="vz-tall ny-vt" aria-hidden="true">' +
     '<li class="multi"><span>지금 화면</span><span>최근 30분 창 기록</span><span>오늘 메모</span></li>' +
-    '<li class="hot"><span>Claude가 근거 판정</span></li>' +
+    '<li class="hot"><span>Claude가 근거 판정</span><em>CLAUDE</em></li>' +
     '<li><span>필요한 만큼만 허용</span></li></ol>' +
     '</div>';
 
@@ -316,7 +317,7 @@
     '<circle data-orbit data-orbit-path="nyLoopPath" r="6" fill="var(--signal)" cx="515" cy="65"/>' +
     '<g fill="var(--case-bg,var(--paper))" stroke="var(--ink)" stroke-width="1"><rect x="370" y="14" width="120" height="32"/><rect x="520" y="134" width="132" height="32"/><rect x="370" y="254" width="120" height="32"/><rect x="208" y="134" width="132" height="32"/></g>' +
     '<g text-anchor="middle"><text class="vz-t" x="430" y="35">로그 쌓임</text><text class="vz-t" x="586" y="155">Claude가 읽음</text><text class="vz-t" x="430" y="275">오판 찾기</text><text class="vz-t" x="274" y="155">고침</text>' +
-    '<text class="vz-t vz-m" x="430" y="155">5분마다</text></g>' +
+    '<text class="vz-t vz-m" x="430" y="155">EVERY 5 MIN</text></g>' +
     dots12 +
     '<text class="vz-t" x="568" y="317">v0.10.70 독립 리뷰 한 번 · 고침 12건</text>' +
     '</svg>' +
@@ -326,11 +327,72 @@
     '<p class="ny-vt-dots"><span>' + dots12h + '</span>v0.10.70 독립 리뷰 한 번 · 고침 12건</p></div>' +
     '</div>';
 
+  /* 케이스 팝업 고양이를 살린다: 눈동자가 커서를 따라가고, 찌르면 놀라서 운다옹.
+     PNG를 읽지 않고(file://에서 캔버스가 오염된다) 표정별 눈 픽셀을 적어 두고 그 위에 덧그린다. 좌표는 assets/nyang/cat-*.png 40x22 격자. */
+  var EYE_BOX = [[4, 10, 6, 4], [14, 10, 4, 4]];  // 왼눈, 외알안경 안쪽 [x, y, w, h]
+  var EYES = {
+    watch: { p: [6, 12, 7, 12, 15, 12, 16, 12], s: [] },
+    stern: { p: [6, 12, 7, 12, 15, 12, 16, 12], s: [5, 10, 6, 10, 7, 11, 16, 10, 17, 10, 15, 11] },
+    angry: { p: [6, 12, 7, 12, 15, 12, 16, 12], s: [5, 10, 6, 10, 6, 11, 7, 11, 16, 10, 17, 10, 15, 11, 16, 11] },
+    calm: { p: [6, 12, 7, 12, 15, 12, 16, 12], s: [5, 11, 8, 11, 14, 11, 17, 11] },
+    think: { p: [7, 11, 8, 11, 7, 12, 8, 12, 16, 11, 17, 11, 16, 12, 17, 12], s: [] },
+    hmm: { p: [15, 11, 16, 11, 15, 12, 16, 12], s: [5, 12, 6, 12, 7, 12, 8, 12] }
+  };
+  function catAlive(card, ctl, T) {
+    var box = card.querySelector('.fg-catbox'), img = box.querySelector('.fg-cat'), cv = box.querySelector('.fg-eyes'), cx = cv.getContext('2d'),
+      ta = card.querySelector('.fg-box'), look = [0, 0], hideT = 0, pokes = 0, pokeT = 0, typed = false, raf = 0, last = null;
+    function mood() { var m = /(?:cat|classic)-(\w+)\.png/.exec(img.src); return m ? m[1] : ''; }
+    function draw() {
+      cx.clearRect(0, 0, 40, 22);
+      var e = EYES[mood()]; if (!e || W.reduce) return;
+      var px = function (a, dx, dy, c) { cx.fillStyle = c; for (var i = 0; i < a.length; i += 2) cx.fillRect(a[i] + dx, a[i + 1] + dy, 1, 1); };
+      // 눈 칸 안에 머무는 만큼만 움직인다
+      var dx = look[0], dy = look[1];
+      for (var i = 0; i < e.p.length; i += 2) {
+        var b = EYE_BOX[e.p[i] < 12 ? 0 : 1];
+        dx = Math.max(b[0] - e.p[i], Math.min(b[0] + b[2] - 1 - e.p[i], dx));
+        dy = Math.max(b[1] - e.p[i + 1], Math.min(b[1] + b[3] - 1 - e.p[i + 1], dy));
+      }
+      cx.fillStyle = '#e8e1d7'; EYE_BOX.forEach(function (b) { cx.fillRect(b[0], b[1], b[2], b[3]); });
+      px(e.s, 0, 0, '#4a3f48'); px(e.p, dx, dy, '#4a3f48');
+    }
+    // 표정이 바뀌면 PNG가 눌렸다 튀는 동안(450ms) 덧그림을 숨겼다가 새 표정으로 다시 그린다
+    img.addEventListener('load', function () { cv.style.visibility = 'hidden'; clearTimeout(hideT); hideT = T.t(function () { cv.style.visibility = ''; draw(); }, W.reduce ? 0 : 460); });
+    function aim(x, y) {
+      var r = img.getBoundingClientRect(); if (!r.width) return;
+      var ex = r.left + r.width * .3, ey = r.top + r.height * .55, dx = x - ex, dy = y - ey, n = [Math.abs(dx) < 40 ? 0 : dx < 0 ? -1 : 1, Math.abs(dy) < 30 ? 0 : dy < 0 ? -1 : 1];
+      if (n[0] !== look[0] || n[1] !== look[1]) { look = n; draw(); }
+    }
+    function onMove(e) { if (!card.isConnected) { document.removeEventListener('pointermove', onMove); return; } last = e; if (!raf) raf = requestAnimationFrame(function () { raf = 0; aim(last.clientX, last.clientY); }); }
+    document.addEventListener('pointermove', onMove, { passive: true });
+    function poke(e) {
+      if (e) e.preventDefault();
+      W.sound.meow();
+      if (!W.reduce && box.animate) box.animate([{ transform: 'none' }, { transform: 'translateY(-14px) rotate(-6deg)', offset: .35 }, { transform: 'translateY(2px)', offset: .7 }, { transform: 'none' }], { duration: 420, easing: 'steps(5)' });
+      var yelp = h('span', { class: 'fg-yelp', 'aria-hidden': 'true' }, W.pick(['냥!', '냐앗!', '먀!'])); box.appendChild(yelp); T.t(function () { yelp.remove(); }, 800);
+      if (ctl.isDone()) return;
+      var now = Date.now(); pokes = now - pokeT < 2500 ? pokes + 1 : 1; pokeT = now;
+      var was = ctl.cat.get(); if (was === 'think') return;  // 판정 중에는 표정을 뺏지 않는다
+      ctl.cat.set('angry');
+      if (pokes === 3) ctl.say('찌르지 말고 한 줄 써라옹.', '아래 칸에 아무 말이나 쓰고 Enter');
+      else if (pokes >= 5) ctl.say('…계속 찌르면 탭 닫는다옹.');
+      T.t(function () { if (!ctl.isDone() && ctl.cat.get() === 'angry') ctl.cat.set(was === 'angry' ? 'stern' : was); }, 700);
+    }
+    box.addEventListener('click', poke);
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') poke(e); });
+    // 쓰기 시작하면 칸을 내려다보고, 처음 한 번은 말풍선으로 답한다
+    ta.addEventListener('input', function () {
+      var r = ta.getBoundingClientRect(); aim(r.left + Math.min(r.width, 12 + ta.value.length * 7), r.top + r.height / 2);
+      if (!typed && ta.value.trim() && !ctl.isDone()) { typed = true; ctl.cat.set('think'); ctl.say('뭐라고 쓰는지 보고 있다옹…', 'Enter를 누르면 기록이랑 맞춰 본다옹'); }
+    });
+    draw();
+  }
+
   /* 1장: 실제 팝업을 케이스 안에서 살아 있게. 남은 시간은 진짜로 줄고, 끝나면 3.5초 뒤 처음으로 돌아간다. */
   var VIZ_CATCH =
     '<div class="viz ny-catch" role="group" aria-label="냥교수가 딴짓을 잡았을 때 띄우는 팝업을 실제 앱과 같은 모양으로 다시 그린 것. 남은 시간이 1초씩 줄고, 한 줄 설명을 보내거나 버튼을 누르면 고양이가 답합니다.">' +
     '<div class="ny-catch-host" data-base-w="460"></div>' +
-    '<p class="ny-cap">실제 앱의 팝업을 같은 모양으로 다시 그렸습니다. 설명을 써서 보내 보세요.</p>' +
+    '<p class="ny-cap"><span class="ny-live">LIVE</span>실제 앱의 팝업을 같은 모양으로 다시 그렸습니다. 고양이 눈이 커서를 따라오고, 찌르면 웁니다. 칸에 아무 말이나 쓰고 Enter를 눌러 보세요.</p>' +
     '</div>';
 
   function wireCatch() {
@@ -340,13 +402,14 @@
       function start() {
         if (ctl) ctl.stop();
         T.clear();
-        host.innerHTML = cardHTML({ uid: 'nyCaseBox' + (n++), say: L('popup_body', { what: '쇼츠', n: 3, focus: '통계 과제' }), why: '판정 이유: ' + TAB_DEFS.shorts.why, sec: 20 });
+        host.innerHTML = cardHTML({ uid: 'nyCaseBox' + (n++), say: L('popup_body', { what: '쇼츠', n: 3, focus: '통계 과제' }), why: '판정 이유: ' + TAB_DEFS.shorts.why, sec: 20, eyes: true, ph: '아무 말이나 쳐 보세요 · Enter로 보내기' });
         var again = function () { T.t(start, 3500); return '탭 닫았다옹. 지금은 통계 과제 시간이다옹.'; };
         ctl = catchCtl(host.firstChild, {
           T: T, sec: 20,
           ctx: function () { return { goal: '통계 과제', dd: TAB_DEFS.shorts, recent: '공부 탭 22분 / 전체 30분', mostlyWork: true, mul: 1 }; },
           on: { timeout: again, back: again, more: again, wrong: again, restore: again, accept: function () { T.t(start, 4500); } }
         });
+        catAlive(host.firstChild, ctl, T);
       }
       // ponytail: 화면 밖이면 처음부터 다시 시작하는 대신 그냥 멈춘다(타이머가 아예 안 돈다)
       var running = false;
@@ -417,16 +480,16 @@
 
   var VIZ_EVO =
     '<div class="viz ny-evo" role="group" aria-label="도트 고양이가 바뀐 과정. 11월 13일 코드로 찍은 첫 픽셀 시안에서 털 색 세 가지 중 A 은회색을 골랐고, 같은 날 30×16 격자로, 11월 16일 40×22 격자로 다시 그렸습니다.">' +
-    '<div class="ny-evo-step ny-evo-draft"><p class="ny-evo-h"><span>11.13 07:42 · 첫 픽셀 시안</span><em>40×26 · 코드로 찍음</em></p>' +
+    '<div class="ny-evo-step ny-evo-draft"><p class="ny-evo-h"><b>01</b><span>11.13 07:42 · 첫 픽셀 시안</span><em>40×26 · 코드로 찍음</em></p>' +
     '<div class="ny-evo-pals">' + DRAFT_PALS.map(function (p, i) {
       return '<figure class="ny-pal' + (p.pick ? ' pick' : '') + '"><div class="ny-pal-cv"><canvas data-pal="' + i + '" data-mood="watch" width="160" height="104" aria-hidden="true"></canvas>' +
         '<canvas data-pal="' + i + '" data-mood="happy" width="80" height="52" aria-hidden="true"></canvas><canvas data-pal="' + i + '" data-mood="sulk" width="80" height="52" aria-hidden="true"></canvas></div>' +
         '<figcaption>' + p.name + (p.pick ? '<i>골랐음</i>' : '') + '</figcaption></figure>';
     }).join('') + '</div>' +
     '<blockquote class="ny-q"><p>“A 은회색”</p><cite>11.13 07:58 · 세민</cite></blockquote></div>' +
-    '<div class="ny-evo-step"><p class="ny-evo-h"><span>11.13 08:21 · 식빵 자세</span><em>30×16</em></p>' +
+    '<div class="ny-evo-step"><p class="ny-evo-h"><b>02</b><span>11.13 08:21 · 식빵 자세</span><em>30×16</em></p>' +
     '<div class="ny-evo-cat"><img src="' + SPR('watch', true) + '" alt="30×16 격자로 그린 예전 냥교수" width="30" height="16"></div></div>' +
-    '<div class="ny-evo-step now"><p class="ny-evo-h"><span>11.16 · 지금 그림</span><em>40×22 · 12색</em></p>' +
+    '<div class="ny-evo-step now"><p class="ny-evo-h"><b>03</b><span>11.16 · 지금 그림</span><em>40×22 · 12색</em></p>' +
     '<div class="ny-evo-cat"><img src="' + SPR('watch') + '" alt="40×22 격자로 다시 그린 지금 냥교수" width="40" height="22"></div></div>' +
     '</div>';
 
@@ -434,11 +497,11 @@
     '<div class="viz ny-faces" role="group" aria-label="도트 고양이 표정 9개와 깜빡임 프레임. 표정을 고르면 크게 보이고, 예전 30×16 그림과 표정마다 바뀌는 픽셀만 따로 볼 수 있습니다.">' +
     '<div class="ny-stage"><div class="ny-stage-cv"><img class="ny-big" src="' + SPR('watch') + '" alt="watch 표정" width="40" height="22"><img class="ny-big-layer" src="" alt="" hidden></div>' +
     '<div class="ny-stage-tools" role="group" aria-label="보기"><button type="button" class="ny-tg" data-tg="classic" aria-pressed="false">30×16 예전</button><button type="button" class="ny-tg" data-tg="layer" aria-pressed="false">바뀌는 픽셀만</button></div>' +
-    '<p class="ny-stage-lab"><b>watch</b><span>지켜봄</span><em>기본 얼굴. 5.4초마다 한 번 깜빡입니다</em></p></div>' +
+    '<p class="ny-stage-lab"><b>WATCH</b><span>지켜봄</span><em>기본 얼굴. 5.4초마다 한 번 깜빡입니다</em></p></div>' +
     '<div class="ny-grid">' + MOODS.map(function (m, i) {
-      return '<button type="button" class="ny-sw' + (i ? '' : ' on') + '" data-face="' + m[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '"><img src="' + SPR(m[0]) + '" alt="" width="40" height="22"><span><b>' + m[0] + '</b>' + m[1] + '</span></button>';
+      return '<button type="button" class="ny-sw' + (i ? '' : ' on') + '" data-face="' + m[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '"><img src="' + SPR(m[0]) + '" alt="" width="40" height="22"><span><b>' + m[0].toUpperCase() + '</b>' + m[1] + '</span></button>';
     }).join('') + '</div>' +
-    '<div class="ny-palrow"><span class="ny-palh">색 12개</span>' + Object.keys(PAL).map(function (k) {
+    '<div class="ny-palrow"><span class="ny-palh">PALETTE · 12</span>' + Object.keys(PAL).map(function (k) {
       return '<span class="ny-chipc" title="' + k + ' ' + PAL[k] + '"><i style="background:' + PAL[k] + '"></i>' + PAL[k].slice(1).toUpperCase() + '</span>';
     }).join('') + '</div>' +
     '</div>';
@@ -456,7 +519,7 @@
         fc.classList.toggle('is-classic', classic);
         fc.classList.toggle('is-layer', showLayer);
         lay.hidden = !showLayer; if (showLayer) lay.src = A + 'layer-' + cur + '.png';
-        lab.innerHTML = '<b>' + cur + '</b><span>' + m[1] + '</span><em>' + (showLayer ? 'watch 그림 위에 이 픽셀만 얹으면 ' + m[1] + ' 얼굴이 됩니다' : m[2]) + '</em>';
+        lab.innerHTML = '<b>' + cur.toUpperCase() + '</b><span>' + m[1] + '</span><em>' + (showLayer ? 'watch 그림 위에 이 픽셀만 얹으면 ' + m[1] + ' 얼굴이 됩니다' : m[2]) + '</em>';
       }
       function pick(b) {
         [].forEach.call(fc.querySelectorAll('.ny-sw'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
@@ -762,6 +825,39 @@
         T.t(function () { if (!st.catching && !st.judging && cat.get() === 'happy') face('watch'); }, 1600);
       }
 
+      /* ----- 커서 반응: 고양이가 커서 쪽으로 고개를 들고 몸을 튼다. 고양이 위에서 좌우로 문지르면 쓰다듬기 ----- */
+      var lookE = null, lookRaf = 0, rub = { x: null, dir: 0, n: 0, t: 0 };
+      function look() {
+        lookRaf = 0; var e = lookE, r = catBtn.getBoundingClientRect(); if (!e || !r.width) return;
+        var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        var flip = dx > r.width * .4 ? -1 : 1;  // 그림은 왼쪽을 본다
+        var up = Math.max(0, Math.min(1, -dy / 420)), near = Math.max(0, 1 - Math.hypot(dx, dy) / 900);
+        catBtn.style.setProperty('--ny-flip', flip);
+        catBtn.style.setProperty('--ny-lean', (up * 6 * (.4 + near)).toFixed(1) + 'deg');
+      }
+      function onLook(e) { if (e.pointerType === 'touch') return; lookE = e; if (!lookRaf) lookRaf = requestAnimationFrame(look); }
+      function heart() {
+        if (reduce) return;
+        var hEl = h('span', { class: 'ny-heart', 'aria-hidden': 'true' }, '♥');
+        hEl.style.left = (30 + Math.random() * 40) + '%';
+        catBtn.appendChild(hEl); T.t(function () { hEl.remove(); }, 900);
+      }
+      function onRub(e) {
+        if (e.pointerType === 'touch') return;
+        if (rub.x === null) { rub.x = e.clientX; return; }
+        var mv = e.clientX - rub.x; if (Math.abs(mv) < 6) return;
+        rub.x = e.clientX; var dir = mv > 0 ? 1 : -1;
+        if (dir !== rub.dir) {
+          var now = Date.now(); if (now - rub.t > 700) rub.n = 0;
+          rub.dir = dir; rub.t = now; rub.n++;
+          if (rub.n % 2 === 0) heart();
+          if (rub.n >= 4) { rub.n = 0; petCat(); catBtn.classList.remove('ny-purr'); void catBtn.offsetWidth; catBtn.classList.add('ny-purr'); }
+        }
+      }
+      root.addEventListener('pointermove', onLook);
+      catBtn.addEventListener('pointermove', onRub);
+      catBtn.addEventListener('pointerleave', function () { rub.x = null; rub.n = 0; });
+
       /* ----- 판정: 표정 → 말풍선 → 팝업 ----- */
       function judge(id) {
         st.judging = id;
@@ -886,6 +982,7 @@
         T.clear();
         if (coach && coach.stop) coach.stop();
         MOVE.forEach(function (k) { root.removeEventListener(k, moved, true); });
+        root.removeEventListener('pointermove', onLook); cancelAnimationFrame(lookRaf);
         d.destroy();
       };
     }

@@ -42,6 +42,7 @@
   var VIZ_BARK =
     '<div class="viz dg-vzw" role="img" aria-label="공부 시간은 음성 채널에서 마이크를 끈 시간으로 잽니다. 딴짓은 ActivityWatch 기록을 PC에서 분류하고, 분류 결과만 SSH 터널로 봇에 보내 멘션합니다. 잡담 100개 중 97개를 골라냅니다.">' +
     '<svg class="dg-vz dg-vz-d" viewBox="0 0 800 280" aria-hidden="true">' +
+    '<text class="vz-t" x="4" y="34">STUDY TIME</text>' +
     '<line data-draw x1="10" y1="72" x2="550" y2="72" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<circle cx="10" cy="72" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<circle cx="280" cy="72" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
@@ -49,9 +50,10 @@
     '<text class="dg-vz-l" x="4" y="102">음성 채널</text>' +
     '<text class="dg-vz-l" x="280" y="102" text-anchor="middle">마이크 끈 시간</text>' +
     '<text class="dg-vz-l" x="556" y="102" text-anchor="end">= 공부 시간</text>' +
+    '<text class="vz-t" x="4" y="164">BARK</text>' +
     '<line data-draw x1="10" y1="202" x2="550" y2="202" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<line data-draw x1="145" y1="202" x2="415" y2="202" stroke="var(--signal)" stroke-width="3"/>' +
-    '<text class="dg-vz-l dg-vz-s" x="280" y="188" text-anchor="middle">분류 결과만 전송</text>' +
+    '<text class="vz-t" x="280" y="188" text-anchor="middle">분류 결과만 전송</text>' +
     '<circle cx="10" cy="202" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<circle cx="145" cy="202" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<circle cx="280" cy="202" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
@@ -65,9 +67,10 @@
     '<path d="M626 204 A74 74 0 0 1 774 204" fill="none" stroke="var(--line)" stroke-width="12"/>' +
     '<path data-draw d="M626 204 A74 74 0 0 1 773.67 197.04" fill="none" stroke="var(--signal)" stroke-width="12"/>' +
     '<text class="dg-vz-big" x="700" y="196" text-anchor="middle" data-count="97" data-suffix="%">97%</text>' +
-    '<text class="dg-vz-l dg-vz-s" x="700" y="232" text-anchor="middle">잡담 100개 중 97개</text>' +
+    '<text class="vz-t" x="700" y="232" text-anchor="middle">잡담 100개 중 97개</text>' +
     '</svg>' +
     '<svg class="dg-vz dg-vz-m" viewBox="0 0 360 400" aria-hidden="true">' +
+    '<text class="vz-t" x="0" y="12">STUDY TIME</text>' +
     '<line data-draw x1="10" y1="36" x2="10" y2="116" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<circle cx="10" cy="36" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<circle cx="10" cy="76" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
@@ -76,7 +79,8 @@
     '<path d="M210 104 A62 62 0 0 1 334 104" fill="none" stroke="var(--line)" stroke-width="10"/>' +
     '<path data-draw d="M210 104 A62 62 0 0 1 333.72 98.17" fill="none" stroke="var(--signal)" stroke-width="10"/>' +
     '<text class="dg-vz-big" x="272" y="98" text-anchor="middle" data-count="97" data-suffix="%">97%</text>' +
-    '<text class="dg-vz-l dg-vz-s" x="272" y="128" text-anchor="middle">잡담 100개 중 97개</text>' +
+    '<text class="vz-t" x="272" y="128" text-anchor="middle">잡담 100개 중 97개</text>' +
+    '<text class="vz-t" x="0" y="184">BARK</text>' +
     '<line data-draw x1="10" y1="208" x2="10" y2="368" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<line data-draw x1="10" y1="248" x2="10" y2="328" stroke="var(--signal)" stroke-width="3"/>' +
     '<circle cx="10" cy="208" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
@@ -85,27 +89,47 @@
     '<circle cx="10" cy="328" r="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
     '<circle cx="10" cy="368" r="7" fill="var(--signal)"/>' +
     '<text class="dg-vz-l" x="28" y="213">ActivityWatch</text><text class="dg-vz-l" x="28" y="253">PC 분류</text><text class="dg-vz-l" x="28" y="293">SSH 터널</text><text class="dg-vz-l" x="28" y="333">봇</text><text class="dg-vz-l" x="28" y="373">@멘션</text>' +
-    '<text class="dg-vz-l dg-vz-s" x="124" y="292">분류 결과만 전송</text>' +
+    '<text class="vz-t" x="124" y="292">분류 결과만 전송</text>' +
     '</svg></div>';
+  /* 좁은 그림 칸(케이스 2단)에서도 글자가 12px 아래로 안 줄게 viewBox를 480 폭으로 그린다 */
+  var VIZ_REQ =
+    '<svg class="viz dg-vz dg-vz-req" role="img" viewBox="0 0 480 132" aria-label="친구가 기능을 요청하면 그날 바로 배포한 일이 여러 번 있었습니다">' +
+    '<text class="vz-t" x="0" y="16">REQUEST</text>' +
+    '<text class="vz-t" x="480" y="16" text-anchor="end">SAME-DAY DEPLOY</text>' +
+    '<rect x="0" y="34" width="150" height="40" rx="20" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="1.5"/>' +
+    '<text class="dg-vz-l" x="75" y="59" text-anchor="middle">친구의 기능 요청</text>' +
+    '<line data-draw x1="160" y1="54" x2="306" y2="54" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 5"/>' +
+    '<path d="M304 47 318 54 304 61Z" fill="var(--signal)"/>' +
+    '<rect x="330" y="34" width="150" height="40" rx="20" fill="var(--signal)"/>' +
+    '<text class="dg-vz-l dg-vz-on" x="405" y="59" text-anchor="middle">그날 바로 배포</text>' +
+    '<text class="dg-vz-l dg-vz-s" x="240" y="104" text-anchor="middle">이런 일이 여러 번 있었습니다</text>' +
+    '</svg>';
 
-  /* 케이스 FIG: 실제 봇의 주간 카드 문법을 체험판 카드 코드로 다시 그림. 이름은 가상, 값은 비움 */
-  var CASE_ROWS = [['나', '#0A6FB0', 86, '#E9B528'], ['강현', '#DB9A00', 64, '#AEB5BF'], ['보리', '#0E9467', 42, '#C27A47']];
+  /* 케이스 FIG: 실제 봇의 주간 카드 문법을 체험판 카드 코드로 다시 그림. 이름은 가상, 값은 '예시'로 표시한 지어낸 수다.
+     처음엔 예시 값이 차 있고, '공부 시작'(또는 카드)을 누르면 0:00부터 짧은 가짜 세션이 돌며 다시 올라간다. 짖을 때마다 '나'의 짖음이 1 오른다.
+     [이름, 막대 색, 막대 %, 메달 색, 예시 분, 예시 뽀모도로] 분은 막대 비율과 맞춘 값(430:320:210 = 86:64:42) */
+  var CASE_ROWS = [['나', '#0A6FB0', 86, '#E9B528', 430, 17], ['강현', '#DB9A00', 64, '#AEB5BF', 320, 12], ['보리', '#0E9467', 42, '#C27A47', 210, 8]];
+  var CASE_TOT = 180;
+  function hm(v) { return Math.floor(v / 60) + ':' + ('0' + v % 60).slice(-2); }
   var CASE_CARD =
-    '<figure class="dg-case" data-base-w="420" aria-label="봇이 채널에 올리는 주간 통계 카드의 구성. 사람별 공부 시간 막대, 뽀모도로 수와 짖은 횟수, 다 같이 공부한 시간이 들어간다. 이름은 가상이고 값은 비워 두었다">' +
-    '<div class="dg-case-dc" aria-hidden="true">' +
-      '<div class="dg-case-top"><span>' + ICON.hash + '</span><b>공부방</b><em>모각공 스터디</em></div>' +
-      '<div class="dg-m used"><div class="dg-used"><span class="dg-av" style="background:#5865F2;width:16px;height:16px;font-size:7px">나</span><b>나</b> 님이 <span class="dg-used-c">/통계 이번 주</span> 사용</div>' +
+    '<figure class="dg-case" aria-label="봇이 채널에 올리는 주간 통계 카드의 구성. 사람별 공부 시간 막대, 뽀모도로 수와 짖은 횟수, 다 같이 공부한 시간이 들어간다. 이름은 가상이고 값은 예시다">' +
+    '<div class="dg-case-dc" data-base-w="460">' +
+      '<div class="dg-case-top"><span aria-hidden="true">' + ICON.hash + '</span><b aria-hidden="true">공부방</b><em aria-hidden="true">모각공 스터디</em>' +
+        '<button class="dg-case-go" type="button" aria-label="공부 시작: 예시 값으로 짧은 가짜 세션을 돌려 시간이 올라가게 합니다">공부 시작</button>' +
+        '<button class="dg-case-poke" type="button" aria-label="딴짓하기: 개가 짖는 메시지를 아래에 띄우고 짖은 횟수를 올립니다">딴짓하기</button></div>' +
+      '<div class="dg-m used" aria-hidden="true"><div class="dg-used"><span class="dg-av" style="background:#5865F2;width:16px;height:16px;font-size:7px">나</span><b>나</b> 님이 <span class="dg-used-c">/통계 이번 주</span> 사용</div>' +
         '<div class="dg-m-av"><img src="assets/dog.jpg" alt=""></div><div class="dg-m-c"><div class="dg-m-h"><b class="dg-m-n bot">딴짓하면 짖는개</b><span class="dg-appb">APP</span><time>월요일 오전 9:00</time></div>' +
         '<div class="dg-embed stat"><div class="dg-card">' +
-          '<div class="dg-c-h"><img src="assets/dog.jpg" alt=""><div><b>이번 주 공부</b><span>딴짓하면 짖는개가 지켜봤어요</span></div></div>' +
+          '<div class="dg-c-h"><img src="assets/dog.jpg" alt=""><div><b>이번 주 공부</b><span>딴짓하면 짖는개가 지켜봤어요</span></div><em class="dg-case-ex">예시</em><em>WEEKLY</em></div>' +
           '<div class="dg-c-p" data-n="1">' + CASE_ROWS.map(function (r, i) {
             return '<div class="dg-c-r"><span class="dg-medal" style="background:' + r[3] + '">' + (i + 1) + '</span><b class="dg-c-n">' + r[0] + '</b>' +
-              '<span class="dg-c-bar"><i style="--w:' + r[2] + '%;background:' + r[1] + '"></i></span><b class="dg-c-time blank">h:mm</b>' +
-              '<span class="dg-c-chips"' + (i ? '' : ' data-n="2"') + '><span>뽀모도로 수</span><span>짖은 횟수</span></span></div>';
+              '<span class="dg-c-bar"><i style="--w:' + r[2] + '%;background:' + r[1] + '"></i></span><b class="dg-c-time dg-ex" data-to="' + r[4] + '">' + hm(r[4]) + '</b>' +
+              '<span class="dg-c-chips"' + (i ? '' : ' data-n="2"') + '><span>뽀모도로 <i class="dg-ex" data-to="' + r[5] + '" data-raw>' + r[5] + '</i></span><span>짖음 <i class="dg-barks">0</i>회</span></span></div>';
           }).join('') + '</div>' +
-          '<div class="dg-c-tot" data-n="3"><span>다 같이</span><b class="blank">h:mm</b><span>함께했어요</span></div>' +
+          '<div class="dg-c-tot" data-n="3"><span>다 같이</span><b class="dg-ex" data-to="' + CASE_TOT + '">' + hm(CASE_TOT) + '</b><span>함께했어요</span></div>' +
           '<div class="dg-c-cap" data-n="4">공부 시간 = 마이크 끈 집중 시간</div>' +
         '</div></div></div></div>' +
+      '<div class="dg-case-log" aria-live="polite"></div>' +
     '</div>' +
     '<ol class="dg-case-notes">' +
       '<li><b>01</b>사람별 막대. 길이는 이번 주 공부 시간이고, 순위대로 메달 색이 붙습니다.</li>' +
@@ -113,7 +137,7 @@
       '<li><b>03</b>다 같이 집중한 시간은 아래 띠에 따로 나옵니다.</li>' +
       '<li><b>04</b>공부 시간의 정의를 카드에 적어 둡니다. 집중 중에 마이크를 끈 시간만 셉니다.</li>' +
     '</ol>' +
-    '<figcaption>봇이 채널에 올리는 주간 카드를 다시 그렸습니다. 이름은 가상, 시간은 비웠습니다.</figcaption>' +
+    '<figcaption class="mono">FIG. 03.1 봇이 그림으로 만들어 채널에 올리는 주간 카드를 웹 화면으로 다시 그렸습니다. 이름은 가상이고 값은 모두 예시입니다. 공부 시작을 누르면 가짜 세션이 돌고, 딴짓하기를 누르면 짖은 횟수가 오릅니다.</figcaption>' +
     '</figure>';
 
   /* ================= 홈 미리보기 (V3): 한 번에 한 장면, SHELL이 data-step과 카메라를 움직인다 =================
@@ -138,7 +162,7 @@
         '<p class="dgp-cmd k0"><u style="background:#5865F2">나</u><b>나</b>님이 <span>/시작 25분</span> 사용</p>' +
         pm('', '', '<p><span class="dgp-men">@집중실</span> 25분 집중을 시작합니다. 모두 마이크를 껐어요.</p><div class="dgp-emb"><b>집중 중</b><strong>25:00</strong><i><s></s></i></div>', 'k0') +
         pm('', '', '<p><span class="dgp-men">@강현</span> 멍! 멍멍!<br>숏폼을 1분 넘게 보고 있어요.</p>', 'k2 pv-bark') +
-        pm('', '', '<div class="dgp-card pv-card"><div class="dgp-c-h"><img src="assets/dog.jpg" alt=""><b>이번 주 공부</b></div>' +
+        pm('', '', '<div class="dgp-card pv-card"><div class="dgp-c-h"><img src="assets/dog.jpg" alt=""><b>이번 주 공부</b><em>WEEKLY</em></div>' +
           '<div class="dgp-c-p">' + [['강현', '#0A6FB0', 100, '#E9B528'], ['보리', '#DB9A00', 74, '#AEB5BF'], ['나', '#0E9467', 56, '#C27A47']].map(function (r, i) {
             return '<span class="dgp-c-r" style="--i:' + i + '"><i style="background:' + r[3] + '">' + (i + 1) + '</i><b>' + r[0] + '</b><span><s style="--w:' + r[2] + '%;background:' + r[1] + '"></s></span></span>'; }).join('') +
           '</div><div class="dgp-c-cap">공부 시간 = 마이크 끈 집중 시간</div></div>', 'k3') +
@@ -149,13 +173,78 @@
         '<div class="pv-meter"><small>강현이 연속으로 보는 중</small><span class="dgp-cnt"></span><i><s></s></i><em>1분 넘음</em></div></div>' +
       '<div class="dgp-bn"><i>' + ICON.discord + '</i><span><b>딴짓하면 짖는개</b>@강현 멍! 멍멍!</span></div>' +
     '<span class="dgp-who">강현의 폰</span></div></div>' +
-    '</div></div>';
+    '</div><span class="home-strip">03 · 딴짓하면 짖는개 · CLICK TO ENTER</span></div>';
+  /* 케이스 카드 만지기: 개(봇 아바타)가 커서 쪽으로 고개를 돌리고, 올리면 꼬리 치듯 흔들고,
+     누르거나 '딴짓하기'를 누르면 짖는다. 문구는 체험판 barkMe와 같고, 메시지는 최근 2개만 남긴다 */
+  var pokeN = 0;
+  function caseBark(dc) {
+    var a = APPS[pokeN++ % APPS.length], log = dc.querySelector('.dg-case-log'), now = new Date();
+    if (!log) return;
+    W.sound.bark();
+    var m = W.h('div', { class: 'dg-m dg-case-bark', html: '<div class="dg-m-av"><img class="dg-dog" src="assets/dog.jpg" alt=""></div><div class="dg-m-c"><div class="dg-m-h"><b class="dg-m-n bot">딴짓하면 짖는개</b><span class="dg-appb">APP</span><time>오늘 ' + W.fmtTime(now.getHours(), now.getMinutes()) + '</time></div>' +
+      '<div class="dg-m-t"><span class="dg-men">@나</span> 멍! 멍멍! ' + a.obj + ' 1분 넘게 보고 있어요.</div></div>' });
+    log.appendChild(m);
+    while (log.children.length > 2) log.removeChild(log.firstChild);
+    var chip = dc.querySelector('.dg-c-chips span:nth-child(2)');   // 첫 줄(나)의 '짖은 횟수'
+    var bc = chip && chip.querySelector('.dg-barks'); if (bc) bc.textContent = +bc.textContent + 1;
+    [chip].concat([].slice.call(dc.querySelectorAll('.dg-dog'))).forEach(function (x) {
+      if (!x) return; x.classList.remove('barking'); void x.offsetWidth; x.classList.add('barking');
+    });
+    if (!W.reduce && !document.documentElement.classList.contains('no-motion') && dc.animate) dc.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+  }
+  /* 가짜 세션: 막대가 0에서 차오르고 시간·뽀모도로가 0부터 예시 값까지 센다. 다시 누르면 처음부터 */
+  function caseRun(dc) {
+    if (dc._run) return;
+    var nums = [].slice.call(dc.querySelectorAll('.dg-ex')), bars = [].slice.call(dc.querySelectorAll('.dg-c-bar i'));
+    var btn = dc.querySelector('.dg-case-go'), dur = W.reduce ? 0 : 2400, t0 = performance.now();
+    dc._run = true; dc.classList.add('running'); W.sound.blip && W.sound.blip();
+    if (btn) btn.textContent = '공부 중…';
+    function paint(k) {
+      nums.forEach(function (n) {
+        var v = Math.round(+n.getAttribute('data-to') * k);
+        n.textContent = n.hasAttribute('data-raw') ? v : hm(v);
+      });
+      bars.forEach(function (b) { b.style.width = 'calc(var(--w) * ' + k.toFixed(3) + ')'; });
+    }
+    (function step(now) {
+      var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      paint(e);
+      if (k < 1) return requestAnimationFrame(step);
+      dc._run = false; dc.classList.remove('running');
+      if (btn) btn.textContent = '다시 시작';
+    })(t0);
+  }
+  function caseInit() {
+    [].forEach.call(document.querySelectorAll('.dg-case-dc'), function (dc) {
+      [].forEach.call(dc.querySelectorAll('img[src$="dog.jpg"]'), function (img) { img.classList.add('dg-dog'); });
+      dc.addEventListener('click', function (e) {
+        if (e.target.closest('.dg-case-poke, .dg-dog')) caseBark(dc);
+        else if (e.target.closest('.dg-case-go, .dg-card')) caseRun(dc);
+      });
+      if (W.reduce) return;
+      dc.addEventListener('pointermove', function (e) {
+        [].forEach.call(dc.querySelectorAll('.dg-dog'), function (img) {
+          var r = img.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+          var k = Math.min(1, Math.hypot(dx, dy) / 160);   // 가까울수록 덜, 멀면 끝까지 돌린다
+          var ang = Math.atan2(dy, dx);
+          img.style.setProperty('--ry', (Math.cos(ang) * 32 * k).toFixed(1) + 'deg');
+          img.style.setProperty('--rx', (-Math.sin(ang) * 24 * k).toFixed(1) + 'deg');
+        });
+      });
+      dc.addEventListener('pointerleave', function () {
+        [].forEach.call(dc.querySelectorAll('.dg-dog'), function (img) { img.style.removeProperty('--ry'); img.style.removeProperty('--rx'); });
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', caseInit); else setTimeout(caseInit);
+
   var WALL = 'radial-gradient(120% 90% at 80% -10%, #2A2C33 0%, #16171A 55%)';
 
   W.worlds.dog = {
     no: '03',
     title: '딴짓하면 짖는개',
     line: '공부 중에 SNS를 1분 넘게 보면 디스코드 공부방에서 멘션하며 짖는 뽀모도로 봇입니다. 서버에서 24시간 켜져 있고, 친구들 공부방 여러 곳에서 매일 씁니다.',
+    status: 'LIVE · 친구 공부방에서 매일 사용',
     live: true,
     name: '딴짓하면 짖는개 <small>디스코드 공부방 뽀모도로 봇</small>',
     home: HOME,
@@ -170,8 +259,10 @@
       ]
     },
     case: {
+      headline: '친구들 공부방에서 하루 종일 돌아가는 봇',
       meta: [
         ['ROLE', '기획 · 개발 · 운영 혼자'],
+        ['PERIOD', '24시간 운영 중'],
         ['STACK', 'Python · Discord'],
         ['STATUS', '친구들이 매일 사용']
       ],
@@ -185,7 +276,8 @@
         { id: 'bark', label: '짖는 순간', crit: ['AI-NATIVE'],
           body: '<p>공부 중에 SNS를 1분 넘게 보면 채널에서 그 사람을 멘션하며 짖습니다. 무엇을 보고 있는지는 각자의 컴퓨터에서 먼저 가려내고, 서버에는 그 결과만 보냅니다. 화면 내용은 밖으로 나가지 않습니다.</p><p>채팅이 잡담으로 흐르면 AI가 짧게 잔소리를 합니다. 잡담 100개 중 97개를 골라냅니다.</p>' },
         { id: 'users', label: '누가 쓰나', crit: ['VALIDATE'],
-          body: '<p>서버에서 24시간 켜져 있고, 친구들의 디스코드 공부방 여러 곳에서 씁니다. 친구가 요청한 기능을 그날 바로 넣어 준 일이 여러 번 있었습니다.</p>' },
+          body: '<p>서버에서 24시간 켜져 있고, 친구들의 디스코드 공부방 여러 곳에서 씁니다. 친구가 요청한 기능을 그날 바로 넣어 준 일이 여러 번 있었습니다.</p>',
+          viz: VIZ_REQ },
         { id: 'tech', label: '기술 메모', crit: ['PUBLISH'],
           body: '<p>Python과 discord.py로 만들었고, 주간 카드와 잔디 이미지는 Pillow로 그립니다. Oracle Cloud 무료 서버에서 Docker로 24시간 돌아갑니다. 상시 연결과 음성 채널이 필요해서 서버리스 대신 늘 켜져 있는 서버를 골랐습니다.</p><p>PC 감시 프로그램은 ActivityWatch 기록을 읽어 분류한 결과만 SSH 터널로 봇에 보냅니다. 잡담 판정은 LLM(Gemini Flash Lite)이 맡고, 잡담 재현율은 97%입니다. 자동 테스트는 1,431개입니다.</p>',
           viz: VIZ_BARK }

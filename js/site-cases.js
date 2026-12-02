@@ -36,7 +36,7 @@
     if (w.line || nm) h += '<p class="case-def">' + W.esc(w.line || '') + (nm ? ' <span class="case-num">' + nm + '</span>' : '') + '</p>';
     h += '<div class="cf-acts"><button class="btn-try" type="button" data-enter="' + k + '">' + W.esc(short(w, k)) + ' 써 보기 ▶</button>' +
       '<button class="case-toggle" type="button" aria-expanded="false" aria-controls="case-' + k + '-more">자세히 <span class="arr" aria-hidden="true">↓</span></button></div>';
-    h += '</div><div class="cf-mock" id="case-' + k + '-mock"></div></div>';
+    h += '</div><div class="cf-mock" id="case-' + k + '-mock" data-cursor="만져 보기"><span class="cf-cue" aria-hidden="true">만져 보세요 · 끌기 · 누르기</span></div></div>';
 
     h += '<div class="case-more" id="case-' + k + '-more" hidden>';
     h += '<div class="case-body wrap">';
@@ -73,6 +73,10 @@
     list.appendChild(art);
     [].forEach.call(art.querySelectorAll('.ch-fig svg text'), function (t) { t.closest('.chapter').classList.add('wide'); });
     placeMock(art, false);
+    /* 목업이 커서를 따라 기울고 빛이 지나간다. 처음 누르면 안내 칩이 사라진다 */
+    var mk = art.querySelector('.cf-mock');
+    W.tilt(art.querySelector('.case-fold'), mk, { max: 6, shift: 6 });
+    mk.addEventListener('pointerdown', function () { mk.classList.add('touched'); }, { once: true });
     /* 기준 폭이 있는 목업은 비율째 줄여 맞춘다 (V3.1 항목 22) */
     [].forEach.call(art.querySelectorAll('[data-base-w]'), function (el) { W.fitMock(el); });
   }

@@ -37,6 +37,8 @@
     mx = e.clientX; my = e.clientY; target = e.target; wake();
   }, { passive: true });
   document.addEventListener('pointerleave', function () { mx = my = -100; target = null; wake(); });
+  /* 라벨 달린 요소를 떠나면(창 밖 포함) 바로 다시 판정 */
+  document.addEventListener('pointerout', function (e) { if (!e.relatedTarget) { mx = my = -100; target = null; } wake(); }, true);
   /* 스크롤하면 포인터 아래 요소가 바뀐다: 그 자리에서 다시 고른다 */
   window.addEventListener('scroll', function () { if (mx > -50) { target = document.elementFromPoint(mx, my); wake(); } }, { passive: true });
 
@@ -47,7 +49,10 @@
     px = mx; py = my;
     cur.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
     /* 라벨 */
-    var t = target && target.closest ? target.closest('[data-cursor]') : null;
+    /* 포인터 아래를 매 프레임 다시 본다: 요소가 움직여 빠져나가도, 화면 밖으로 밀려나도 라벨이 남지 않게 */
+    var under = mx > -50 ? document.elementFromPoint(mx, my) : null;
+    var t = under && under.closest ? under.closest('[data-cursor]') : null;
+    if (t) { var tr = t.getBoundingClientRect(); if (tr.bottom <= 0 || tr.top >= innerHeight || mx < tr.left || mx > tr.right || my < tr.top || my > tr.bottom) t = null; }
     var l = t && !html.classList.contains('entering') ? t.getAttribute('data-cursor') : '';
     if (l !== lastLab) { lastLab = l; cur.classList.toggle('label', !!l); if (l) lab.textContent = l; }
     /* 자석 */

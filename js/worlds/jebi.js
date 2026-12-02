@@ -170,7 +170,7 @@
       if (!cv.clientHeight) { T.t(function () { start(B); }, 120); return; }
       bird = B.create(cv, {
         scale: o.scale ? o.scale(cv) : Math.max(1, Math.min(2.6, cv.clientHeight / 130)),
-        t: o.t, facing: o.facing, walk: o.walk, rare: o.rare, chatter: o.chatter, blush: o.blush, floorFrac: o.floorFrac,
+        t: o.t, facing: o.facing, walk: o.walk, rare: o.rare, chatter: o.chatter, blush: o.blush, floorFrac: o.floorFrac, look: true,
         onSay: function (t) { live.textContent = t; }, onEvent: emit
       });
       if (o.scene) bird.setScene(o.scene);
@@ -182,11 +182,21 @@
     var ro = window.ResizeObserver ? new ResizeObserver(function () { if (bird) bird.resize(); }) : null;
     if (ro) ro.observe(cv);
     host._jb = function () { return bird; };   // 검사용: 새 상태와 위치
+    /* 빈 곳을 누르면 그 자리에 간식이 떨어지고 새가 가서 먹는다(FB21). 새 몸통 누르기·문지르기는 위젯 코드가 받는다 */
+    if (o.clickFeed) {
+      var down = null;
+      cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
+      cv.addEventListener('click', function (e) {
+        if (!bird || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || bird.hit(e)) return;
+        var r = cv.getBoundingClientRect(), m = Math.min(0.32, Math.max(0.12, 60 / bird.pos().w));
+        bird.feed(Math.min(1 - m, Math.max(m, (e.clientX - r.left) / r.width))); emit('feed');
+      });
+    }
     return {
       cv: cv, use: use, on: function (f) { listeners.push(f); },
-      /* 간식은 매번 다른 자리(폭 15–85%)에 떨어지고, 새는 위젯 코드 그대로 날아가 먹는다 */
+      /* 간식은 매번 다른 자리에 떨어지고(양 끝은 새 몸 너비만큼 비워 옆에 선 새가 캔버스 밖으로 안 나가게), 새는 위젯 코드 그대로 날아가 먹는다 */
       feed: function () {
-        use(function (b) { var x; do { x = 0.15 + Math.random() * 0.7; } while (Math.abs(x - lastX) < 0.12); lastX = x; b.feed(x); });
+        use(function (b) { var m = Math.min(0.32, Math.max(0.15, 85 / b.pos().w)), x; do { x = m + Math.random() * (1 - 2 * m); } while (Math.abs(x - lastX) < 0.1); lastX = x; b.feed(x); });
         emit('feed');
       },
       dance: function (ms) { use(function (b) { b.dance(ms || 9000); }); emit('dance'); },
@@ -244,7 +254,7 @@
   var VIZ_LAB = '<figure class="jb-lab">' +
     '<div class="jb-lab-stage" data-jb-live="lab"></div>' +
     '<div class="jb-swatch" aria-label="새의 색"><span style="--c:#3b322b">선 #3B322B</span><span style="--c:#f8f5ef">몸 #F8F5EF</span><span style="--c:#f5b273">부리·발 #F5B273</span></div>' +
-    '<figcaption>실제 위젯의 그림·동작 코드로 그린 새입니다. 톡 누르거나 문질러 보세요.</figcaption></figure>';
+    '<figcaption><span>실제 위젯의 그림·동작 코드로 그린 새입니다</span><span>빈 곳을 누르면 간식, 새는 톡 누르거나 문질러 보세요</span></figcaption></figure>';
 
   /* 동작 디렉션: 제비-비하인드.md 1-부록 '표정·모션'·'캐릭터' 원문(날짜는 기록 기준), 고친 기록은 1장 (b) */
   var DIRECT = [
@@ -263,7 +273,7 @@
   }).join('') + '</ol>';
   var VIZ_DIRECT = '<figure class="jb-lab jb-direct">' +
     '<div class="jb-lab-stage" data-jb-live="direct"></div>' +
-    '<figcaption>왼쪽 동작을 누르면 위젯 코드 그대로 재생합니다. 식빵은 새 위에 커서를 올려도 됩니다.</figcaption></figure>';
+    '<figcaption><span>왼쪽 동작을 누르면 위젯 코드 그대로 재생합니다</span><span>식빵은 새 위에 커서를 올려도 됩니다</span></figcaption></figure>';
 
   var VIZ_BIRDLOG = '<ol class="jb-steps">' +
     '<li><span class="mono">09.10</span><b>타원 몇 개</b><p>첫 설계는 "도형 먼저, 나중에 픽셀 아트"였습니다.</p></li>' +
@@ -275,7 +285,7 @@
   var VIZ_PROPS = '<figure class="jb-lab jb-props">' +
     '<div class="jb-lab-stage" data-jb-live="props"></div>' +
     '<div class="jb-props-q" data-jb-props-q></div>' +
-    '<figcaption>소품은 실제 위젯의 날짜 조건과 그림을 그대로 씁니다. 날짜를 눌러 보세요.</figcaption></figure>';
+    '<figcaption><span>소품은 실제 위젯의 날짜 조건과 그림을 그대로 씁니다</span><span>날짜를 눌러 보세요</span></figcaption></figure>';
   /* 날짜별로 무엇이 바뀌었고 왜인지 한 문장씩 (대화 원문은 옮기지 않는다) */
   function pn(t) { return '<p class="jb-props-n">' + t + '</p>'; }
   var PROP_QUOTES = {
@@ -335,7 +345,7 @@
       '<div class="pv-bird"><canvas class="pv-cv" data-jb-live="home" aria-hidden="true"></canvas></div>' +
     '</div>' +
     '<div class="pv-task" aria-hidden="true"><i></i><i></i><span class="clock"></span></div>' +
-    '</div>';
+    '<span class="home-strip">01 · 제비서 · CLICK TO ENTER</span></div>';
 
   /* 홈 새: 미리보기 장면마다 말을 하거나 춤을 춘다 */
   var homeBird = null;
@@ -355,9 +365,10 @@
     } else if (kind === 'slip') {
       el.appendChild(slipEl(null));
     } else if (kind === 'lab' || kind === 'direct') {
-      /* 놀이 캔버스: 바닥선은 캔버스 높이 80%, 간식 자리(폭 15–85%)에서도 새가 캔버스 밖으로 나가지 않는 크기, 볼 홍조는 그리지 않는다 */
-      var st = makeStage(T, el, { t: 0.5, facing: -1, chatter: kind === 'lab', blush: false, floorFrac: 0.2,
-        scale: function (cv) { return Math.max(1, Math.min(2.2, cv.clientHeight / 150, cv.clientWidth / 300)); } });
+      /* 놀이 캔버스: 바닥선은 캔버스 높이 80%, 간식 자리(폭 22–78%)에서도 새가 캔버스 밖으로 나가지 않는 크기, 볼 홍조는 그리지 않는다 */
+      var st = makeStage(T, el, { t: 0.5, facing: -1, chatter: kind === 'lab', blush: false, floorFrac: 0.2, clickFeed: true,
+        label: '제비. 커서를 따라 고개를 돌리고, 빈 곳을 누르면 그 자리에 간식이 떨어집니다',
+        scale: function (cv) { return Math.max(1, Math.min(2.2, cv.clientHeight / 150, cv.clientWidth / 340)); } });
       if (kind === 'lab') {
         el.appendChild(h('div', { class: 'jb-lab-acts' }, [
           actBtn('feed', '간식 던지기', st.feed), actBtn('dance', '노래 틀기', function () { st.dance(8000); }), actBtn('pet', '쓰다듬기', st.pet)
@@ -420,8 +431,10 @@
       }
     },
     case: {
+      headline: '말로 넣은 일정은 캘린더로 가고, 바탕화면에는 제가 그려 달라고 조른 새가 삽니다',
       meta: [
         ['ROLE', '기획 · 디자인 디렉션 · 개발 단독'],
+        ['PERIOD', '매일 사용 2026.09–'],
         ['STACK', 'TypeScript · Cloudflare Workers · Tauri · Canvas']
       ],
       what: '디스코드에 말로 쓰면 구글 캘린더에 일정이 들어가고, 밤마다 다음 날 브리핑이 오는 개인 비서 봇입니다. Windows 바탕화면에는 제비가 살면서 할 일과 마감을 짚어 주고, 밥을 먹고, 노래에 맞춰 춤을 추고, 운세 쪽지를 물어 옵니다.',
@@ -496,7 +509,7 @@
         ]),
         log = h('div', { class: 'jb-log', role: 'log', 'aria-live': 'polite' }),
         h('div', { class: 'jb-compose' }, [
-          h('div', { class: 'jb-sugg' }, [h('span', { class: 'jb-sugg-l' }, '예시')].concat(SUGG.map(function (s) {
+          h('div', { class: 'jb-sugg' }, [h('span', { class: 'jb-sugg-l' }, '눌러서 일정 넣어 보기')].concat(SUGG.map(function (s) {
             return h('button', { type: 'button', class: 'chipbtn jb-chip', onclick: function () { send(s); } }, s);
           }))),
           h('form', { class: 'jb-in', onsubmit: function (e) { e.preventDefault(); send(input.value); } }, [
@@ -600,7 +613,8 @@
          캔버스는 클릭을 막지 않고(pointer-events:none), 새 몸통을 누를 때만 그 입력을 새가 받는다. 좁은 화면(.compact)에서는 패널 옆 칸에 산다 */
       var sky = h('div', { class: 'jb-sky' });
       d.area.appendChild(sky);
-      var stage = makeStage(T, sky, { t: 0.86, facing: -1, chatter: true, walk: true, scale: function () { return 1.3; } });
+      /* 넓은 화면에서 새가 쉬는 자리는 디스코드 창 아래 바닥(왼쪽). 오른쪽 바닥에는 '날짜 바꿔 보기' 칩 줄이 있다 */
+      var stage = makeStage(T, sky, { t: d.el.classList.contains('compact') ? 0.86 : 0.3, facing: 1, chatter: true, walk: true, scale: function () { return 1.3; } });
       stage.on(function (n) { if (n === 'eat-end') act('eat-end'); if (n === 'poke' || n === 'pet-start') act(n); });
       offs.push(function () { stage.destroy(); });
       function placeBird() {
@@ -611,7 +625,7 @@
       /* 새 몸통 입력만 캔버스로 넘긴다. 몸통을 누르면 그 아래 창이나 단추는 그 클릭을 받지 않는다 */
       var pressing = false;
       var fwd = function (e) {
-        if (stage.cv.parentNode !== sky) return;
+        if (stage.cv.parentNode !== sky || !e.isTrusted) return;   // 아래에서 캔버스로 다시 쏘는 가짜 이벤트가 여기로 돌아와 무한히 도는 것을 막는다
         stage.use(function (b) {
           var on = b.hit(e);
           if (e.type === 'pointerdown') {
@@ -640,11 +654,33 @@
           });
           var pr = panel.getBoundingClientRect(); top(pr, pr.left + pr.width * 0.7);
           spots = spots.filter(function (s) { return s.y > 80 && s.y < p.floor - 40 && s.x > 40 && s.x < p.w - 40 && Math.abs(s.x - p.x) > 60; });
-          if (!spots.length || Math.random() < 0.4) return b.visit(p.w * (0.2 + Math.random() * 0.7), p.floor, true);
+          if (!spots.length || Math.random() < 0.4) return b.visit(freeFloorX(p), p.floor, true);
           var s = W.pick(spots); b.visit(s.x, s.y);
         });
       }
       T.t(hopAround, 5000);
+      /* 바닥에서 칩 줄 위에 서 있지 않게: 칩 줄 가로 범위(새 좌표)를 피해 바닥 자리를 고른다 */
+      function chipSpan(p) {
+        var row = home.querySelector('.jb-scenes'), ar = sky.getBoundingClientRect();
+        if (!row || !row.offsetWidth) return null;
+        var r = row.getBoundingClientRect(), k = p.s;
+        if (r.bottom < ar.top + (p.floor - 90) * k) return null;   // 칩 줄이 바닥 높이에 없으면 상관없다
+        return [(r.left - ar.left) / k - 40, (r.right - ar.left) / k + 40];
+      }
+      function freeFloorX(p) {
+        var c = chipSpan(p), lo = 60, hi = p.w - 60;
+        if (!c) return lo + Math.random() * (hi - lo);
+        var L = c[0] - lo, R = hi - c[1];
+        if (L <= 0 && R <= 0) return lo;
+        return L >= R ? lo + Math.random() * L : c[1] + Math.random() * R;
+      }
+      T.i(function () {
+        if (document.hidden || stage.cv.parentNode !== sky) return;
+        stage.use(function (b) {
+          var p = b.pos(), c = chipSpan(p);
+          if (c && Math.abs(p.y - p.floor) < 6 && p.x > c[0] && p.x < c[1]) b.visit(freeFloorX(p), p.floor, true);
+        });
+      }, 1500);
       /* AI 혼잣말은 실제 로그 문장을 가끔 큰 말풍선으로 */
       var ai = 0;
       T.i(function () { if (!document.hidden && !pop) stage.say(AI_MUTTER[ai++ % AI_MUTTER.length], 'ai', 4600); }, 23000);
@@ -781,29 +817,57 @@
         log.appendChild(gap);
         var fit = function () {
           tip = tip || (root.closest('.world') || document).querySelector('.coach-tip');
-          var hh = tip ? tip.offsetHeight + 28 : 120;
+          var hh = !tip ? 120 : tip.getAttribute('data-place') === 'top' && !tip.closest('.jb-tipoff') ? tip.offsetHeight + 28 : 0;
           if (gap.offsetHeight !== hh) { gap.style.height = hh + 'px'; log.scrollTop = log.scrollHeight; }
         };
         fit(); var iv = T.i(fit, 250);
         var off = waitAdd(next);
         return function () { off(); clearInterval(iv); gap.remove(); log.scrollTop = log.scrollHeight; };
       }
-      /* 빈 바탕화면을 누르면 지금 눌러야 할 곳을 한 번 흔들어 알려 준다 */
-      var onDesk = function (e) {
-        if (e.target.closest('button,a,input,label,[data-win],.jb-home,.vd-bar')) return;
-        var w = root.closest('.world') || document, ring = w.querySelector('.coach-ring'), tip = w.querySelector('.coach-tip');
-        [ring, tip].forEach(function (x) { if (!x) return; x.classList.remove('jb-nudge'); void x.offsetWidth; x.classList.add('jb-nudge'); T.t(function () { x.classList.remove('jb-nudge'); }, 800); });
+      /* 코치 말풍선 손보기(공용 코치가 자리를 잡은 뒤 같은 프레임에 덮어쓴다).
+         1단계 말풍선이 오늘 위젯·예시 문장·캘린더 창에 겹치면 입력칸 오른쪽 끝 바로 위로 옮긴다.
+         말풍선 밖을 누르면 그 단계 동안 말풍선을 접는다(다음 단계에서 다시 뜬다) */
+      function hits(a, b) { return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }
+      var tipRaf = 0;
+      (function tipFix() {
+        tipRaf = requestAnimationFrame(tipFix);
+        var w = root.closest('.world') || document, layer = w.querySelector('.coach');
+        if (!layer) return;
+        var tip = layer.querySelector('.coach-tip'), st = (layer.querySelector('.coach-step') || {}).textContent || '';
+        layer.classList.toggle('jb-tipoff', layer.getAttribute('data-off') === st);
+        if (st.indexOf('STEP 1 ') !== 0) return;
+        var t = tip.getBoundingClientRect(), calWin = d.area.querySelector('[data-win=cal]');
+        if (!t.width || ![panel, dc.querySelector('.jb-sugg'), calWin].some(function (o) { return o && o.offsetWidth && hits(t, o.getBoundingClientRect()); })) return;
+        var c = dc.querySelector('.jb-compose').getBoundingClientRect(), f = input.parentNode.getBoundingClientRect();
+        var x = Math.max(8, Math.min(innerWidth - t.width - 8, f.right - t.width)), y = Math.max(48, c.top - t.height - 14);
+        tip.setAttribute('data-place', 'top');
+        tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+        tip.style.setProperty('--tail', Math.max(14, Math.min(t.width - 14, f.right - 28 - x)) + 'px');
+      })();
+      offs.push(function () { cancelAnimationFrame(tipRaf); });
+      var onOut = function (e) {
+        var w = root.closest('.world') || document, layer = w.querySelector('.coach.show');
+        if (!layer || e.target.closest('.coach-tip,.jb-compose,.world-bar')) return;
+        layer.setAttribute('data-off', (layer.querySelector('.coach-step') || {}).textContent || '');
       };
-      d.el.addEventListener('click', onDesk); offs.push(function () { d.el.removeEventListener('click', onDesk); });
+      document.addEventListener('pointerdown', onOut, true); offs.push(function () { document.removeEventListener('pointerdown', onOut, true); });
+
+      /* '실제 기록 보기'에 체험판은 진짜 캘린더에 쓰지 않는다는 안내를 붙인다(공용 단추라 나갈 때 되돌린다) */
+      var infoBtn = document.getElementById('infoBtn');
+      if (infoBtn) {
+        var infoTitle = infoBtn.title;
+        infoBtn.title = '실제 화면과 기록 보기 · 이 체험판은 브라우저 안에서만 돌고 실제 캘린더에는 쓰지 않습니다';
+        offs.push(function () { infoBtn.title = infoTitle; });
+      }
 
       T.t(function () {
         coach = W.coach(root, [
-          { target: '[data-win=discord] .jb-sugg', text: '아래 예시 문장을 눌러 보세요', placement: 'top', until: step1 },
+          { target: '[data-win=discord] .jb-in', text: '말로 쓴 일정이 캘린더에 들어가고 바탕화면 새가 반응합니다. 예시 문장을 누르거나 직접 써 보세요', placement: 'right', until: step1 },
           { target: '[data-win=cal] .is-latest', text: '말로 쓴 일정이 캘린더에 들어갔어요', placement: 'bottom',
             until: function (next) { var id = T.t(next, 2600), off = waitAdd(next); return function () { clearTimeout(id); off(); }; } },
           { target: '.jb-home .jb-act-feed', text: '바탕화면 구석에는 제비가 삽니다. 간식을 던져 보세요', placement: 'top', until: waitAct('eat-end', 300) },
           { target: '.jb-home .jb-act-dance', text: '노래를 틀면 박자에 맞춰 춤을 춥니다', placement: 'top', until: waitAct('dance', 2600) }
-        ], { key: 'jebi', intro: '체험판 · 말로 쓴 일정이 캘린더에 들어가고, 바탕화면의 새가 반응합니다', done: '새를 톡 누르거나 문질러 보세요. 날짜를 바꾸면 철 소품을 씁니다' });
+        ], { key: 'jebi', done: '새를 톡 누르거나 문질러 보세요. 날짜를 바꾸면 철 소품을 씁니다' });
       }, 600);
 
       /* 들어오자마자 타자를 치면 입력칸으로. SHELL이 mount 직후 뒤로 단추에 포커스를 주므로 한 틱 뒤에 가져온다.
@@ -819,7 +883,7 @@
       };
       document.addEventListener('keydown', onKey, true); offs.push(function () { document.removeEventListener('keydown', onKey, true); });
 
-      var onResize = function () { d.el.classList.toggle('jb-narrow', d.el.clientWidth < 1100); d.el.classList.toggle('jb-short', d.el.clientHeight < 760); if (viewDays() !== nDays) setWeek(d0); };
+      var onResize = function () { d.el.classList.toggle('jb-narrow', d.el.clientWidth < 1100); d.el.classList.toggle('jb-short', d.el.clientHeight < 812); if (viewDays() !== nDays) setWeek(d0); };
       onResize(); window.addEventListener('resize', onResize); offs.push(function () { window.removeEventListener('resize', onResize); });
 
       return function () {

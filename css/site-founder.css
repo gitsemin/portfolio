@@ -13,13 +13,25 @@
 .fd-links a:hover{color:var(--signal)}
 .fd-side{grid-column:7/-1;position:sticky;top:calc(var(--hdr) + 24px)}
 .fd-browser{display:block;text-decoration:none;color:inherit;transition:transform .4s var(--ease-out);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line),0 40px 80px -40px rgba(12,12,13,.45)}
-.fd-browser:hover{transform:translateY(-4px)}
+.fd-browser.tilt{transition:transform .6s var(--ease-out),box-shadow .4s}
+.fd-browser.is-tilt{box-shadow:0 0 0 1px var(--line),0 56px 90px -40px rgba(12,12,13,.55)}
+.fd-browser.tilt.is-tilt{transition:transform .14s linear,box-shadow .4s}
+/* '사이트 열기 ↗'는 브라우저 틀(주소줄) 오른쪽 끝: 화면 속 글을 가리지 않는다 */
+.fd-open{flex:0 0 auto;padding:4px 11px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:650;white-space:nowrap;transition:background .25s,color .25s}
+.fd-browser:hover .fd-open,.fd-browser:focus-visible .fd-open{background:var(--signal);color:var(--ink)}
+.fd-view:after{content:"";position:absolute;inset:0;background:rgba(12,12,13,0);transition:background .3s;z-index:1}
+.fd-browser:hover .fd-view:after{background:rgba(12,12,13,.08)}
 .fd-bar{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 14px;background:#ECEBE8;border-bottom:1px solid var(--line)}
 .fd-bar i{width:10px;height:10px;border-radius:50%;background:#D5D3CE}
-.fd-url{margin:0 auto;padding:3px 18px;border-radius:999px;background:#fff;font-family:var(--f-mono);font-size:11px;color:var(--ink-2)}
+.fd-url{margin:0 auto;padding:3px 18px;border-radius:999px;background:#fff;font-family:var(--f-mono);font-size:12.5px;color:var(--ink-2)}
 /* 16:10 상자: 원본 1280×800에서 히어로 문구 영역만 2.1배로 잘라 읽히게 */
 .fd-view{position:relative;display:block;width:100%;height:0;padding-top:62.5%;overflow:hidden;background:#fff}
-.fd-img{position:absolute;left:-13.1%;top:-47.2%;width:209.8%;height:auto;max-width:none}
+.fd-img{position:absolute;left:-13.1%;top:-47.2%;width:209.8%;height:auto;max-width:none;transition:transform 2.6s cubic-bezier(.45,0,.2,1)}
+/* 올리면 화면을 아래로 굴려 첫 화면 아래까지 보여 준다(이미지 높이의 16%: 랜딩 첫 화면 아래 끝까지). 터치는 천천히 저절로 오르내린다 */
+@media (hover:hover){.fd-browser:hover .fd-img,.fd-browser:focus-visible .fd-img{transform:translateY(-16%)}}
+@media (hover:none) and (prefers-reduced-motion:no-preference){.fd-img{animation:fdpan 9s ease-in-out infinite}}
+@keyframes fdpan{0%,18%{transform:none}50%,68%{transform:translateY(-16%)}100%{transform:none}}
+.fd-what{display:block;margin-top:8px;font-size:13.5px;line-height:1.45;font-weight:500;color:var(--mute)}
 @media (max-width:899px){
   .fd-main,.fd-side{grid-column:1/-1}
   .fd-side{position:static;margin-top:40px}

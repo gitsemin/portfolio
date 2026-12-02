@@ -9,7 +9,7 @@
 
    window.SKILLS = {
      skills:  항목 26개 (skills.html 카드 단위. 대학봇 8개, multi-session-team 2개, YouTube 2개는 한 항목으로 묶임)
-     bundles: 폴더 4개 {id, ko, lead}
+     bundles: 묶음 4개 {id, en, ko, lead}
      cards:   스킬 36개를 한 장씩 편 것 {id, name, one, b, steps, href}  ← 메인 폴더는 이걸 쓴다
      total:   {skills:36, files:245, lines:4164}
    } */
@@ -158,10 +158,10 @@
       when: ['ESP32로 센서 읽자'] }
   ];
   var B = [
-    { id: 'work', ko: '작업 방식', lead: 'Claude와 길게 일하다 보면 중간에 멈추거나 세션이 끊기는 순간이 옵니다. 그런 순간을 규칙으로 막아 둔 것들입니다.' },
-    { id: 'design', ko: '디자인·발표', lead: '레이아웃을 회색 와이어로 먼저 확정하고 그 위에 디자인을 입힙니다. 단계마다 렌더 스크린샷을 찍어 Claude가 먼저 점검합니다.' },
-    { id: 'univ', ko: '대학봇', lead: '과목 하나를 카드로 진단해 두면, 과제 착수부터 시험 대비까지 같은 카드를 기준으로 움직입니다.' },
-    { id: 'life', ko: '생활 도구', lead: '과외 준비와 생활에서 자주 하던 일을 한 줄 요청으로 끝내게 만든 것들입니다.' }
+    { id: 'work', en: 'How I work', ko: '작업 방식', lead: 'Claude와 길게 일하다 보면 중간에 멈추거나 세션이 끊기는 순간이 옵니다. 그런 순간을 규칙으로 막아 둔 것들입니다.' },
+    { id: 'design', en: 'Design & decks', ko: '디자인·발표', lead: '레이아웃을 회색 와이어로 먼저 확정하고 그 위에 디자인을 입힙니다. 단계마다 렌더 스크린샷을 찍어 Claude가 먼저 점검합니다.' },
+    { id: 'univ', en: 'University', ko: '대학봇', lead: '과목 하나를 카드로 진단해 두면, 과제 착수부터 시험 대비까지 같은 카드를 기준으로 움직입니다.' },
+    { id: 'life', en: 'Tutoring & life', ko: '생활 도구', lead: '과외 준비와 생활에서 자주 하던 일을 한 줄 요청으로 끝내게 만든 것들입니다.' }
   ];
 
   // 한 항목에 묶인 스킬을 한 장씩 편다 (메인 폴더 카드 36장)

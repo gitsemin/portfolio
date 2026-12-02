@@ -12,7 +12,17 @@
   var secs = [].slice.call(document.querySelectorAll('main > section[id]'));
   var lastSec = null;
   var nav = $('hdrNav'), navLinks = nav ? [].slice.call(nav.querySelectorAll('a[data-sec]')) : [];
-  function setNav(id) { navLinks.forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-sec') === id); }); }
+  var ind = nav && nav.querySelector('.hp-ind'), navOn = null;
+  function setInd() {
+    if (!ind) return;
+    nav.classList.toggle('has-on', !!navOn);
+    if (navOn) { ind.style.setProperty('--x', navOn.offsetLeft + 'px'); ind.style.setProperty('--w', navOn.offsetWidth + 'px'); }
+  }
+  function setNav(id) {
+    navOn = null;
+    navLinks.forEach(function (a) { var m = a.getAttribute('data-sec') === id; a.classList.toggle('on', m); if (m) navOn = a; });
+    setInd();
+  }
   function onScroll() {
     ticking = false;
     var y = window.scrollY || 0, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -27,9 +37,9 @@
     if (sec && sec.id !== lastSec) { lastSec = sec.id; setNav(sec.id); }
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  window.addEventListener('resize', function () { lastSec = null; onScroll(); });
+  window.addEventListener('resize', function () { lastSec = null; onScroll(); setInd(); });
   onScroll();
-  if (document.fonts) document.fonts.ready.then(function () { lastSec = null; onScroll(); });
+  if (document.fonts) document.fonts.ready.then(function () { lastSec = null; onScroll(); setInd(); });
 
   /* 모바일 메뉴 */
   var mb = $('menuBtn');
@@ -78,6 +88,9 @@
       e.preventDefault();
       var dest = id === 'top' ? 0 : el;
       var off = id === 'top' || id === 'stage' ? 0 : -72;
+      /* 케이스 안으로 갈 때는 위에 붙는 도구 띠(.res-bar) 높이만큼 더 띄운다 */
+      var bar = document.querySelector('.res-bar');
+      if (bar && id !== 'cases' && el.closest && el.closest('#cases')) off -= bar.offsetHeight;
       lenis.scrollTo(dest, { duration: 1, offset: off, onComplete: function () {
         /* 위쪽 이미지가 늦게 로드되어 자리가 밀렸으면 한 번 더 맞춘다 */
         if (typeof dest !== 'number' && Math.abs(dest.getBoundingClientRect().top - off) > 4) lenis.scrollTo(dest, { duration: .45, offset: off });
@@ -136,7 +149,8 @@
     tl.from(words, { yPercent: 110, duration: 1, stagger: .06 })
       .call(function () { document.dispatchEvent(new Event('hero:words')); }, null, .95)
       /* 자리는 첫 화면부터 잡혀 있고 투명도만 바뀐다(레이아웃이 튀지 않게) */
-      .from('.hero-lead, .hero-cta', { opacity: 0, duration: .8, stagger: .07, clearProps: 'opacity' }, .2)
+      .from('.hero .kicker, .hero-en, .lead-wrap, .hero-cta, .way', { opacity: 0, y: 16, duration: .8, stagger: .07, clearProps: 'opacity,transform' }, .2)
+      .from('.ticker', { yPercent: 100, opacity: 0, duration: .8, clearProps: 'transform,opacity' }, .4)
       .from('#scene', { opacity: 0, duration: 1, clearProps: 'opacity' }, .1);
   })();
 
@@ -145,7 +159,7 @@
 
   /* ---------- 섹션 리빌 (once, 짧게, top 88%) ---------- */
   /* 섹션 제목과 소개 줄: 아래에서 살짝 */
-  gsap.utils.toArray('main > section:not(#stage) .h-l, .about-me, .idx-sum, .fd-proof').forEach(function (el) {
+  gsap.utils.toArray('main > section:not(#stage) .h-l, main > section:not(#stage) .h-en, .about-me, .fd-stats, .big-stats').forEach(function (el) {
     from(el, { y: 20, opacity: 0, duration: .7, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }, el);
   });
   gsap.utils.toArray('.plate-in').forEach(function (p) {

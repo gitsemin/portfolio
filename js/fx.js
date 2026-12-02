@@ -33,6 +33,34 @@ W.fitMock = function (el, baseW) {
   return null;
 };
 
+/* ---------- 포인터 기울기: 케이스 목업, 디자인 작업, 창업 브라우저가 같이 쓴다 ----------
+   W.tilt(host, target, {max, shift}) — host 위에서 커서를 따라 target을 max도까지 기울이고 shift px 끌어당긴다.
+   target에 --rx --ry --tx --ty(자세)와 --mx --my(커서 %, 하이라이트·세계가 읽는다)를 쓴다. CSS는 .tilt. 터치·모션 줄이기에서는 끈다. */
+W.fine = !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
+W.tilt = function (host, target, o) {
+  target = target || host; o = o || {};
+  if (!host || !target) return;
+  target.classList.add('tilt');
+  if (W.reduce || !W.fine) return;
+  var max = o.max || 6, shift = o.shift || 0, ev = null, raf = 0, rect = null;
+  function apply() {
+    raf = 0; if (!ev) return;
+    var r = rect || (rect = target.getBoundingClientRect());
+    var x = Math.max(-.2, Math.min(1.2, (ev.clientX - r.left) / r.width)), y = Math.max(-.2, Math.min(1.2, (ev.clientY - r.top) / r.height));
+    var s = target.style;
+    s.setProperty('--mx', (x * 100).toFixed(1) + '%'); s.setProperty('--my', (y * 100).toFixed(1) + '%');
+    s.setProperty('--ry', ((x - .5) * 2 * max).toFixed(2) + 'deg'); s.setProperty('--rx', ((.5 - y) * 2 * max).toFixed(2) + 'deg');
+    s.setProperty('--tx', ((x - .5) * 2 * shift).toFixed(1) + 'px'); s.setProperty('--ty', ((y - .5) * 2 * shift).toFixed(1) + 'px');
+  }
+  host.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { rect = null; target.classList.add('is-tilt'); } });
+  host.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; ev = e; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
+  host.addEventListener('pointerleave', function () {
+    ev = null; rect = null; target.classList.remove('is-tilt');
+    ['--rx', '--ry', '--tx', '--ty'].forEach(function (p) { target.style.removeProperty(p); });
+  });
+  window.addEventListener('scroll', function () { rect = null; }, { passive: true });
+};
+
 W.h = function (tag, attrs, kids) {
   var e = document.createElement(tag);
   for (var k in (attrs || {})) {

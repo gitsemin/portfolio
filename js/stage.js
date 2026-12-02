@@ -14,18 +14,40 @@
   keys.forEach(function (k) { W.worlds[k].key = k; });
 
   /* ---------- 슬라이드 · 도구 목록(케이스 목차: 이름 + 한 줄 + 링크 하나) ---------- */
-  var resList = $('resList');
+  var resList = $('resList'), rows = [];
   slides.innerHTML = '';   /* index.html의 정적 포스터(스크립트가 없을 때 보이는 첫 화면)를 걷는다 */
   function shortName(w, k) { return String(w.title || k).split(' · ')[0]; }
+  /* 도구 바로가기 띠: 번호 + 이름 + 작은 화면 아이콘 칩 네 개. 케이스를 읽는 동안 위에 붙어 있고, 누르면 그 케이스로 간다.
+     '써 보기'는 각 케이스 첫 장에만 둔다(여기서 겹치지 않게). 칩에 올리면 모니터도 그 도구로 넘어간다(멈추지 않음, BRIEF 31) */
   keys.forEach(function (k, i) {
     var w = W.worlds[k];
     slides.appendChild(W.h('div', { class: 'slide', 'data-key': k, 'aria-hidden': 'true', html: w.home || '' }));
-    if (resList) resList.appendChild(W.h('li', {}, W.h('a', { class: 'res-row', href: '#case-' + k }, [
-      W.h('span', { class: 'res-name' }, w.title || k),
-      W.h('span', { class: 'res-line' }, W.CAPTION[k] || w.caption || ''),
-      W.h('span', { class: 'res-go' }, '자세히 ↓')
-    ])));
+    if (!resList) return;
+    var li = W.h('li', { class: 'res-row', 'data-key': k }, [
+      W.h('a', { class: 'res-chip', href: '#case-' + k, title: W.CAPTION[k] || w.caption || '' }, [
+        W.h('span', { class: 'res-scr', 'aria-hidden': 'true' }, [W.h('i')]),
+        W.h('span', { class: 'res-no' }, w.no || pad2(i + 1)),
+        W.h('span', { class: 'res-name' }, shortName(w, k)),
+        W.h('span', { class: 'res-arr', 'aria-hidden': 'true' }, '↘')
+      ])
+    ]);
+    resList.appendChild(li); rows.push(li);
+    var ht = 0;
+    li.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(ht); ht = setTimeout(function () { if (!open && cur !== i) go(i); }, 120); });
+    li.addEventListener('pointerleave', function () { clearTimeout(ht); });
+    li.addEventListener('focusin', function () { if (!open && cur !== i) go(i); });
   });
+  /* 지금 읽고 있는 케이스의 칩에 밑줄 */
+  if (resList && 'IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var k = e.target.id.replace('case-', '');
+        rows.forEach(function (li) { if (li.getAttribute('data-key') === k) li.classList.toggle('here', e.isIntersecting); });
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    var watch = function () { keys.forEach(function (k) { var c = document.getElementById('case-' + k); if (c) seen.observe(c); }); };
+    if (document.readyState === 'complete') watch(); else window.addEventListener('load', watch);
+  }
 
   /* ---------- 화면 넘기기 ---------- */
   var hit = $('screenHit'), heroT = $('heroEnterT');
@@ -44,6 +66,7 @@
       slides.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)', id: 'xf' });
     }
     [].forEach.call(slides.children, function (sl, j) { var hm = sl.querySelector('.home'); if (hm) hm.classList.toggle('is-active', j === cur); });
+    rows.forEach(function (li, j) { li.classList.toggle('on', j === cur); });
     document.dispatchEvent(new CustomEvent('stage:slide', { detail: { key: key, index: cur } }));
     if (W.preview) W.preview.play(key);
     var title = w.title || key;
@@ -65,6 +88,8 @@
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dragged = true; goTo(cur + (dx < 0 ? 1 : -1)); setTimeout(function () { dragged = false; }, 60); }
   });
   hit.addEventListener('click', function () { if (!dragged) enter(keys[cur]); });
+  /* 가운데 '눌러서 직접 써 보기'는 어느 장면이든(토크폴리오 칩 위라도) 바로 들어간다 */
+  var cta = $('screenCta'); if (cta) cta.addEventListener('click', function () { if (!dragged) enter(keys[cur]); });
   $('heroEnter').addEventListener('click', function (e) { e.preventDefault(); enter(keys[cur]); });
   /* 페이지 어디서든 data-enter 버튼으로 세계에 들어간다 (FOUNDER 등) */
   document.addEventListener('click', function (e) {
@@ -231,7 +256,8 @@
       a.onfinish = function () {
         if (open !== key) return;
         fin();
-        requestAnimationFrame(function () { a.cancel(); scene.style.transformOrigin = ''; });
+        /* 다 덮었으면 모니터는 세계 뒤로 물러난다(entering의 z-index 85가 남으면 세계 위에 모니터가 비친다) */
+        requestAnimationFrame(function () { a.cancel(); scene.style.transformOrigin = ''; html.classList.remove('entering'); });
       };
       return;
     }

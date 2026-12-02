@@ -29,7 +29,7 @@
 .home.talk .tkp-drop span{font-size:.7em;opacity:.75}
 .home.talk .tkp-photo{position:absolute;left:5%;top:8%;bottom:8%;aspect-ratio:720/497;margin:0;border-radius:calc(var(--u)*.008);overflow:hidden;box-shadow:0 calc(var(--u)*.012) calc(var(--u)*.03) -.01em rgba(0,0,0,.45)}
 .home.talk .tkp-photo img{display:block;width:100%;height:100%;object-fit:cover}
-.home.talk .tkp-call{position:absolute;right:4%;top:12%;width:41%;padding:calc(var(--u)*.014);border:1.5px solid #FF6B2B;border-radius:calc(var(--u)*.012);
+.home.talk .tkp-call{position:absolute;right:4%;top:6%;width:41%;padding:calc(var(--u)*.014);border:1.5px solid #FF6B2B;border-radius:calc(var(--u)*.012);
   background:rgba(253,253,252,.97);box-shadow:0 calc(var(--u)*.012) calc(var(--u)*.03) -.01em rgba(0,0,0,.4)}
 .home.talk .tkp-react{display:block;font-size:calc(var(--u)*.017);font-weight:700;color:#C8321C}
 .home.talk .tkp-q{margin:.3em 0 .55em;font-size:calc(var(--u)*.03);font-weight:780;letter-spacing:-.035em;line-height:1.2}
@@ -44,8 +44,16 @@
 .home.talk .tkp-slot::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--tg)}
 .home.talk .tkp-slot b{display:block;font-size:calc(var(--u)*.0165);font-weight:700;color:#6E6A73;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home.talk .tkp-slot p{margin:.35em 0 0;font-size:calc(var(--u)*.019);font-weight:650;line-height:1.3;color:#17161A}
-.home.talk .tkp-slot i{display:block;height:calc(var(--u)*.008);margin-top:calc(var(--u)*.009);border-radius:99px;background:rgba(23,22,26,.12)}
-.home.talk .tkp-slot i.s{width:60%;margin-top:calc(var(--u)*.006)}
+.home.talk .tkp-slot p.tkp-hint{color:#8C8893;font-weight:600}
+/* 질문 칩: 누르면 다른 예시 답으로 바뀐다 (talk.js) */
+.home.talk .tkp-chips{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin-top:.7em;padding-top:.6em;border-top:1px dashed rgba(255,107,43,.35);font-size:calc(var(--u)*.0155)}
+.home.talk .tkp-cue{flex-basis:100%;display:flex;align-items:center;gap:.4em;font-weight:700;color:#C8321C}
+.home.talk .tkp-cue::before{content:"";width:.55em;height:.55em;border-radius:50%;background:#FF6B2B;animation:tkpBeat 1.6s ease-in-out infinite}
+.home.talk .tkp-chip{padding:.3em .75em;border:1px solid rgba(23,22,26,.16);border-radius:99px;background:#fff;font-weight:650;color:#4D4A52;white-space:nowrap;transition:transform .18s cubic-bezier(.16,1,.3,1),background .18s,border-color .18s,color .18s}
+.home.talk .tkp-chip.on{border-color:#FF6B2B;background:linear-gradient(115deg,rgba(255,74,54,.14),rgba(255,160,74,.14));color:#C8321C}
+.home.talk .tkp-chip.hov{transform:translateY(-2px) scale(1.06);border-color:#FF6B2B;box-shadow:0 4px 10px -4px rgba(255,74,54,.6)}
+@keyframes tkpBeat{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+
 
 /* 0: 사진이 올라온다 */
 .home.talk[data-step="0"] .tkp-drop{animation:tkpDrop .9s ease both}
@@ -61,8 +69,7 @@
 /* 0~2: 네 칸은 비어 있고, 1~2에서는 첫 칸이 "여기로 들어가" 표시 */
 .home.talk:is([data-step="0"],[data-step="1"],[data-step="2"]) .tkp-slot{border:1.5px dashed rgba(23,22,26,.16);background:transparent}
 .home.talk:is([data-step="0"],[data-step="1"],[data-step="2"]) .tkp-slot::before,
-.home.talk:is([data-step="0"],[data-step="1"],[data-step="2"]) .tkp-slot p,
-.home.talk:is([data-step="0"],[data-step="1"],[data-step="2"]) .tkp-slot i{opacity:0}
+.home.talk:is([data-step="0"],[data-step="1"],[data-step="2"]) .tkp-slot p{opacity:0}
 .home.talk:is([data-step="1"],[data-step="2"]) .tkp-slot.s0{border:1.5px solid #FF6B2B;background:linear-gradient(115deg,rgba(255,74,54,.12),rgba(255,160,74,.12))}
 .home.talk:is([data-step="1"],[data-step="2"]) .tkp-slot.s0 b{color:#C8321C}
 /* 3: 칸이 하나씩 찬다 */
@@ -76,6 +83,21 @@
 @keyframes tkpType{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes tkpPress{50%{transform:scale(.92);filter:brightness(.9)}}
 @keyframes tkpFill{from{opacity:.25;transform:translateY(12%)}to{opacity:1;transform:none}}
+/* 화면 위에 마우스가 있을 때(.tk-live): 단계 재생을 덮고, talk.js가 답을 한 글자씩 친다 */
+.slide .home.talk.tk-live .tkp-drop{animation:none;opacity:0}
+.slide .home.talk.tk-live .tkp-photo,.slide .home.talk.tk-live .tkp-call,.slide .home.talk.tk-live .tkp-next{animation:none;opacity:1;transform:none}
+.slide .home.talk.tk-live .tkp-ph{opacity:0}
+.slide .home.talk.tk-live .tkp-type{animation:none;clip-path:none}
+.slide .home.talk.tk-live:not(.tk-done) .tkp-type::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:#FF6B2B;animation:tkpCaret .8s steps(1) infinite}
+.slide .home.talk.tk-live.tk-done .tkp-next{animation:tkpPress .4s both}
+.slide .home.talk.tk-live .tkp-slot{animation:none;opacity:1;transform:none;border:1px solid rgba(23,22,26,.09);background:#FDFDFC}
+.slide .home.talk.tk-live .tkp-slot::before,.slide .home.talk.tk-live .tkp-slot p{opacity:1}
+.slide .home.talk.tk-live .tkp-slot b{color:#6E6A73}
+.slide .home.talk.tk-live .tkp-slot.hot{border:1.5px solid #FF6B2B;background:linear-gradient(115deg,rgba(255,74,54,.12),rgba(255,160,74,.12))}
+.slide .home.talk.tk-live .tkp-slot.hot b{color:#C8321C}
+.slide .home.talk.tk-live:not(.tk-done) .tkp-slot.hot p{opacity:.35}
+.slide .home.talk.tk-live.tk-done .tkp-slot.hot p{animation:tkpFill .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes tkpCaret{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.home.talk *{animation:none!important}}
 
 /* ---------- 창 공통 ---------- */
@@ -85,6 +107,7 @@
 .tk-desk{font-family:var(--tk-sans);color:var(--tk-ink)}
 .tk-win .vwin-body{display:flex;flex-direction:column;min-height:0}
 .tk-desk button{font-family:inherit;cursor:pointer}
+.tk-lab{font:500 10.5px/1.3 var(--tk-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tk-mute)}
 
 /* ---------- 브라우저 창 (실제 앱 / sharefolio) ---------- */
 .tk-br{display:flex;flex-direction:column;flex:1;min-height:0;background:#fff}
@@ -93,6 +116,9 @@
 .tk-url-t{overflow:hidden;text-overflow:ellipsis}
 .tk-url-l{display:inline-flex;flex:none;width:12px;height:12px;color:var(--tk-mute)}.tk-url-l svg{width:12px;height:12px}
 .tk-url-go{flex:none;font-size:12.5px;color:var(--tk-ink);white-space:nowrap;text-underline-offset:3px}
+.tk-mode-c{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tk-mute);white-space:nowrap}
+.tk-mode-c b{font-weight:650;color:var(--tk-ink)}
+.tk-mode-c i{width:7px;height:7px;border-radius:50%;background:var(--tk-sig)}
 .tk-frame-w{position:relative;flex:1;min-height:0;background:#F7F7F5}
 .tk-frame{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:#F4F3F2;transform-origin:0 0}
 .tk-frame-w{overflow:hidden}
@@ -105,6 +131,8 @@
 .tk-gd{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:18px 18px 16px;overscroll-behavior:contain}
 .tk-gd-h{margin:0;font-size:20px;font-weight:750;letter-spacing:-.03em;line-height:1.25;word-break:keep-all}
 .tk-gd-p{margin:0;font-size:13.5px;line-height:1.6;color:var(--tk-ink2);word-break:keep-all}
+.tk-gd-fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.tk-gd-fig img{display:block;width:100%;height:auto;aspect-ratio:720/497;object-fit:cover;border-radius:6px;background:#3B4428}
 .tk-go{min-height:44px;padding:0 16px;border:0;border-radius:2px;background:var(--tk-ink);color:var(--tk-paper);font-size:14.5px;font-weight:650;letter-spacing:-.01em;transition:background .15s,transform .15s}
 .tk-go:hover:not(:disabled){background:var(--tk-sig);color:#0C0C0D}
 .tk-go:active:not(:disabled){transform:scale(.98)}
@@ -147,32 +175,51 @@
 .vd.compact .tk-sf .vwin-body{height:min(600px,calc(100svh - 170px));flex:none}
 .vd.compact .tk-guide .vwin-body{height:auto;flex:none}
 .vd.compact .tk-gd{overflow:visible;padding:14px}
+.vd.compact .tk-gd-fig{display:none}
 .vd.compact .tk-gd-s.now::before{left:-14px}
 .vd.compact .tk-dock{order:99;position:relative;left:auto;bottom:auto;transform:none;align-self:center;margin:16px auto 0;flex:none}
 .vd.compact .tk-dk-l{display:none}
+/* 좁으면 모드 설명을 주소창 아래 한 줄로 */
+@media (max-width:760px){.tk-desk .tk-url{flex-wrap:wrap;row-gap:6px}.tk-desk .tk-mode-c{order:3;flex-basis:100%;padding-left:4px;white-space:normal}}
 /* 낮은 화면: 앱이 쓸 높이를 늘린다 */
-@media (max-height:800px){.tk-desk .tk-gd{gap:10px;padding:14px 16px}.tk-desk .tk-gd-h{font-size:18px}}
+@media (max-height:800px){.tk-desk .tk-gd-fig{display:none}.tk-desk .tk-gd{gap:10px;padding:14px 16px}.tk-desk .tk-gd-h{font-size:18px}}
 @media (max-height:760px) and (min-width:761px){.tk-desk .tk-app .tk-url{display:none}}
 
 /* ---------- 케이스 viz (site-cases.js가 렌더하는 .case-talk 안) ---------- */
 .case-talk .tk-vz-l{font:500 11px/1.3 var(--tk-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute,var(--tk-mute))}
-.case-talk .tk-vz-k{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink-2,var(--tk-ink2))}
-/* 기준 폭 480px(data-base-w). 칸이 좁으면 W.fitMock이 비율째 줄이고, 그 도우미가 없을 때는 컨테이너 폭으로 한 줄 배치로 바꾼다 */
-.case-talk .tk-vz-ex{container-type:inline-size;font-family:var(--tk-sans);color:var(--ink)}
-.case-talk .tk-vz-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding:24px;background:var(--paper-2);border:1px solid var(--line)}
-@container (max-width:440px){.case-talk .tk-vz-in{grid-template-columns:minmax(0,1fr);padding:16px}}
+.case-talk .tk-vz-ex{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);align-items:center;gap:20px;padding:44px 28px 28px;
+  background:var(--paper-2);border:1px solid var(--line);font-family:var(--tk-sans);color:var(--ink)}
+.case-talk .tk-vz-tag{position:absolute;left:28px;top:16px}
 .case-talk .tk-vz-col{display:flex;flex-direction:column;gap:10px;min-width:0}
-.case-talk .tk-vz-shot img{display:block;width:100%;height:auto;aspect-ratio:720/497;border-radius:6px;margin-bottom:4px}
-.case-talk .tk-vz-q,.case-talk .tk-vz-a{margin:0;font-size:15px;line-height:1.45;word-break:keep-all}
-.case-talk .tk-vz-q{font-size:17px;font-weight:750;letter-spacing:-.02em}
-.case-talk .tk-vz-a{align-self:flex-end;max-width:100%;padding:8px 12px;border-radius:12px 4px 12px 12px;background:var(--ink);color:var(--paper)}
-.case-talk .tk-vz-doc{gap:0;padding:4px 16px;background:var(--paper);border:1px solid var(--line)}
-.case-talk .tk-vz-cell{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
-.case-talk .tk-vz-cell:first-child{border-top:0}
-.case-talk .tk-vz-cell.on .tk-vz-k{color:var(--ink)}
-.case-talk .tk-vz-s{margin:0;font-size:16px;font-weight:650;letter-spacing:-.02em;line-height:1.4;word-break:keep-all;background:linear-gradient(transparent 62%,rgba(255,77,0,.2) 62%);align-self:flex-start}
-.case-talk .tk-vz-sk{display:block;height:7px;width:100%;background:var(--line)}
-.case-talk .tk-vz-sk.s{width:56%;margin-top:-2px}
+.case-talk .tk-vz-shot{position:relative;padding:0;gap:0}
+.case-talk .tk-vz-shot img{display:block;width:100%;height:auto;border-radius:6px}
+.case-talk .tk-vz-call{position:absolute;right:-14px;bottom:-18px;width:min(78%,300px);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--paper);border:1.5px solid #FF6B2B;border-radius:12px;box-shadow:0 18px 36px -18px rgba(0,0,0,.45)}
+.case-talk .tk-vz-react{font-size:12px;font-weight:700;color:#C8321C}
+.case-talk .tk-vz-cell{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.case-talk .tk-vz-cell:first-child{border-top:0;padding-top:0}
+.case-talk .tk-vz-cell.on .tk-vz-l{color:var(--ink)}
+.case-talk .tk-vz-q,.case-talk .tk-vz-a{margin:0;max-width:92%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.45}
+.case-talk .tk-vz-q{max-width:none;padding:0;font-size:17px;font-weight:750;letter-spacing:-.02em}
+.case-talk .tk-vz-a{align-self:flex-end;background:var(--ink);color:var(--paper);border-top-right-radius:4px}
+.case-talk .tk-vz-arrow{width:100%;height:24px}
+.case-talk .tk-vz-doc{padding:16px 18px;background:var(--paper);border:1px solid var(--line)}
+.case-talk .tk-vz-s{margin:0;font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.4;background:linear-gradient(transparent 62%,rgba(255,77,0,.2) 62%);align-self:flex-start}
+.case-talk .tk-vz-sk{display:block;height:8px;width:100%;background:var(--line)}
+.case-talk .tk-vz-sk.s{width:56%;margin-top:-4px}
+/* 손에 반응하는 예시: 올리거나 누르면 다음 질문이 튀어나오고 답이 쳐진 뒤 칸에 들어간다 (talk.js) */
+.case-talk .tk-vz-ex{cursor:pointer}
+.case-talk .tk-vz-typing .tk-vz-a::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-.15em;background:currentColor;animation:tkVzCaret .8s steps(2) infinite}
+.case-talk .tk-vz-pop .tk-vz-call{animation:tkVzPop .45s cubic-bezier(.16,1,.3,1)}
+.case-talk .tk-vz-pop .tk-vz-cell.on .tk-vz-s{animation:tkVzFill .6s cubic-bezier(.16,1,.3,1)}
+.case-talk .tk-vz-cell{transition:background .3s}
+.case-talk .tk-vz-cell.on .tk-vz-l::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#FF6B2B;vertical-align:.1em}
+@keyframes tkVzCaret{50%{opacity:0}}
+@keyframes tkVzPop{0%{transform:translateY(6px) scale(.97)}}
+@keyframes tkVzFill{0%{opacity:0;transform:translateX(-8px)}}
+@media (prefers-reduced-motion:reduce){.case-talk .tk-vz-pop .tk-vz-call,.case-talk .tk-vz-pop .tk-vz-cell.on .tk-vz-s,.case-talk .tk-vz-typing .tk-vz-a::after{animation:none}}
+/* 안내 칩(shell의 .cf-cue, 목업 오른쪽 위)이 예시 캡션과 겹치지 않게 토크폴리오에서는 목업 아래 모서리로 내린다 */
+.case-talk .cf-cue{top:auto;bottom:-15px}
+.case-talk .cf-mock.touched .cf-cue{transform:translateY(6px)}
 
 .case-talk .tk-vz-rules{display:flex;flex-direction:column;border-top:1px solid var(--line-strong,var(--ink));font-family:var(--tk-sans);color:var(--ink)}
 .case-talk .tk-vz-rh{display:grid;grid-template-columns:minmax(180px,1fr) 2.2fr;gap:24px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -188,6 +235,14 @@
 
 
 
+/* 좁은 칸(케이스 2단의 목업 칸, 모바일)에서는 세로로 쌓는다. 화면 폭이 아니라 칸 폭 기준이라 글자가 눌려 꺾이지 않는다 */
+.case-talk .tk-vz-wrap{container-type:inline-size}
+@container (max-width:600px){
+  .case-talk .tk-vz-ex{grid-template-columns:minmax(0,1fr);padding:44px 18px 18px;gap:12px}
+  .case-talk .tk-vz-arrow{transform:rotate(90deg);width:56px;height:24px;margin:16px 0;justify-self:center}
+  .case-talk .tk-vz-tag{left:18px}
+  .case-talk .tk-vz-call{position:relative;right:auto;bottom:auto;width:auto;margin:-28px 12px 0}
+}
 @media (max-width:760px){
   .case-talk .tk-vz-rh{display:none}
   .case-talk .tk-vz-row{grid-template-columns:1fr;gap:8px}

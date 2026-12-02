@@ -1,7 +1,7 @@
 /* ================= 01 제비서 · 제비 ================= */
 
 /* ---------- 홈 미리보기 (V3): 장면 넷. SHELL이 data-step과 카메라를 바꾼다. 단위는 모니터 폭 --mw ---------- */
-.home.jebi{--u:calc(var(--mw,880px) / 100);--fs:calc(var(--mw,880px) * .024);--fs2:calc(var(--mw,880px) * .017);--strip:0px;
+.home.jebi{--u:calc(var(--mw,880px) / 100);--fs:max(12px,calc(var(--mw,880px) * .024));--fs2:max(11px,calc(var(--mw,880px) * .017));--strip:max(14px,calc(var(--mw,880px) * .026));
   background:radial-gradient(120% 90% at 85% 100%,#4A5460 0%,#2B3138 55%,#1F2428 100%);color:#DBDEE1;letter-spacing:-.01em}
 .home.jebi .pv-win{position:absolute;border-radius:calc(var(--u)*.8);overflow:hidden;box-shadow:0 calc(var(--u)*1.4) calc(var(--u)*3.6) calc(var(--u)*-1) rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.08);transition:opacity .4s var(--ease-out),filter .4s var(--ease-out)}
 .home.jebi .pv-bar{height:calc(var(--u)*3);display:flex;align-items:center;gap:calc(var(--u)*.7);padding:0 calc(var(--u)*1.2);background:#1F2023;color:#DCDDDE;font-size:var(--fs2);font-weight:600;white-space:nowrap}
@@ -70,11 +70,13 @@
 .jb-pin-ic svg{width:100%;height:100%}
 .jb-pin-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jb-dc .chipbtn{flex:none;height:32px;min-height:32px;padding:0 12px;border:1px solid #4E5058;border-radius:4px;background:transparent;color:#DBDEE1;font-size:13px;font-weight:500;box-shadow:none;transform:none;transition:background .15s,border-color .15s}
-.jb-dc .chipbtn:hover{background:#404249;border-color:#6D6F78}
+.jb-dc .chipbtn{cursor:pointer}
+.jb-dc .chipbtn:hover{background:#404249;border-color:#6D6F78;color:#fff}
+.jb-dc .jb-chip:active{background:#4E5058}
 .jb-dc .chipbtn.jb-brief{background:#5865F2;border-color:#5865F2;color:#fff}
 .jb-dc .chipbtn.jb-hist{margin-left:auto}
 .jb-dc .chipbtn.jb-brief:hover{background:#4752C4;border-color:#4752C4}
-.jb-log{flex:1;min-height:0;overflow:auto;padding:16px 0 8px;-webkit-mask-image:linear-gradient(transparent,#000 20px);mask-image:linear-gradient(transparent,#000 20px);display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#1A1B1E transparent}
+.jb-log{flex:1;min-height:0;overflow:auto;padding:16px 0 8px;-webkit-mask-image:linear-gradient(transparent 12px,#000 40px);mask-image:linear-gradient(transparent 12px,#000 40px);display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#1A1B1E transparent}
 .jb-m{display:flex;gap:16px;padding:2px 16px 2px 16px;margin-top:16px}
 .jb-m.grouped{margin-top:0;padding-left:72px}
 .jb-m:hover{background:rgba(2,2,2,.06)}
@@ -95,7 +97,7 @@
 .jb-e-f{display:block;margin-top:10px;color:#949BA4;font-size:12px}
 @keyframes jb-in{from{opacity:0;transform:translateY(4px)}}
 .jb-sugg{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px 10px}
-.jb-sugg-l{font-size:12px;color:#949BA4;margin-right:2px}
+.jb-sugg-l{flex-basis:100%;font-size:12px;color:#949BA4}
 .jb-in{flex:none;display:flex;align-items:center;gap:12px;margin:0 16px;padding:0 6px 0 14px;height:44px;background:#383A40;border-radius:8px}
 .jb-plus{width:24px;height:24px;flex:none}
 .jb-plus svg{width:100%;height:100%}
@@ -260,12 +262,12 @@
 .jb-desk.compact .jb-pinbar:before{display:none}
 .jb-desk.compact .jb-dc .chipbtn.jb-hist{margin-left:0;margin-right:auto}
 .jb-desk.compact .jb-pinbar{justify-content:flex-end;margin:10px 12px 0;height:52px}
+.jb-desk.compact .jb-pinbar:before{content:"PINNED";font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.08em;color:#949BA4;margin-right:auto}
 .jb-desk.compact .jb-m{gap:12px;padding:2px 12px}
 .jb-desk.compact .jb-m.grouped{padding-left:64px}
 .jb-desk.compact .jb-note{margin-left:64px;margin-right:12px}
 .jb-desk.compact .jb-div{margin-left:12px;margin-right:12px}
 .jb-desk.compact .jb-sugg{padding:8px 12px 10px}
-.jb-desk.compact .jb-sugg-l{display:none}
 .jb-desk.compact .jb-in{margin:0 12px}
 .jb-desk.compact .jb-dc .chipbtn{min-height:36px;height:auto;padding:6px 12px}
 .jb-desk.compact .gc-tool{gap:2px;padding:0 8px}
@@ -289,7 +291,7 @@
 .jb-desk:not(.compact).jb-short .jebi-pn .ro:nth-of-type(2){display:none}
 .jb-desk:not(.compact).jb-short .jb-sc-note{display:none}
 .jb-desk:not(.compact).jb-short .jb-sc{height:24px;padding:0 8px;font-size:11.5px}
-.jb-desk:not(.compact).jb-short .jb-sc-l{display:none}
+.jb-desk:not(.compact).jb-short .jb-sc-l{font-size:11.5px;margin-right:2px}
 
 /* ---------- 바탕화면을 덮는 새 캔버스: 클릭은 그대로 통과, 새 몸통만 jebi.js가 넘겨 준다 ---------- */
 .jb-sky{position:absolute;inset:0;z-index:5000;pointer-events:none;overflow:hidden}
@@ -302,22 +304,30 @@
 .jb-lab{margin:0}
 .jb-lab-stage{position:relative;height:clamp(300px,34vw,420px);border-radius:4px;overflow:hidden;isolation:isolate;
   background:radial-gradient(120% 100% at 80% 110%,#4A5460 0%,#2B3138 55%,#1C2024 100%)}
+/* 모눈은 뺐다(punch 17). 빈 곳을 누르면 간식이 떨어지므로 손가락 커서, 새 몸 위에서는 위젯 코드가 grab으로 바꾼다 */
+.jb-lab-stage .jb-cv{cursor:pointer}
+.jb-lab-stage:after{content:"";position:absolute;left:0;right:0;bottom:56px;height:1px;background:rgba(255,255,255,.16);pointer-events:none}
+.jb-lab-stage[data-jb-live=lab]:after,.jb-lab-stage[data-jb-live=direct]:after{bottom:auto;top:80%}
 .jb-lab-acts{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
 .jb-lab-acts .jb-act{flex-direction:row;gap:8px;min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px;color:#E8EAED}
 .jb-lab-acts .jb-act span{font-size:13px}
 .jb-lab-acts .jb-act:hover{background:rgba(255,255,255,.08);color:#fff}
 .jb-props .jb-lab-stage{height:clamp(320px,34vw,430px)}
-.jb-props .jb-lab-stage .jb-cv{inset:0 0 96px 0}
+.jb-props .jb-lab-stage .jb-cv{inset:0 0 96px 0;height:auto}
 .jb-props .jb-lab-stage:after{bottom:96px}
 .jb-props .jb-scenes{position:absolute;left:0;right:0;bottom:0;height:96px;align-content:center;padding:0 16px}
 .jb-props .jb-scenes .jb-sc{height:30px;font-size:13px}
+/* 그림 칸이 좁으면(케이스 2단의 옆 칸) 날짜 단추가 두세 줄로 접힌다: 새 캔버스를 그만큼 올린다 */
+.jb-props{container-type:inline-size}
+@container (max-width:700px){.jb-props .jb-lab-stage{height:430px}.jb-props .jb-lab-stage .jb-cv{inset:0 0 150px 0}.jb-props .jb-lab-stage:after{bottom:150px}.jb-props .jb-scenes{height:150px}}
 .jb-props .jb-sc-note{color:rgba(232,234,237,.75);font-size:13px}
 .jb-props-q{min-height:72px}
 .jb-props-n{margin:18px 0 0;max-width:62ch;font-size:16px;line-height:1.7;color:var(--ink-2,#2E2E31);word-break:keep-all}
 .jb-swatch{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;font-size:13px;color:var(--ink-2,#2E2E31);font-variant-numeric:tabular-nums}
 .jb-swatch span{display:inline-flex;align-items:center;gap:8px}
 .jb-swatch span:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(12,12,13,.25)}
-.jb-lab figcaption{margin:12px 0 0;color:var(--ink-2,#2E2E31);font-size:13px;line-height:1.5}
+.jb-lab figcaption{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin:12px 0 0;color:var(--ink-2,#2E2E31);font-size:13px;line-height:1.5}
+.jb-lab figcaption span+span{color:var(--mute,#6F6C66)}
 .jb-steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 0}
 .jb-steps li{padding:14px 16px 0 0;position:relative;border-top:1px solid var(--line-strong,#0C0C0D)}
 .jb-steps li:before{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;border-radius:50%;background:var(--ink,#0C0C0D)}
@@ -371,20 +381,26 @@
   .gc-ev.is-new,.gc-task.is-new,.jb-embed,.jebi-slip,.jebi-diary{animation:none}
 }
 
-/* 코치 1단계: 대화 끝 빈 칸(말풍선 자리), 빈 바탕화면을 누르면 지금 대상을 흔들어 알림 */
+/* 코치 1단계: 대화 끝 빈 칸(말풍선 자리). 말풍선 밖을 누르면 그 단계 말풍선을 접는다(테두리는 남김) */
 .jb-coachgap{flex:none;height:120px}
-.coach-tip.jb-nudge{animation:jbNudge .55s ease-in-out}
-.coach-ring.jb-nudge{animation:jbRing .7s ease-out}
-@keyframes jbNudge{20%{translate:0 -8px}45%{translate:0 0}70%{translate:0 -4px}100%{translate:0 0}}
-@keyframes jbRing{0%{box-shadow:0 0 0 2px var(--signal),0 0 0 6px rgba(255,77,0,.18)}40%{box-shadow:0 0 0 3px var(--signal),0 0 0 16px rgba(255,77,0,.35)}100%{box-shadow:0 0 0 2px var(--signal),0 0 0 6px rgba(255,77,0,.18)}}
-@media (prefers-reduced-motion:reduce){.coach-tip.jb-nudge{animation:none;outline:2px solid var(--signal)}.coach-ring.jb-nudge{animation:none}}
+.world.w-jebi .coach.jb-tipoff .coach-tip{opacity:0!important;pointer-events:none}
+
+/* 전체 체험판: 위 막대를 40px 한 줄로, 나가기는 무채색 고스트 단추(주황은 코치 테두리에만) */
+.world.w-jebi:has(.jb-desk) .world-bar{flex-basis:40px;height:40px}
+.world.w-jebi:has(.jb-desk) .world-bar button{min-height:32px}
+.world.w-jebi:has(.jb-desk) .world-bar .back-btn{height:30px;min-height:30px!important;padding:0 12px 0 10px;border:1px solid rgba(238,236,231,.24);background:transparent!important;color:var(--paper,#EEECE7)!important;font-size:13.5px!important;font-weight:600}
+.world.w-jebi:has(.jb-desk) .world-bar .back-btn:hover{background:rgba(238,236,231,.08)!important;border-color:rgba(238,236,231,.55)}
+.world.w-jebi:has(.jb-desk) .back-btn kbd{color:var(--d-mute,#9A978F);border-color:rgba(238,236,231,.22)}
+.world.w-jebi:has(.jb-desk) .info-btn{height:30px;min-height:30px!important}
+.world.w-jebi:has(.jb-desk) .wb-right:before{content:"체험판 · 실제 캘린더에는 쓰지 않아요";margin-right:10px;color:var(--d-mute,#9A978F);font-size:11.5px;white-space:nowrap}
+@media (max-width:900px){.world.w-jebi:has(.jb-desk) .wb-right:before{display:none}}
 
 /* ---------- 동작 디렉션 장: 원문 인용(글 칸) + 재생 무대(그림 칸) ---------- */
 .jb-dir{list-style:none;margin:28px 0;padding:0;display:grid;gap:26px}
 .jb-dir li{padding-top:16px;border-top:1px solid var(--line,rgba(12,12,13,.14))}
 .jb-dir time{display:block;font-family:var(--f-mono,monospace);font-size:12px;color:var(--mute,#6F6C66);font-variant-numeric:tabular-nums}
 .jb-dir blockquote{margin:6px 0 0;font-size:17px;line-height:1.65;font-weight:600;word-break:keep-all}
-.jb-dir blockquote:before{content:"C"}.jb-dir blockquote:after{content:"D"}
+.jb-dir blockquote:before{content:"\201C"}.jb-dir blockquote:after{content:"\201D"}
 .jb-dir p{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--ink-2,#2E2E31);word-break:keep-all}
 .jb-dir-play{margin-top:10px;padding:0;border:0;background:none;color:var(--ink,#0C0C0D);font:600 14px/1.4 var(--f-sans,Pretendard,sans-serif);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .jb-dir-play:hover{color:var(--signal,#FF4D00)}

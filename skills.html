@@ -19,15 +19,18 @@
 </head>
 <body class="skp">
 <a class="skip" href="#featured">본문으로</a>
+<div class="sk-grain" aria-hidden="true"></div>
 
 <header class="skh" id="skh">
   <a class="skh-id" href="index.html" aria-label="홍세민, 처음 화면으로"><img src="assets/brand/semin-logo.svg" alt="" width="26" height="24"><span>Skills</span></a>
   <nav class="skh-nav" aria-label="이 페이지 안에서 이동">
-    <a href="#featured" data-sec="featured">대표</a>
-    <a href="#b-work" data-sec="b-work">작업 방식</a>
-    <a href="#b-design" data-sec="b-design">디자인·발표</a>
-    <a href="#b-univ" data-sec="b-univ">대학봇</a>
-    <a href="#b-life" data-sec="b-life">생활 도구</a>
+    <i class="skh-pill" aria-hidden="true"></i>
+    <a href="#featured" data-sec="featured">Featured</a>
+    <a href="#drawer" data-sec="drawer">Folder</a>
+    <a href="#b-work" data-sec="b-work">Work</a>
+    <a href="#b-design" data-sec="b-design">Design</a>
+    <a href="#b-univ" data-sec="b-univ">Univ</a>
+    <a href="#b-life" data-sec="b-life">Life</a>
   </nav>
   <div class="skh-r">
     <a class="skh-back" href="index.html"><span aria-hidden="true">←</span> 처음 화면</a>
@@ -44,23 +47,41 @@
 
 <main>
 <section class="skx-hero" id="top" aria-labelledby="skH">
-  <h1 class="skx-title" id="skH">직접 쓴 스킬 <span id="skCount">36</span>개</h1>
-  <p class="skx-lede">스킬은 Claude Code에게 주는 작업 설명서입니다. 같은 일을 매번 설명하지 않게 써 두고, 카드 아래 따옴표 속 말을 하면 그 스킬이 켜집니다.</p>
+  <div class="skx-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="skx-kick"><span>Claude Code skills</span><i></i><span>직접 쓴 스킬 <b id="skCount">36</b>개</span></p>
+  <h1 class="skx-title" id="skH" lang="en">Skills I wrote<span class="dot">.</span></h1>
+  <p class="skx-lede">스킬은 Claude Code에게 주는 작업 설명서입니다. 같은 일을 매번 설명하지 않게 써 둡니다.</p>
   <div class="fan" id="fan" aria-label="스킬 카드">
     <!-- 카드는 js/skills.js가 그린다 -->
   </div>
-  <p class="skx-note">스킬 폴더 안 파일 <span data-k="files">245</span>개, SKILL.md 본문 <span data-k="lines">4,164</span>줄. 남이 만든 스킬은 넣지 않았습니다.</p>
+  <div class="skx-copy">
+    <p class="skx-ko">카드 아래 따옴표 속 문장을 Claude에게 그대로 말하면 그 스킬이 켜집니다. 여기에는 제가 직접 쓴 것만 모았습니다.</p>
+    <div class="skx-acts">
+      <a class="btn" href="#featured" data-mag>대표 스킬 보기 <span class="arr dn" aria-hidden="true">↓</span></a>
+      <a class="btn ghost" href="#drawer" data-mag>폴더 뒤져 보기 <span class="arr dn" aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <dl class="skx-stats" id="skStats">
+    <div><dt>직접 만든 스킬</dt><dd data-k="skills">36</dd></div>
+    <div><dt>스킬 폴더 안의 파일</dt><dd data-k="files">245</dd></div>
+    <div><dt>SKILL.md 본문 줄 수</dt><dd data-k="lines">4,164</dd></div>
+    <div><dt>묶음</dt><dd id="skBundles">4</dd></div>
+  </dl>
 </section>
 
 <section class="car-sec" id="featured" aria-labelledby="fH">
-  <div class="sk-wrap car-head">
-    <h2 class="h-l" id="fH">규모가 큰 다섯 개</h2>
-    <div class="car-ctl">
-      <p class="car-hint">끌거나 화살표로 넘기고, 카드를 누르면 단계가 펼쳐집니다.</p>
-      <div class="car-nav">
-        <span class="car-count"><b id="carNo">01</b> / <span id="carN">05</span></span>
-        <button type="button" id="carPrev" aria-label="이전 카드" data-mag><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button type="button" id="carNext" aria-label="다음 카드" data-mag><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="sk-wrap">
+    <div class="rh"><span class="mono">[01]</span><span class="mono">FEATURED</span><i></i><span>36개 중 5개</span></div>
+    <div class="car-head">
+      <h2 class="h-l" id="fH">규모가 큰 다섯 개</h2>
+      <div class="car-ctl">
+        <p class="car-hint">스크롤하면 흘러가고, 끌어서 넘길 수도 있습니다. 카드를 누르면 단계가 펼쳐집니다.</p>
+        <div class="car-nav">
+          <span class="car-count"><b id="carNo">01</b> / <span id="carN">05</span></span>
+          <span class="car-bar" aria-hidden="true"><i id="carBar"></i></span>
+          <button type="button" id="carPrev" aria-label="이전 카드" data-mag><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="carNext" aria-label="다음 카드" data-mag><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
       </div>
     </div>
   </div>
@@ -69,8 +90,36 @@
   </div>
 </section>
 
+<section class="rm-sec" id="drawer" aria-labelledby="rH">
+  <div class="sk-wrap">
+    <div class="rh"><span class="mono">[02]</span><span class="mono">FOLDER</span><i></i><span>36장 전부</span></div>
+    <div class="rm-head">
+      <h2 class="h-l" id="rH">폴더째로 뒤져 보세요</h2>
+      <p class="rm-hint" id="rmHint">커서로 훑으면 카드가 갈라지며 올라옵니다. 누르면 꺼내 읽고, 끌어서 책상에 던져 둘 수 있습니다.</p>
+    </div>
+  </div>
+  <div class="rm" id="rm">
+    <div class="rm-stage" id="rmStage">
+      <div class="rm-back" aria-hidden="true"></div>
+      <div class="rm-cards" id="rmCards"></div>
+      <div class="rm-front">
+        <div class="rm-front-l">
+          <p class="rm-n"><b id="rmN">36</b><span>장</span></p>
+          <div class="rm-tabs" id="rmTabs" role="group" aria-label="묶음 고르기"></div>
+        </div>
+        <div class="rm-acts">
+          <button type="button" class="rm-btn" id="rmShuffle" data-mag>섞기</button>
+          <button type="button" class="rm-btn" id="rmBack" data-mag disabled>다시 넣기</button>
+          <a class="rm-go" href="#b-work" aria-label="묶음별 설명으로" data-cursor="아래로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="fold-sec" id="folders" aria-labelledby="gH">
   <div class="sk-wrap">
+    <div class="rh"><span class="mono">[03]</span><span class="mono">BUNDLES</span><i></i><span>묶음 4개 · 스킬 36개</span></div>
     <h2 class="h-l" id="gH">네 묶음으로 나눠 두었습니다</h2>
   </div>
   <div id="bundles"></div>
