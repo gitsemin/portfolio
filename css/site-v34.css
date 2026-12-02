@@ -1,0 +1,624 @@
+/* ============================================================
+   v3.4 (docs/사이트/V34-PUNCH.md). site-v33.css 위에 얹는다.
+   A-51 두 줄 헤드라인이 주인공, 훅은 그 아래 둘째 줄 · A-52 조각 다섯 대각선 · A-46 한 장 스탠드(SVG)
+   A-36 무대 끝·종이 시트 경계 · A-50 짜잔 피날레 + 외곽선 복구 · A-43 스킬 카드 다섯 · B-17 그 밖에 카드 줄 · B-19 알약
+   ============================================================ */
+:root{
+  /* 히어로 본문 칸 폭(여백 안쪽) */
+  --cw:calc(min(100vw,var(--maxw)) - var(--margin) * 2);
+}
+
+/* ---------- A-51 히어로 제목: 두 줄, 화면을 가르는 크기 ---------- */
+.hero .h-xl{
+  --h1:min(clamp(64px,8.6vw,148px),calc(var(--cw) * .575 / 5.95),15.4vh);
+  font-size:var(--h1);line-height:1.08;letter-spacing:-.045em;font-weight:900;margin:0}
+.hero .h-xl .ln{display:block;white-space:nowrap}
+.h-xl .ch{font-variation-settings:"wght" var(--w,880)}
+.hero .h1-wrap{display:block;width:max-content;max-width:100%}
+/* 훅: h1 아래 둘째 위계, 한 줄 + 마이크 꺼짐 시계 칩 */
+.hero-hook{margin:clamp(30px,4.6vh,46px) 0 0;font-family:var(--f-disp);font-weight:700;font-size:clamp(20px,2.05vw,32px);letter-spacing:-.03em;line-height:1.2;color:var(--ink);white-space:nowrap;width:fit-content;max-width:100%}
+.hero-hook .hk-t,.hero-hook .hk-l3,.hero-hook .hk-l3 .hk-t{display:inline}
+.hero-hook .hk-l3{white-space:nowrap}
+.hero-hook .hk-t .sc{color:var(--signal)}
+.hero-hook .hk-clock{font-size:.86em;margin-left:.36em;vertical-align:.06em;padding:.1em .45em .1em .34em}
+.hero .lead-wrap{margin-top:clamp(14px,2.2vh,24px);max-width:min(25em,calc(var(--cw) * .38))}
+.hero .hero-cta{margin-top:clamp(18px,3vh,32px)}
+@media (min-width:900px){
+  .stage-pin .hero{grid-column:1/-1}
+  /* 모니터는 오른쪽 다섯 칸: 제목 일곱 칸과 겹치지 않는다 */
+  html.duo-on .duo{--mw:min(800px,calc(var(--cw) * 5 / 12 - 30px),calc((100svh - 72px - 92px - 150px) * 1.2))}
+  html.duo-on .duo-grid .scene{grid-column:8/-1}
+}
+@media (min-width:900px) and (max-height:760px){
+  .hero-hook{margin-top:30px}
+  .hero .lead-wrap{margin-top:12px}
+  .hero-lead{font-size:16px;line-height:1.55}
+  .hero .hero-cta{margin-top:16px}
+}
+@media (max-width:767px){
+  .hero .h-xl{--h1:min(clamp(44px,14.6vw,64px),calc((100vw - 32px) / 6.05));line-height:1.1}
+  .hero-hook{font-size:clamp(16px,4.6vw,19px);margin-top:16px;white-space:normal}
+  .hero-hook .hk-l3{white-space:nowrap}
+  .hero .lead-wrap{max-width:none}
+}
+
+/* 선택 상자·Semin 커서 (B-37): 상자는 제목 낱말만, 라벨은 상자 오른쪽 아래 바깥 */
+.hero .dt-cur span{margin:5px 0 0 -3px;padding:5px 9px}
+
+/* ---------- A-52 조각 다섯: 크기·자리는 site-hero.js placeToys ---------- */
+.t-arch img{filter:saturate(.85) brightness(.96) drop-shadow(0 22px 22px rgba(70,40,20,.2))}
+.t-cyl:after{left:8%;right:8%}
+.t-dome:after{bottom:-10%}
+.rig{transform:rotateY(-8deg) rotateX(3deg)}
+@media (max-width:767px){.scene{margin-top:40px}}
+
+/* ---------- A-46 받침: 알루미늄 한 장이 곡선으로 꺾여 발판이 된다(SVG 한 path + 두께 복제 + 접촉 그림자) ---------- */
+.stand{width:calc(var(--mw) * .28);margin-left:calc(var(--mw) * -.14);height:calc(var(--mw) * .42);top:calc(100% - var(--mw) * .22)}
+.stand-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.stand .stand-cast{position:absolute;left:-12%;right:-12%;top:auto;bottom:-5%;height:12%;border-radius:50%;background:rgba(20,16,12,.42);filter:blur(16px);transform:translateZ(-2px)}
+
+/* ---------- A-36·44 고정 무대: 단계 글은 행 안에서 화면 가운데쯤 붙어 있고, 끝은 종이 시트가 덮어 올라온다 ---------- */
+.tl-stick{display:contents}
+@media (min-width:900px){
+  html.duo-on .tl-row{min-height:70svh;display:block;border-top:0}
+  html.duo-on .tl-row:last-child{min-height:70svh;border-bottom:0}
+  html.duo-on .tl-stick{display:block;position:sticky;top:calc(50svh - 150px);padding:28px 0 36px;border-top:1px solid var(--d-line)}
+  html.duo-on .tools.dark{padding-bottom:calc(30svh + 64px)}
+  /* 무대 끝: 모니터는 흐려지지 않고 조금 작아지며 위로 빠진다 */
+  html.duo-on .duo-grid .scene{scale:calc(1 - .1 * var(--ex,0));translate:0 calc(var(--ex,0) * -40px);opacity:1}
+  /* 배경 이름 유령: 지금 단계 것만 아주 옅게 */
+  html.duo-on .tl-ghost{color:var(--d-fg);opacity:0!important;transition:opacity .5s}
+  html.duo-on .tl-row.on .tl-ghost{opacity:calc(.08 * (1 - var(--ex,0)))!important}
+}
+.tools.dark:after{content:none}
+.tl-en{font-size:clamp(56px,8.4vw,132px);line-height:.92;letter-spacing:-.035em}
+@media (max-width:767px){.tl-en{font-size:clamp(44px,12.4vw,64px)}}
+/* About 위 끝: 64px 둥근 종이 시트가 검은 무대 위로 올라탄다. 반구는 시트 안쪽 오른쪽 위 */
+.about{position:relative;z-index:8;margin-top:-64px;border-radius:64px 64px 0 0;background:var(--paper);box-shadow:0 -30px 60px -30px rgba(0,0,0,.5)}
+@media (max-width:767px){.about{margin-top:-32px;border-radius:32px 32px 0 0}}
+.ab-dome{position:absolute;right:calc(var(--margin) + 2%);top:clamp(-40px,-3vw,-20px);width:clamp(70px,7vw,120px);pointer-events:none;z-index:2}
+.ab-dome img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 18px rgba(70,40,20,.22))}
+.ab-dome:after{content:"";position:absolute;left:12%;right:12%;bottom:-8%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(50,36,24,.3),rgba(50,36,24,0));filter:blur(3px);z-index:-1}
+
+/* ---------- A-50 피날레: 두 화면. "짜잔." → 외곽선 문장 ---------- */
+.finale{display:block;min-height:0;padding:0 0 clamp(110px,16vh,180px);background:var(--d-bg)}
+.fin-a{position:relative;height:150svh}
+.fin-stick{position:sticky;top:0;height:100svh;display:grid;place-items:center;overflow:clip;
+  background:radial-gradient(70% 60% at 50% 58%,rgba(255,77,0,.2),transparent 70%)}
+.fin-tada{position:relative;z-index:2;margin:0;font-family:var(--f-disp);font-weight:900;font-size:clamp(160px,26vw,420px);letter-spacing:-.06em;line-height:.9;color:var(--d-fg);white-space:nowrap;
+  transform:scale(var(--ts,1.6));transform-origin:50% 55%;will-change:transform}
+.fin-tada em{font-style:normal;color:var(--signal)}
+.fin-toys{z-index:3}
+.finale .fin-toy{opacity:1;scale:1;transition:none}
+.fin-toy{left:auto;right:auto;top:auto;bottom:auto}
+.f-ring{width:clamp(130px,15vw,250px);left:calc(50% + 24vw);top:16%}
+.f-arch{width:clamp(110px,12vw,210px);left:calc(50% - 38vw);top:58%}
+.f-steps{width:clamp(96px,10vw,180px);left:calc(50% + 22vw);top:62%}
+.f-dome{width:clamp(80px,8vw,140px);left:calc(50% - 30vw);top:18%}
+.f-cyl{width:clamp(44px,4.2vw,74px);left:calc(50% + 4vw);top:12%}
+@media (max-width:767px){
+  .fin-a{height:130svh}
+  .fin-tada{font-size:clamp(110px,33vw,160px)}
+  .f-ring{width:96px;left:auto;right:6%;top:22%}
+  .f-dome{width:64px;left:8%;top:24%}
+  .f-arch{width:86px;left:6%;top:auto;bottom:22%}
+  .f-steps{width:74px;left:auto;right:8%;top:auto;bottom:24%}
+  .f-cyl{display:block;width:38px;left:46%;top:auto;bottom:18%}
+  .finale{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+.fin-in{padding-top:clamp(20px,6vh,60px)}
+.fin-h{max-width:min(1320px,90vw);font-size:clamp(56px,7.2vw,128px);line-height:1.06}
+/* 외곽선: 아래 겹 3px 선, 위 겹 바탕색 채움 → 바깥 1.5px만 남고 겹친 안쪽 윤곽은 덮인다 */
+.fin-out .fin-l,.fin-out .fin-l2{color:transparent;-webkit-text-stroke:3px #3a3a3a}
+.fin-cov{position:absolute;inset:0;pointer-events:none}
+.fin-cov .fin-l,.fin-cov .fin-l2{color:var(--d-bg);-webkit-text-stroke:0}
+.fin-lit{-webkit-mask-image:radial-gradient(circle 260px at var(--mx,-999px) var(--my,-999px),#000 35%,transparent);mask-image:radial-gradient(circle 260px at var(--mx,-999px) var(--my,-999px),#000 35%,transparent)}
+.fin-lit .fin-l,.fin-lit .fin-l2{color:var(--signal);-webkit-text-stroke:0}
+@media (max-width:767px){.fin-h{font-size:clamp(34px,10.4vw,48px)}.fin-out .fin-l,.fin-out .fin-l2{-webkit-text-stroke-width:2px}.fin-lit{-webkit-mask-image:radial-gradient(circle 140px at var(--mx,50%) var(--my,40%),#000 35%,transparent);mask-image:radial-gradient(circle 140px at var(--mx,50%) var(--my,40%),#000 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){.fin-tada{transform:none}.fin-a{height:100svh}}
+
+/* 푸터 WORKING INDEX: 같은 두 겹 외곽선 + 커서 빛 */
+.wordmark .wm-out{color:transparent;-webkit-text-stroke:2px #3a3a3a}
+.wordmark .wm-cov{color:var(--d-bg);-webkit-text-stroke:0}
+.wordmark .wm-lit{-webkit-mask-image:radial-gradient(circle 260px at var(--mx,-999px) var(--my,-999px),#000 35%,transparent);mask-image:radial-gradient(circle 260px at var(--mx,-999px) var(--my,-999px),#000 35%,transparent)}
+/* 무대 유령 이름도 같은 두 겹 외곽선(위 겹 = ::after 바탕색 채움) */
+html.duo-on .tl-ghost{color:transparent;-webkit-text-stroke:3px rgba(238,236,231,.9)}
+html.duo-on .tl-ghost:after{content:attr(data-t);position:absolute;left:0;top:0;color:var(--d-bg);-webkit-text-stroke:0}
+html.duo-on .tl-row.on .tl-ghost{opacity:calc(.16 * (1 - var(--ex,0)))!important}
+
+/* ---------- A-43·49 스킬 폴더: 타이포 카드 다섯 ---------- */
+@media (min-width:900px){.skl-head{grid-column:1/5}.skl-obj{grid-column:5/-1}}
+.skf.skf4{width:min(100%,880px);aspect-ratio:880/520;--cw4:clamp(150px,22.7%,200px);--st:clamp(110px,18%,158px)}
+.skf4 .skf-back{left:6%;right:6%;top:14%;bottom:10%}
+.skc{position:absolute;left:calc(50% - var(--cw4) / 2 + var(--o) * var(--st));top:6%;width:var(--cw4);aspect-ratio:200/268;box-sizing:border-box;padding:14px 16px 14px;display:flex;flex-direction:column;gap:8px;
+  font-style:normal;background:#fdfdfc;color:#17161a;border-radius:16px;box-shadow:0 20px 40px -20px rgba(12,12,13,.4),0 0 0 1px rgba(12,12,13,.07);
+  transform-origin:50% 100%;transition:transform .6s var(--ease-out);
+  transform:translateY(calc(var(--dy) + (1 - var(--rise,1)) * 40% - 36px * var(--hv))) rotate(calc(var(--a) * (.35 + .65 * var(--rise,1))))}
+.skc-md{font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;color:#6e6a73}
+.skc-nm{font-size:28px;font-weight:800;letter-spacing:-.04em;line-height:1.04;word-break:keep-all;overflow-wrap:normal}
+.skc-one{font-size:13px;line-height:1.45;color:#4d4a52;word-break:keep-all}
+.skc-f{margin-top:auto;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:#17161a}
+.skc-r .skc-nm,.skc-r .skc-md,.skc-r .skc-one,.skc-r .skc-f{text-align:right;align-self:flex-end}
+.skc-l .skc-nm,.skc-l .skc-one{max-width:calc(var(--st) - 26px)}
+.skc-r .skc-nm,.skc-r .skc-one{max-width:calc(var(--st) - 26px)}
+.skf4 .skf-front{left:2%;right:2%;height:38%;transform:translateY(calc(12px * var(--hv)))}
+.skf4 .skf-go{bottom:16%}
+@media (max-width:899px){.skf.skf4{--cw4:clamp(120px,30%,170px);--st:clamp(58px,17%,110px)}.skc-nm{font-size:clamp(18px,4.6vw,24px)}.skc-one{display:none}.skc{aspect-ratio:200/250}}
+@media (hover:none){.skf.skf4{--hv:.6}}
+@media (prefers-reduced-motion:reduce){.skc{transition:none}}
+.skc-l .skc-nm,.skc-r .skc-nm{font-size:25px}
+@media (min-width:900px){
+  .skl-head{display:contents}
+  .skl-head>*{grid-column:1/5}
+  .skl-head .h-en.doto{grid-column:1/-1;font-size:clamp(96px,9vw,160px);margin-bottom:0}
+  .skl-obj{grid-row:2/span 5;align-self:center}
+}
+@media (max-width:899px){
+  .skf.skf4{--cw4:min(122px,33%);--st:min(124px,34%);aspect-ratio:358/250}
+  .skc:first-child,.skc:last-child{display:none}
+  .skc{aspect-ratio:122/150;padding:10px 12px;gap:5px;border-radius:12px}
+  .skc-nm,.skc-l .skc-nm,.skc-r .skc-nm{font-size:18px;max-width:none}
+  .skc-md,.skc-f{font-size:9.5px}
+}
+.skc-r:last-child .skc-nm{font-size:22px;letter-spacing:-.05em}
+.skc-nm{overflow-wrap:anywhere}
+@media (min-width:900px){.skl-head>.btn{justify-self:start}}
+.skc-nm{overflow-wrap:normal}
+.skc-l .skc-nm,.skc-r .skc-nm{max-width:calc(var(--st) - 4px)}
+
+/* ---------- A-40·48 스케치 더미: 한 화면 높이에 뭉친 더미 ---------- */
+/* (더미 높이는 site-design.css 끝) */
+
+/* ---------- B-17 그 밖에: 가로로 끌리는 큰 카드 줄 ---------- */
+.ab-stats b{font-family:var(--f-dot);font-weight:900;font-variation-settings:"ROND" 40;letter-spacing:-.02em;font-size:clamp(52px,7vw,124px)}
+.ab-rail{position:relative;margin:clamp(24px,4vh,40px) calc(var(--margin) * -1) 0;padding:20px var(--margin) 8px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding:0 var(--margin)}
+.ab-rail::-webkit-scrollbar{display:none}
+.ab-rail.ab-drag{overflow:hidden;cursor:grab;scroll-snap-type:none;touch-action:pan-y}
+.ab-rail.grabbing{cursor:grabbing}
+.ab-track{list-style:none;margin:0;padding:0;display:flex;gap:24px;width:max-content;will-change:transform}
+.ab-c{flex:0 0 auto;width:360px;height:440px;scroll-snap-align:start}
+.ab-in{position:relative;box-sizing:border-box;height:100%;display:flex;flex-direction:column;gap:14px;padding:26px 26px 24px;border-radius:22px;background:#fbfaf7;color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 0 0 1px rgba(12,12,13,.07),0 30px 50px -34px rgba(12,12,13,.45);transition:transform .45s var(--ease-out),box-shadow .45s;user-select:none;-webkit-user-select:none}
+.ab-c:nth-child(odd) .ab-in{transform:rotate(-1.2deg)}.ab-c:nth-child(even) .ab-in{transform:rotate(1deg) translateY(10px)}
+.ab-c:hover .ab-in{transform:translateY(-10px) rotate(0);box-shadow:0 0 0 1px rgba(12,12,13,.08),0 44px 60px -34px rgba(12,12,13,.5)}
+.ab-no{font-family:var(--f-dot);font-weight:800;font-size:18px;color:var(--mute)}
+.ab-nm{font-size:40px;font-weight:800;letter-spacing:-.045em;line-height:1.06;word-break:keep-all}
+.ab-ln{font-size:16px;line-height:1.55;color:var(--ink-2);word-break:keep-all}
+.ab-st{margin-top:auto;display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;color:var(--ink-2)}
+.ab-st i{width:10px;height:10px;border-radius:50%;background:#9a978f}
+.ab-st.live i{background:#1fae5b;box-shadow:0 0 0 0 rgba(31,174,91,.6);animation:abLive 1.8s ease-in-out infinite}
+@keyframes abLive{50%{box-shadow:0 0 0 6px rgba(31,174,91,0)}}
+.ab-demo .ab-in{background:var(--ink);color:var(--paper)}
+.ab-demo .ab-no{color:var(--signal)}
+.ab-demo .ab-ln{color:var(--d-mute)}
+.ab-shot{position:relative;display:block;height:150px;border-radius:12px;overflow:hidden;background:#1b1b1d linear-gradient(135deg,#232326,#151517);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ab-shot:before{content:"올리면 데모가 켜집니다";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--d-mute)}
+.ab-shot iframe{position:absolute;left:0;top:0;width:1280px;height:600px;border:0;transform:scale(.24);transform-origin:0 0;pointer-events:none;background:#fff}
+.ab-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;background:var(--signal);color:var(--ink);font-size:15px;font-weight:750}
+.ab-demo:hover .ab-go{background:var(--paper)}
+.ab-hint{margin:16px 0 0;font-size:13.5px;color:var(--mute)}
+.ab-hint .hint-t{display:none}
+@media (max-width:767px),(hover:none){.ab-hint .hint-f{display:none}.ab-hint .hint-t{display:inline}}
+@media (max-width:767px){.ab-c{width:min(78vw,320px);height:400px}.ab-nm{font-size:32px}.ab-shot iframe{transform:scale(.2)}}
+@media (prefers-reduced-motion:reduce){.ab-st.live i{animation:none}.ab-in{transition:none}}
+
+/* ---------- B-19 고정 알약 ---------- */
+
+/* 16 '만져 보세요' 알약: 카드 안 맨 아래 자기 줄(캡션·카드 모서리와 겹치지 않는다) */
+@media (min-width:768px){.cf-mock{display:flex;flex-direction:column}.cf-mock>*{min-width:0}.cf-mock .cf-cue,.case-nyang .cf-mock .cf-cue,.case-talk .cf-mock .cf-cue{position:static;order:99;align-self:flex-end;margin-top:14px;top:auto;bottom:auto;left:auto;right:auto}}
+@media (max-width:767px){
+  html.pill-down .pill{translate:0 calc(100% + 24px);opacity:0;pointer-events:none}
+  .end{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+
+/* ---------- A-29 종이 그레인 ---------- */
+body:after{opacity:.07}
+html.duo-on .tl-ghost{position:relative;left:auto;top:auto;bottom:auto;display:block;z-index:0;margin:18px 0 0 -.04em;font-size:min(5.6vw,96px);line-height:1;transform:none;pointer-events:none}
+html.duo-on .tl-ghost:after{left:0;top:0}
+
+/* ============================================================
+   v3.4.1 셸 (V34 리뷰 1~20). 위 규칙보다 뒤에서 덮는다
+   ============================================================ */
+/* 12 리드: 거대한 제목 옆에서 버티게. 진한 잉크, 500 */
+.hero .hero-lead{font-size:clamp(17px,1.32vw,19px);font-weight:500;line-height:1.6;color:var(--ink);letter-spacing:-.018em}
+/* 12 풀이 칩: 봇·마이크·뽀모도로를 모르는 사람에게 한 줄로 */
+.hero-gloss{display:inline-flex;align-items:center;gap:10px;margin:14px 0 0;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(12,12,13,.06);box-shadow:inset 0 0 0 1px rgba(12,12,13,.08);
+  font-size:clamp(14px,1.02vw,15.5px);font-weight:600;letter-spacing:-.02em;line-height:1.35;color:var(--ink-2);max-width:100%}
+.hero-gloss .hg-k{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.82em;font-weight:700;letter-spacing:-.01em}
+.hero .lead-wrap{margin-top:clamp(14px,2vh,22px)}
+/* 12 두 번째 버튼: 밑줄 링크 → 보이는 알약 */
+.hero-link.hero-pill{display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 24px;border:1.5px solid var(--ink);border-radius:999px;background:rgba(238,236,231,.6);font-size:16px;font-weight:700;
+  transition:background .2s,color .2s,border-color .2s}
+.hero-link.hero-pill:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hero-link.hero-pill .arr{transition:transform .3s var(--ease-out)}
+.hero-link.hero-pill:hover .arr{transform:translateY(3px)}
+/* 19 훅: '마이크를 끕니다. [시계]'는 한 덩어리 */
+#heroHook{text-wrap:balance}
+.hero-hook .hk-l3{white-space:nowrap}
+@media (min-width:900px) and (max-height:760px){
+  .hero-gloss{margin-top:10px;font-size:13.5px}
+  .hero .hero-lead{font-size:16.5px;line-height:1.5}
+  .hero-link.hero-pill,.hero .btn.btn-sub{min-height:52px}
+}
+
+/* 2 조각: 링은 몸통만 잡힌다(구멍·바깥 모서리는 아래 재생 바를 그대로 누를 수 있게) */
+.t-ring{pointer-events:none}
+.t-ring .toy-hit{position:absolute;inset:0;z-index:1;pointer-events:auto;cursor:grab;
+  clip-path:polygon(evenodd,97% 50%,94.7% 64.5%,88% 77.6%,77.6% 88%,64.5% 94.7%,50% 97%,35.5% 94.7%,22.4% 88%,12% 77.6%,5.3% 64.5%,3% 50%,5.3% 35.5%,12% 22.4%,22.4% 12%,35.5% 5.3%,50% 3%,64.5% 5.3%,77.6% 12%,88% 22.4%,94.7% 35.5%,97% 50%,75% 52%,73.6% 61.9%,69.7% 70.8%,63.5% 77.9%,55.7% 82.4%,47% 84%,38.3% 82.4%,30.5% 77.9%,24.3% 70.8%,20.4% 61.9%,19% 52%,20.4% 42.1%,24.3% 33.2%,30.5% 26.1%,38.3% 21.6%,47% 20%,55.7% 21.6%,63.5% 26.1%,69.7% 33.2%,73.6% 42.1%,75% 52%,97% 50%)}
+.t-ring.drag .toy-hit{cursor:grabbing}
+@media (max-width:1100px) and (min-width:768px){.t-dome,.t-cyl{display:block}}
+.toy.off{display:none!important}
+/* 히어로 캡션은 모니터 오른쪽 끝에 맞춘 이름표(계단 아래). 무대에서도 같은 자리 */
+@media (min-width:768px){.stage-cap{left:50%;right:auto;width:var(--mw);margin-left:calc(var(--mw) / -2);text-align:right}.stage-cap .cap-line{padding:0;justify-content:flex-end;text-align:right}}
+
+/* 14 첫 0.9초: 버튼은 처음부터 제 색. 제목은 낱말 단위로 마스크에서 올라온다(transform만) */
+html.h-intro .h-xl .ch{animation:none}
+html.h-intro .hero .lead-wrap,html.h-intro .hero .hero-cta{animation:none}
+html.h-intro .hero .h-xl .wd{animation:wdIn .66s cubic-bezier(.16,1,.3,1) both}
+html.h-intro .hero .h-xl .ln:first-child .wd:nth-child(1){animation-delay:.02s}
+html.h-intro .hero .h-xl .ln:first-child .wd:nth-child(2){animation-delay:.07s}
+html.h-intro .hero .h-xl .ln:first-child .wd:nth-child(3){animation-delay:.12s}
+html.h-intro .hero .h-xl .ln:nth-child(2) .wd:nth-child(1){animation-delay:.16s}
+html.h-intro .hero .h-xl .ln:nth-child(2) .wd:nth-child(2){animation-delay:.21s}
+@keyframes wdIn{from{transform:translateY(108%)}to{transform:none}}
+html.h-intro .hero .lead-wrap,html.h-intro .hero-gloss{animation:upIn .55s cubic-bezier(.16,1,.3,1) both;animation-delay:.22s}
+@media (prefers-reduced-motion:reduce){html.h-intro .hero .h-xl .wd,html.h-intro .hero .lead-wrap,html.h-intro .hero-gloss{animation:none}}
+
+/* 3 모바일 첫 화면(390x844, 375x667): 티커·바코드까지 한 화면. 글 → 모니터(남는 높이만큼) → 바닥 */
+@media (max-width:767px){
+  .stage-pin{display:flex;flex-direction:column;height:auto;min-height:100svh;row-gap:0;padding-top:calc(var(--hdr) + 2px)}
+  .stage-pin>.hero{flex:0 0 auto}
+  .hero .h-xl{--h1:min(clamp(40px,13.2vw,60px),calc((100vw - 32px) / 6.05),8.2svh)}
+  .hero-hook{margin-top:10px;font-size:clamp(15.5px,4.4vw,18px)}
+  .hero-gloss{margin-top:8px;font-size:13px;padding:4px 12px 4px 4px;gap:8px}
+  .hero .lead-wrap{margin-top:10px}
+  .hero .hero-lead{font-size:15px;line-height:1.5}
+  .hero .hero-cta{margin-top:12px;flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:8px}
+  .hero-cta .btn.btn-sub{min-height:50px;padding:6px 14px;flex:1 1 auto}
+  .btn-sub small{font-size:11.5px}
+  .hero-link.hero-pill{min-height:50px;padding:0 14px;font-size:14px;flex:0 0 auto;white-space:nowrap}
+  .scene{flex:1 1 0;min-height:150px;height:auto;width:100%;margin:10px 0 6px;container-type:size;--capH:44px}
+  .scene>*{--mw:min(100cqw,calc((100cqh - 34px - var(--capH)) / .87))}
+  .rig{top:0}
+  .stage-cap{top:auto;bottom:0}
+  .hero-foot{margin-top:auto;flex:0 0 auto}
+  .barcode{margin-bottom:6px}
+}
+@media (max-width:767px) and (max-height:799px){
+  .scene{--capH:0px}
+  .stage-cap{display:none}
+  .hero-gloss .hg-k{display:none}
+  .hero .hero-lead{font-size:14.5px;line-height:1.48}
+}
+@media (max-width:767px) and (max-height:700px){
+  .hero-gloss{display:none}
+}
+@media (max-width:767px){
+  .pl-cells{flex:0 1 auto;min-width:0;gap:4px}
+  .pl-cells button{width:clamp(12px,calc(var(--mw) * .075),26px)}
+  .pl-num{min-width:0}
+}
+
+/* ---------- 4·5·15 TOOLS 고정 무대 v2: 목록 하나가 통째로 붙고(행마다 따로 붙지 않는다), 모니터와 같은 지점에서 같이 떨어진다 ---------- */
+.tl-pin,.tl-stage{display:contents}
+.tl-wm{display:none}
+.tl-cue{display:none}
+/* 15 제목은 1440에서 두 줄: 01의 이름·버튼이 이 섹션 첫 화면에 들어온다 */
+/* A-47: 반 칸 상한 없이 무대 위 전체 폭 레터링. 첫 화면 확보는 무대 위 여백을 줄여서 한다 */
+.tl-en{font-size:clamp(44px,7vw,120px);line-height:.92}
+/* 세 줄(Tools I build / and live / with.)로 끊고, 가장 긴 줄(7.3em)이 옆 고정 모니터에 닿지 않는 데서만 멈춘다(1440 = 7vw 그대로) */
+@media (min-width:900px){.tl-en{font-size:min(clamp(44px,7vw,120px),calc((min(100vw,var(--maxw)) - var(--margin) * 2) * .076))}}
+@media (max-width:767px){.tl-en{font-size:clamp(44px,12.4vw,64px)}}
+html.duo-on .tools .tl-head>.tl-en{max-width:none}
+@media (min-width:900px){
+  html.duo-on .tools.dark{padding-bottom:0}
+  html.duo-on .tools .tl-head{padding-bottom:0;margin-bottom:0}
+  html.duo-on .tl-pin{display:block;position:relative;height:calc(var(--sv) + var(--sv) * .72 * 4);--sv:min(max(100svh,640px),1200px)}
+  html.duo-on .tl-stage{position:sticky;top:0;height:var(--sv);display:flex;flex-direction:column;max-width:var(--maxw);margin:0 auto;padding:calc(var(--hdr) + 24px) var(--margin) 28px;box-sizing:border-box}
+  html.duo-on .tl-rows{position:relative;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0;margin:0;padding:0 0 0 34px;max-width:none;
+    width:calc((100% - var(--gutter) * 11) * 5 / 12 + var(--gutter) * 4)}
+  /* 레일: 네 눈금, 지금 행까지 주황으로 차오른다 */
+  html.duo-on .tl-rows:before{content:"";position:absolute;left:6px;top:var(--r0,0px);bottom:var(--r1,0px);width:2px;border-radius:2px;background:rgba(238,236,231,.16)}
+  html.duo-on .tl-rows:after{content:"";position:absolute;left:6px;top:var(--r0,0px);width:2px;height:var(--rail,0px);border-radius:2px;background:var(--signal);transition:height .25s linear}
+  html.duo-on .tl-row{width:auto;min-height:0;display:block;border:0;border-top:1px solid var(--d-line);padding:14px 0 14px;opacity:.5;transition:opacity .35s,transform .35s var(--ease-out);isolation:auto}
+  html.duo-on .tl-row:last-child{min-height:0;border-bottom:1px solid var(--d-line)}
+  html.duo-on .tl-row:before{content:"";position:absolute;left:-34px;top:20px;width:14px;height:14px;margin-left:0;border-radius:50%;background:var(--d-bg);box-shadow:inset 0 0 0 2px rgba(238,236,231,.35);z-index:1;transition:box-shadow .3s,background .3s}
+  html.duo-on .tl-row.on:before,html.duo-on .tl-row.past-on:before{background:var(--signal);box-shadow:0 0 0 4px rgba(255,77,0,.18)}
+  html.duo-on .tl-row:not(.on):hover{opacity:.82;transform:translateY(-3px)}
+  html.duo-on .tl-row.on{opacity:1}
+  html.duo-on .tl-stick{position:static;display:block;padding:0;border:0;top:auto}
+  html.duo-on .tl-line{display:flex;align-items:baseline;gap:14px;padding:0;overflow:visible}
+  html.duo-on .tl-no{position:static;display:inline-block;margin:0;font-size:16px;color:rgba(238,236,231,.6)}
+  html.duo-on .tl-row.on .tl-no{color:var(--signal)}
+  html.duo-on .tl-name span{font-size:clamp(24px,2.1vw,32px);line-height:1.12;transition:font-size .45s var(--ease-out)}
+  html.duo-on .tl-row.on .tl-name span{font-size:clamp(36px,3.7vw,60px)}
+  html.duo-on .tl-out{opacity:1}
+  html.duo-on .tl-foot{display:block;opacity:1;padding:0;grid-template-rows:none}
+  html.duo-on .tl-foot>.tl-fin{display:block;overflow:visible}
+  html.duo-on .tl-def{margin:6px 0 0 30px;max-width:30em;font-size:15px;line-height:1.5;color:var(--d-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.duo-on .tl-row.on .tl-def{margin:12px 0 0;white-space:normal;font-size:clamp(16px,1.3vw,19px);text-wrap:pretty}
+  html.duo-on .tl-acts{display:grid;grid-template-rows:0fr;align-items:stretch;margin:0;transition:grid-template-rows .45s var(--ease-out)}
+  html.duo-on .tl-acts-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px;overflow:hidden;min-height:0;padding:0 2px}
+  html.duo-on .tl-row.on .tl-acts{grid-template-rows:1fr}
+  html.duo-on .tl-row.on .tl-acts-in{padding:16px 2px 4px}
+  html.duo-on .tl-cue{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:13.5px;font-weight:600;color:var(--d-mute);transition:opacity .5s}
+  html.duo-on .tl-cue i{font-style:normal;display:inline-block;animation:cueBob 1.4s ease-in-out infinite}
+  @keyframes cueBob{50%{transform:translateY(4px)}}
+  html.tl-moved .tl-cue{opacity:0}
+  /* 1: 캐릭터는 글 칸 밖, 목록과 모니터 사이 거터에 선다(글과 겹치지 않는다). 겹치면 site-tools.js가 .flip(번호 위)으로 돌린다 */
+  html.duo-on .tl-name,html.duo-on .tl-def,html.duo-on .tl-acts{max-width:100%}
+  html.duo-on .tl-char img{max-width:none}
+  html.duo-on .tl-char{width:max-content;left:calc(100% + 12px);right:auto;top:0;bottom:auto;max-width:calc(var(--gut,220px) - 24px);transform:translateY(20px) scale(.6);transform-origin:0 100%}
+  html.duo-on .tl-char.flip{left:0;top:auto;bottom:100%}
+  html.duo-on .tl-char .say{max-width:calc(var(--gut,220px) - 24px);white-space:normal;word-break:keep-all;width:max-content}
+  html.duo-on .tl-char.c-dog{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px}
+  html.duo-on .tl-char.c-dog .say{position:static;left:auto;right:auto;bottom:auto}
+  html.duo-on .tl-row.on .tl-char{transform:none}
+  html.duo-on .tl-ghost{display:none!important}
+  /* 워터마크: 칸 오른쪽 아래 기준선에 붙은 큰 이름 + 작은 01 / 04. 버튼·캡션과 다른 줄(무대 맨 아래 띠) */
+  html.duo-on .tl-wm{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto;width:calc((100% - var(--gutter) * 11) * 5 / 12 + var(--gutter) * 4);margin-top:14px;pointer-events:none;line-height:1}
+  html.duo-on .tl-wm-n{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--d-mute);margin-bottom:6px}
+  html.duo-on .tl-wm-n b{color:var(--signal);font-weight:700}
+  html.duo-on .tl-wm-t{font-family:var(--f-disp);font-weight:900;letter-spacing:-.05em;white-space:nowrap;color:rgba(238,236,231,.075);
+    font-size:min(calc((min(100vw,var(--maxw)) - var(--margin) * 2) * .4 / var(--n,4)),min(12vh,120px));transition:opacity .4s}
+  /* 끝: 떨어지기 직전 20vh 동안 모니터가 조금 작아지며 옅어진다. 목록은 그대로(제목·버튼이 한 덩어리로 같이 올라간다) */
+  html.duo-on .duo-grid .scene{scale:calc(1 - .1 * var(--ex,0));translate:0 calc(var(--ex,0) * -24px);opacity:calc(1 - .55 * var(--ex,0))}
+  html.duo-on .tools.dark:after{content:none}
+}
+@media (min-width:900px) and (max-height:780px){
+  html.duo-on .tl-row{padding:10px 0}
+  html.duo-on .tl-row.on .tl-name span{font-size:clamp(32px,3.2vw,48px)}
+  html.duo-on .tl-def{font-size:14px}
+  html.duo-on .tl-wm-t{font-size:min(calc((min(100vw,var(--maxw)) - var(--margin) * 2) * .4 / var(--n,4)),9vh)}
+}
+
+/* ---------- 6 받침: 스튜디오 디스플레이 옆모습. 12° 뒤로 누운 두꺼운 알루미늄 판이 앞으로 꺾여 L자 발이 된다. 정수 px 크기 ---------- */
+.stand{--sn:round(calc(var(--mw) * .14),1px);width:calc(var(--sn) * 2);height:calc(var(--sn) * 3);margin-left:calc(var(--sn) * -1);top:round(calc(100% - var(--mw) * .22),1px)}
+.stand-svg{shape-rendering:geometricPrecision}
+.stand .stand-cast{left:0;right:12%;bottom:0;height:8%;background:radial-gradient(closest-side,rgba(20,16,12,.55),rgba(20,16,12,0));filter:blur(5px)}
+
+/* ---------- 7 피날레 문장: 스포트라이트 없이도 읽힌다. 외곽선 밝게, 자간 덜 조이고, 줄 간격 ---------- */
+.fin-h,.fin-h .fin-t{letter-spacing:-.01em;line-height:1.14}
+.fin-out .fin-l,.fin-out .fin-l2{-webkit-text-stroke-color:rgba(238,236,231,.55)}
+@media (max-width:767px){.fin-h,.fin-h .fin-t{line-height:1.2}}
+/* 커서 빛이 없는 환경(터치·모션 줄이기)에서는 채운 글자를 그대로 */
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){
+  .fin-cov .fin-l,.fin-cov .fin-l2{color:var(--d-fg)}
+  .fin-lit{display:none}
+}
+
+/* ---------- 8 홈 스킬 폴더: 서리 앞판은 카드 높이의 28% 입술만, 탭에 SKILLS 36. 카드 사이 간격 넓혀 설명·files 줄이 안 가린다 ---------- */
+.skl-count{display:inline-flex;align-items:center;justify-content:center;vertical-align:.62em;margin-left:.18em;min-width:2.2em;height:1.5em;padding:0 .5em;border-radius:999px;background:var(--ink);color:var(--paper);
+  font-family:var(--f-mono);font-size:max(14px,.16em);font-weight:700;letter-spacing:.02em;line-height:1}
+.skf-title{display:none}
+.skf-swipe{display:none}
+.skf.skf4{aspect-ratio:auto;--cw4:clamp(140px,calc(min(100vw,var(--maxw)) * .125),180px);--st:calc(var(--cw4) * .95);--ch4:calc(var(--cw4) * 1.34);height:calc(var(--ch4) + 86px)}
+.skf4 .skc{top:30px;aspect-ratio:auto;height:var(--ch4)}
+.skf4 .skf-back{left:4%;right:4%;top:64px;bottom:0;border-radius:22px}
+.skf4 .skf-back:before{content:none}
+.skf-tab{position:absolute;left:24px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 8px 0 16px;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(12,12,13,.08);
+  font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--ink-2)}
+.skf-tab b{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12px;letter-spacing:0}
+.skf4 .skf-front{left:1%;right:1%;bottom:0;height:calc(var(--ch4) * .28 + 26px);border-radius:18px;transform:translateY(calc(10px * var(--hv)))}
+.skf4 .skf-go{bottom:50%;transform:translateY(50%)}
+.skf:hover .skf-go,.skf:focus-visible .skf-go{transform:translateY(50%) rotate(45deg)}
+.skc-l .skc-nm,.skc-r .skc-nm,.skc-l .skc-one,.skc-r .skc-one{max-width:calc(var(--st) - 18px)}
+.skc-l .skc-nm,.skc-r .skc-nm{font-size:22px}
+.skc-r:last-child .skc-nm{font-size:21px}
+/* 올리거나 초점이 간 카드는 맨 위로 */
+@media (hover:hover){.skf4 .skc:hover{z-index:9!important;transform:translateY(calc(var(--dy) - 36px * var(--hv) - 14px)) rotate(calc(var(--a) * .5))}}
+.skf4 .skc{transition:transform .5s var(--ease-out)}
+@media (min-width:768px) and (max-width:899px){.skf.skf4{--cw4:clamp(120px,19vw,160px)}}
+/* 모바일: 부채 대신 끌어 넘기는 카드 줄(옆 장이 살짝 보인다) */
+@media (max-width:767px){
+  .skl-obj{min-width:0}
+  .skf.skf4{height:auto;width:100vw;max-width:100vw;margin:0 calc(var(--margin) * -1)}
+  .skf4 .skf-cards{width:100%;box-sizing:border-box}
+  .skf4 .skf-back{display:none}
+  .skf4 .skf-cards{position:relative;inset:auto;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px var(--margin) 74px;scroll-padding:0 var(--margin);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .skf4 .skf-cards::-webkit-scrollbar{display:none}
+  .skf4 .skc,.skc:first-child,.skc:last-child{display:flex;position:relative;left:auto;top:auto;flex:0 0 min(64vw,240px);height:auto;aspect-ratio:200/236;scroll-snap-align:start;transform:rotate(calc(var(--a) * .12));padding:14px 16px}
+  .skf4 .skc .skc-nm,.skf4 .skc-l .skc-nm,.skf4 .skc-r .skc-nm,.skf4 .skc-r:last-child .skc-nm{font-size:22px;max-width:none;text-align:left;align-self:flex-start}
+  .skf4 .skc .skc-one{display:block;max-width:none;text-align:left;align-self:flex-start;font-size:13px}
+  .skf4 .skc-r .skc-md,.skf4 .skc-r .skc-f{text-align:left;align-self:flex-start}
+  .skf4 .skf-front{left:var(--margin);right:var(--margin);height:64px;bottom:0;transform:none}
+  .skf4 .skf-go{width:44px;font-size:18px}
+  .skf-swipe{display:block;margin:10px 0 0;font-size:13.5px;color:var(--mute);text-align:center}
+  .skl-count{font-size:13px}
+}
+/* files 줄은 설명 바로 아래: 카드 아래 28%는 서리 입술 몫 */
+.skf4 .skc-f{margin-top:4px}
+@media (max-width:767px){.skf4 .skc-f{margin-top:auto}}
+
+/* ---------- 9 그 밖에: 카드마다 정지 포스터(카드 자기 글에서 뽑은 타이포). 데모 카드는 올리기·초점·누르기에 실제 데모가 포스터 위로 ---------- */
+.ab-in .ab-shot{flex:0 0 auto}
+.ab-shot:before{content:none}
+.ab-pos{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;height:150px;box-sizing:border-box;padding:16px 18px;border-radius:12px;overflow:hidden;
+  background:var(--paper-2);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(12,12,13,.06)}
+.ab-shot .ab-pos{height:100%;border-radius:0;box-shadow:none}
+.ab-pos b{font-family:var(--f-dot);font-variation-settings:"ROND" 40;font-weight:900;font-size:58px;line-height:.92;letter-spacing:-.02em}
+.ab-pos i{font-style:normal;font-size:13.5px;font-weight:650;color:var(--ink-2);letter-spacing:-.01em}
+.ab-pos:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,77,0,.28),rgba(255,77,0,0))}
+.pz-cook{background:linear-gradient(135deg,#FF4D00,#FF8A3D);color:var(--ink)}
+.pz-cook b{font-family:var(--f-disp);font-weight:900;font-size:40px;letter-spacing:-.05em;line-height:.95}
+.pz-cook i{color:rgba(12,12,13,.72)}
+.pz-cook:after{content:none}
+.pz-cur{background:#1b1b1d;color:var(--d-fg);justify-content:space-between}
+.pz-cur b{font-family:var(--f-disp);font-weight:900;font-size:36px;letter-spacing:-.04em}
+.pz-fly b{color:var(--signal)}
+.ab-badge{position:absolute;right:12px;top:12px;z-index:3;padding:5px 10px;border-radius:999px;background:var(--ink);color:var(--paper);font-style:normal;font-size:12px;font-weight:750;letter-spacing:.01em;transition:opacity .3s}
+.ab-shot iframe{z-index:2;opacity:0;transition:opacity .35s}
+.ab-shot.live iframe{opacity:1}
+.ab-shot.live .ab-badge{opacity:0}
+/* 줄 아래 빈 띠 없애기: 섹션 아래 여백만 */
+.idx{padding-bottom:clamp(40px,6vh,72px)}
+.ab-rail{padding-bottom:4px}
+.ab-c{height:auto;min-height:440px}
+@media (max-width:767px){.ab-c{min-height:400px}.ab-pos{height:124px}.ab-pos b{font-size:48px}.pz-cook b{font-size:34px}}
+
+/* ---------- 10 화면 밖 섹션은 그리기를 미룬다(높이는 기억) ---------- */
+#design{content-visibility:auto;contain-intrinsic-size:auto 3500px}
+#founder{content-visibility:auto;contain-intrinsic-size:auto 1400px}
+#skills{content-visibility:auto;contain-intrinsic-size:auto 700px}
+@media (max-width:767px){#design{contain-intrinsic-size:auto 4850px}#founder{contain-intrinsic-size:auto 1800px}#skills{contain-intrinsic-size:auto 1050px}}
+
+/* ---------- 11 알약 진행 막대 + 지금 섹션 이름 ---------- */
+.pill-bar{position:absolute;left:20px;right:20px;bottom:-7px;height:3px;border-radius:3px;background:rgba(12,12,13,.12);overflow:hidden;pointer-events:none}
+.pill-bar i{position:absolute;inset:0;background:var(--signal);transform-origin:0 50%;transform:scaleX(var(--pp,0));border-radius:3px}
+.pill-now{position:absolute;right:14px;top:calc(100% + 12px);padding:3px 9px;border-radius:999px;background:rgba(12,12,13,.86);color:var(--d-fg);font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;white-space:nowrap;
+  opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s;pointer-events:none}
+.pill.moving .pill-now{opacity:1;transform:none}
+.pill.inv .pill-bar{background:rgba(238,236,231,.16)}
+/* v3.4 QA 4: 칩은 움직이는 동안만, 꽉 찬 잉크/종이 바탕이라 아래 글과 섞여 읽히지 않는다 */
+.pill-now{background:var(--ink);color:var(--paper);box-shadow:0 0 0 1px var(--paper),0 6px 16px -6px rgba(0,0,0,.4)}
+.pill.inv .pill-now{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 6px 16px -6px rgba(0,0,0,.6)}
+.pill:not(.moving) .pill-now,.pill-now:empty{opacity:0!important}
+@media (max-width:767px){.pill-bar{top:-7px;bottom:auto;left:24px;right:24px}.pill-now{top:auto;bottom:calc(100% + 12px);right:10px}}
+@media (prefers-reduced-motion:reduce){.pill-now{transition:none}}
+/* 11 디자인 큰 글자 쓸림 */
+#design .rv-wait{clip-path:inset(-10% 100% -10% 0)}
+#design .rv-wait.rv-in{clip-path:inset(-10% -2% -10% 0);transition:clip-path .4s cubic-bezier(.65,0,.35,1)}
+#design .h-l.rv-wait.rv-in{transition-delay:.08s}
+
+/* ---------- 17 알약: 어두운 섹션 위에서는 더 진한 바탕 + 1px 밝은 테두리. 앵커로 뛰면 제목이 알약 밑에 깔리지 않게 ---------- */
+.pill.inv{background:rgba(12,12,13,.92);color:var(--d-fg);box-shadow:0 0 0 1px rgba(238,236,231,.3),0 14px 30px -12px rgba(0,0,0,.7)}
+.pill.inv a:not(.on):hover{background:rgba(238,236,231,.12)}
+.pill.inv a.on{color:var(--ink)}
+.pill.inv .pill-ring circle{stroke:rgba(238,236,231,.22)}
+
+.case-nyang .cf-mock .cf-cue{margin-top:36px}
+
+/* v3.4 QA 5: 데모 없는 카드는 순수 타이포(큰 번호 · 이름 · 한 줄 · 상태 점). 그림은 실제 데모가 있는 카드에만, 올리면 실제 데모 iframe */
+.ab-c:not(.ab-demo) .ab-no{font-size:clamp(88px,8vw,120px);line-height:.82;font-weight:900;letter-spacing:-.04em;color:var(--signal);margin-bottom:auto}
+.ab-c:not(.ab-demo) .ab-st{margin-top:6px}
+.ab-wait{position:absolute;inset:0;display:grid;place-items:center;padding:0 24px;text-align:center;font-size:13.5px;font-weight:600;color:var(--d-mute)}
+.ab-shot.live .ab-wait{opacity:0}
+@media (max-width:767px){.ab-c:not(.ab-demo) .ab-no{font-size:76px}}
+
+/* v3.4 QA 7: 모니터가 눌린다는 힌트. 베젤 왼쪽 위 모서리에 걸친 알약(화면 글자 밖), 맥동, 올리면 모니터가 살짝 들린다 */
+.mon-tap{position:absolute;left:clamp(14px,4%,32px);bottom:calc(100% - var(--bz) - 1.5px);z-index:12;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px 0 10px;border:0;border-radius:999px;
+  background:var(--signal);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;box-shadow:0 8px 18px -8px rgba(255,77,0,.7);transition:opacity .3s,transform .3s var(--ease-out)}
+.mon-tap i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.mon-tap i:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ink);opacity:0;animation:monTap 1.6s ease-out infinite}
+.mon-tap{animation:monTapB 1.6s ease-in-out infinite}
+@keyframes monTap{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+@keyframes monTapB{0%,100%{box-shadow:0 8px 18px -8px rgba(255,77,0,.7),0 0 0 0 rgba(255,77,0,.45)}60%{box-shadow:0 8px 18px -8px rgba(255,77,0,.7),0 0 0 10px rgba(255,77,0,0)}}
+.mon-tap .hint-t{display:none}
+@media (hover:none),(pointer:coarse){.mon-tap .hint-f{display:none}.mon-tap .hint-t{display:inline}}
+.mon-tap:hover{transform:translateY(-2px)}
+.bezel:has(.mon-tap:hover){transform:translateZ(.6px) translateY(-8px)}
+.screen-hit{cursor:pointer}
+html.tl-live .mon-tap,html.entering .mon-tap,html.in-world .mon-tap{opacity:0;pointer-events:none}
+@media (max-width:767px){.mon-tap{bottom:auto;top:calc(100% + 10px);left:6px;height:28px;font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.mon-tap,.mon-tap i:after{animation:none}}
+
+/* v3.4 QA 8: 390에서 가로 카드는 개요(카운터 01 / 04 + 다음 카드 22% 엿보기), 아래 케이스는 다른 줄로 시작 */
+.case-def-m{display:none}
+.case-kick{display:block;margin-bottom:6px;font-weight:800;color:var(--ink)}
+.tl-mcount{display:none}
+@media (max-width:767px){
+  .case-def:has(+.case-def-m){display:none}
+  .case-def-m{display:block}
+  .tl-row{flex-basis:74vw}
+  .tl-rows{scroll-snap-type:x mandatory;scroll-padding:0 16px}
+  .tl-row{scroll-snap-align:start}
+  .tl-mcount{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:14px 0 0;font-family:var(--f-dot);font-weight:800;font-size:22px;color:var(--d-fg)}
+  .tl-mcount b{color:var(--signal)}
+  .tl-mcount span{font-size:15px;color:var(--d-mute)}
+}
+
+/* ============================================================
+   v3.5 셸 (V35 리뷰 1~14). 위 규칙보다 뒤에서 덮는다
+   ============================================================ */
+/* 1 고정 모니터·받침은 티커보다 앞(티커는 모니터 몸 뒤로 지나간다). 받침 자르기는 site-hero.js */
+html.duo-on .stage-pin .hero-foot{z-index:4}
+html.duo-on .duo-grid .stand{transition:clip-path .35s var(--ease-out)}
+/* 바코드는 첫 화면에만: 스크롤하면 모니터 턱·목과 겹치지 않게 빠진다 */
+.barcode{transition:opacity .3s,translate .3s}
+html.scrolled .barcode{opacity:0;translate:0 8px;pointer-events:none}
+/* 히어로 캡션은 히어로를 떠나면 쉰다(티커 글자와 겹치지 않게). TOOLS 무대에서 다시 */
+html.duo-on.scrolled:not(.tl-live) .duo-grid .stage-cap{opacity:0;transition:opacity .25s}
+@media (prefers-reduced-motion:reduce){html.duo-on .duo-grid .stand{transition:none}}
+/* 9 앵커 점프 중에는 본문이 클릭을 받지 않는다 */
+html.is-jumping main,html.is-jumping footer{pointer-events:none}
+
+/* 3 (B-19) 알약: 넓은 화면에서도 내려갈 때 숨고 올라오면 나타난다. 지금 섹션·퍼센트는 알약 안 마지막 칸(아래 칩 없음) */
+@media (min-width:768px){
+  .pill{transition:background .35s,color .35s,box-shadow .35s,opacity .3s,translate .45s cubic-bezier(.16,1,.3,1)}
+  html.pill-down .pill{translate:0 calc(-100% - 24px);opacity:0;pointer-events:none}
+  .pill .pill-now{position:static;order:99;display:inline-block;box-sizing:border-box;min-width:15.5ch;margin:0 4px 0 6px;padding:0 10px;height:28px;line-height:28px;text-align:center;
+    border-radius:999px;background:rgba(238,236,231,.12);color:inherit;box-shadow:none;font-size:11px;opacity:1!important;transform:none;transition:none}
+  .pill.inv .pill-now{background:rgba(12,12,13,.07);color:inherit;box-shadow:none}
+  .pill .pill-now:empty{opacity:0!important}
+}
+@media (min-width:768px) and (max-width:1099px){.pill .pill-now{display:none}}
+main section[id],#top{scroll-margin-top:88px}   /* 알약 아래(14+44) + 30px. 이 규칙 하나만 */
+/* 13 선택 상자·Semin 라벨은 첫 화면에서만(스크롤하면 알약 밑으로 지나가지 않게 빠진다) */
+.dt-ov{transition:opacity .3s}
+html.scrolled .dt-ov{opacity:0!important;pointer-events:none}
+/* 14 피날레 문장: 어절 단위로만 줄바꿈, '하루 만에'는 한 덩어리 */
+.fin-h,.fin-h .fin-l{word-break:keep-all;overflow-wrap:normal}
+.fin-h .nw{white-space:nowrap}
+/* 11 명함: 누르는 순간 바로 눌린다 */
+.bcard{transition:scale .14s var(--ease-out)}
+.bcard.press{scale:.97}
+@media (prefers-reduced-motion:reduce){.bcard{transition:none}}
+/* 10 효과음: ⚙ 옆 자기 단추. 켜지면 소리 물결, 꺼지면 X */
+.hdr-snd svg{stroke-linecap:round}
+.hdr-snd .snd-on{display:none}
+.hdr-snd[aria-pressed=true] .snd-on{display:inline}
+.hdr-snd[aria-pressed=true] .snd-off{display:none}
+.hdr-snd[aria-pressed=true]{color:var(--signal)}
+.hdr-snd[hidden]{display:none}
+/* 8 데모 카드: 실제 첫 화면 캡처가 포스터, 올리면 그 위로 살아 있는 데모 */
+.ab-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;-webkit-user-drag:none}
+.ab-wait{display:none}
+.ab-shot .ab-badge{background:var(--signal);color:var(--ink)}
+/* 5 무대 끝: 모니터는 시트가 덮을 때까지 붙어 있다(.duo가 시트 경계에서 자른다). 물러나는 건 시트가 올라올 때, 옅어지는 건 04 캡션이 떠난 뒤 */
+@media (min-width:900px){
+  html.duo-on .duo-mon{bottom:calc(-1 * min(max(100svh,640px),1200px))}
+  html.duo-on .duo-grid .scene{scale:calc(1 - .1 * var(--ex,0));translate:0 calc(var(--ex,0) * -40px);opacity:calc(1 - var(--exo,0))}
+  /* 유령 이름·04 / 04는 시트가 올라오기 시작하면 바로 빠진다. 유령은 지금 단계 것 하나만 */
+  html.duo-on .tl-wm{transition:opacity .25s}
+  html.duo-on .duo.sheet-up .tl-wm{opacity:0}
+  html.duo-on .tl-row:not(.on) .tl-ghost{display:none!important}
+}
+/* 4 케이스: 다리 머리 + 새 재료로 여는 케이스(넓은 화면은 한 줄 정의 생략) */
+.cs-bridge{position:relative;padding-top:clamp(72px,11vh,140px);padding-bottom:clamp(8px,2vh,24px)}
+.cs-bridge .h-en{font-size:clamp(64px,10vw,168px);line-height:.9;margin:0}
+.cs-bridge .h-l{margin-top:clamp(14px,2vh,24px);font-size:clamp(30px,3.4vw,54px);font-weight:850;letter-spacing:-.04em;line-height:1.1}
+.cs-sub{margin:12px 0 0;font-size:clamp(16px,1.25vw,19px);color:var(--ink-2)}
+.cs-toy{position:absolute;pointer-events:none}
+.cs-toy img{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 22px rgba(70,40,20,.2))}
+.cs-toy:after{content:"";position:absolute;left:14%;right:14%;bottom:-6%;height:10%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(50,36,24,.3),rgba(50,36,24,0));filter:blur(3px)}
+.cs-arch{width:clamp(150px,16vw,260px);right:calc(var(--margin) + 13%);top:clamp(40px,7vh,90px)}
+.cs-steps{width:clamp(96px,9vw,150px);right:var(--margin);top:clamp(170px,22vh,250px)}
+@media (max-width:767px){.cs-bridge .h-en{font-size:clamp(48px,14vw,64px)}.cs-arch{width:96px;right:16px;top:28px}.cs-steps{display:none}}
+.case-idx{margin:0 0 10px;font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--mute)}
+.case-idx b{color:var(--signal)}
+.case-up{margin:18px 0 6px}
+.cu-figs{display:flex;flex-wrap:wrap;gap:12px 34px;margin:0}
+.cu-figs div{display:flex;flex-direction:column-reverse;gap:4px}
+.cu-figs dt{font-size:14px;font-weight:600;color:var(--ink-2)}
+.cu-figs dd{margin:0;font-family:var(--f-dot);font-variation-settings:"ROND" 40;font-weight:900;font-size:clamp(40px,4.4vw,72px);line-height:.95;letter-spacing:-.02em;color:var(--ink)}
+.cu-figs div:first-child dd{color:var(--signal)}
+.cu-how{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.cu-how span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(12,12,13,.06);font-size:14px;font-weight:650;color:var(--ink)}
+.cu-how small{padding:3px 8px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:700}
+@media (min-width:768px){.case-fold .case-def{display:none}}
+@media (max-width:767px){.cu-figs dd{font-size:36px}.cu-how span{font-size:13px}}
+/* 12 모바일 히어로: 풀이 칩 삭제(index.html), 제목 60px 이상, 링 자리(모니터 오른쪽 위 모서리) 만큼 모니터 위 여백 */
+@media (max-width:767px){
+  .hero .h-xl{--h1:max(60px,min(15.6vw,68px));letter-spacing:-.06em}
+  .scene{margin-top:52px}
+}
+/* 13 홈 스킬: 도트 제목과 한국어 부제 사이 숨 쉴 틈, 부채 바깥 카드가 칸 안에 들어오게 */
+@media (min-width:900px){
+  .skl-head .h-en.doto{margin-bottom:clamp(16px,2vw,32px)}
+  .skl-obj{padding-inline:clamp(16px,3vw,48px);box-sizing:border-box}
+  .skf.skf4{--st:calc(var(--cw4) * .8)}
+}
+@media (min-width:900px){.skf4 .skc-l .skc-nm,.skf4 .skc-r .skc-nm,.skf4 .skc-r:last-child .skc-nm{font-size:19px;max-width:calc(var(--st) - 14px)}.skf4 .skc-l .skc-one,.skf4 .skc-r .skc-one{max-width:calc(var(--st) - 14px)}}
+.cu-figs dd{font-family:var(--f-disp);font-variation-settings:normal;font-weight:900;letter-spacing:-.045em;font-size:clamp(34px,3.3vw,56px)}
+.cu-figs{gap:10px 28px}
+@media (max-width:767px){.pill .pill-now{display:none}}   /* 3 모바일: 칩이 본문 위에 뜨지 않게 */

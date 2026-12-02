@@ -27,14 +27,15 @@
   };
   list.innerHTML = keys.map(function (k, i) {
     var w = W.worlds[k], nm = W.esc(shortName(w, k));
-    return '<li class="tl-row" data-key="' + k + '">' +
+    /* 한 행 = 번호·이름·한 줄 설명(늘 보임) + 버튼(지금 행만). 딴짓개 설명은 케이스 제목 한 줄(훅 문장을 되풀이하지 않는다) */
+    var d = k === 'dog' && w.case && w.case.headline ? w.case.headline : def(k);
+    return '<li class="tl-row" data-key="' + k + '"><div class="tl-stick">' +
       '<div class="tl-line"><span class="tl-no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
         '<h3 class="tl-name"><span class="tl-out">' + nm + '</span><span class="tl-lit" aria-hidden="true">' + nm + '</span></h3>' + (CHAR[k] || '') + '</div>' +
       '<div class="tl-mini" aria-hidden="true"></div>' +
-      '<div class="tl-foot"><div class="tl-fin">' + /* 딴짓개는 케이스 제목 한 줄만(훅 문장을 되풀이하지 않는다) */
-        (k === 'dog' && w.case && w.case.headline ? '<p class="tl-kick">' + W.esc(w.case.headline) + '</p>' : '<p class="tl-def">' + W.esc(def(k)) + '</p>') +
-        '<div class="tl-acts"><button class="tl-try" type="button">써 보기 <span aria-hidden="true">↗</span></button><a class="tl-more" href="#case-' + k + '">자세히 ↓</a></div></div></div>' +
-      '<span class="tl-ghost" aria-hidden="true">' + nm + '</span>' +
+      '<div class="tl-foot"><div class="tl-fin"><p class="tl-def">' + W.esc(d) + '</p>' +
+        '<div class="tl-acts"><div class="tl-acts-in"><button class="tl-try" type="button">써 보기 <span aria-hidden="true">↗</span></button><a class="tl-more" href="#case-' + k + '">자세히 ↓</a>' +
+        (i === 0 ? '<span class="tl-cue" aria-hidden="true">스크롤하면 화면이 바뀝니다 <i>↓</i></span>' : '') + '</div></div></div></div></div>' +
       '</li>';
   }).join('');
   var rows = [].slice.call(list.children);
@@ -133,8 +134,13 @@
     row.addEventListener('click', function (e) {
       if (e.target.closest('.tl-more')) return;
       var k = row.getAttribute('data-key'), from = null;
-      /* 고정 무대: 오른쪽 모니터 화면 속으로 카메라가 들어간다 */
-      if (html.classList.contains('duo-on')) { if (W.stage) { if (W.stage.cur !== rows.indexOf(row)) W.stage.go(rows.indexOf(row), true); W.stage.enter(k); } return; }
+      /* 고정 무대: 다른 행을 누르면 그 단계로 스크롤, 지금 행(또는 써 보기)을 누르면 모니터 화면 속으로 들어간다 */
+      if (html.classList.contains('duo-on')) {
+        var j = rows.indexOf(row);
+        if (j !== live && !e.target.closest('.tl-try')) { scrollToStep(j); return; }
+        if (W.stage) { if (W.stage.cur !== j) W.stage.go(j, true); W.stage.enter(k); }
+        return;
+      }
       if (peek && peek.classList.contains('on') && hot === row) from = pScr;
       else if (mobile.matches) from = row.querySelector('.tl-mini');
       if (W.stage) W.stage.enter(k, from || row.querySelector('.tl-try'), row.querySelector('.tl-try'));
@@ -202,37 +208,86 @@
     rows.forEach(function (r, j) { r.classList.toggle('on', j === i); });
     if (i < 0) return;
     wakeChar(rows[i]);
+    fitChar(rows[i]);
     if (cnt) cnt.firstChild.textContent = pad2(i + 1);
+    setWm(i);
     if (W.stage && !W.stage.open && W.stage.cur !== i) W.stage.go(i, false, true);
   }
-  /* 화면 가운데를 지나는 행이 지금 도구 */
+  /* 캐릭터는 목록과 모니터 사이 거터에 선다. 펼침이 끝난 뒤 글(이름·설명·버튼)과 겹치면 번호 위로 돌린다 (FB33 글 겹침 금지) */
+  function hit(a, b) { return a.width && b.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }
+  function fitChar(row) {
+    var c = row && row.querySelector('.tl-char'); if (!c) return;
+    var mon = scene && scene.querySelector('.rig');
+    if (mon) list.style.setProperty('--gut', Math.max(120, mon.getBoundingClientRect().left - list.getBoundingClientRect().right) + 'px');
+    c.classList.remove('flip');
+    clearTimeout(row._fit);
+    row._fit = setTimeout(function () {
+      if (!row.classList.contains('on')) return;
+      var parts = [].slice.call(c.querySelectorAll('img,canvas,.say')).map(function (e) { return e.getBoundingClientRect(); });
+      var txt = [].slice.call(list.querySelectorAll('.tl-def,.tl-name,.tl-acts')).map(function (e) { return e.getBoundingClientRect(); });
+      if (mon) txt.push(mon.getBoundingClientRect());
+      c.classList.toggle('flip', parts.some(function (p) { return txt.some(function (t) { return hit(p, t); }); }));
+    }, 650);
+  }
+  window.addEventListener('resize', function () { if (live >= 0) fitChar(rows[live]); });
+  /* 고정 무대 진행 (V34 리뷰 4·5): tl-pin을 지나는 비율로 지금 도구를 고른다. 목록과 모니터는 같은 지점에서 같이 떨어진다 */
+  var pinBox = document.getElementById('tlPin'), wm = document.getElementById('tlWm'), wmN = wm && wm.querySelector('.tl-wm-n b'), wmT = wm && wm.querySelector('.tl-wm-t');
+  var moved = false;
+  function pinGeo() {
+    var r = pinBox.getBoundingClientRect(), vh = Math.min(Math.max(innerHeight, 640), 1200);
+    var top = r.top + (window.scrollY || 0), run = Math.max(1, pinBox.offsetHeight - vh);
+    return { top: top, run: run, vh: vh, step: run / keys.length };
+  }
+  function scrollToStep(j) {
+    if (!pinBox) return;
+    var g = pinGeo(), y = Math.round(g.top + g.step * (j + .5));
+    if (W.lenis) W.lenis.scrollTo(y, { duration: .7 }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function setWm(i) {
+    if (!wm || i < 0) return;
+    if (wmN) wmN.textContent = pad2(i + 1);
+    if (wmT) { var t = shortName(W.worlds[keys[i]], keys[i]); wmT.textContent = t; wmT.style.setProperty('--n', t.length); }
+  }
+  function rail(i, f) {
+    /* 레일: 지금 행의 눈금까지 차오르고, 다음 눈금 쪽으로 단계 안 진행만큼 더 */
+    if (!rows[i]) return;
+    var n = rows.length - 1, r0 = rows[0].offsetTop + 27, rl = rows[n].offsetTop + 27;
+    var a0 = rows[i].offsetTop + 27, a1 = rows[i + 1] ? rows[i + 1].offsetTop + 27 : a0;
+    list.style.setProperty('--r0', r0 + 'px'); list.style.setProperty('--r1', (list.clientHeight - rl) + 'px');
+    list.style.setProperty('--rail', Math.max(0, a0 + (a1 - a0) * Math.max(0, Math.min(1, f)) - r0).toFixed(1) + 'px');
+    rows.forEach(function (r, j) { r.classList.toggle('past-on', j < i); });
+  }
   function pickLive() {
-    if (!html.classList.contains('duo-on') || (W.stage && W.stage.open)) return;
-    var mid = innerHeight * .5, at = -1;
-    rows.forEach(function (r, j) { var b = r.getBoundingClientRect(); if (b.top <= mid && b.bottom > mid) at = j; });
-    var sr = sec.getBoundingClientRect();
-    if (at < 0 && sr.top < mid && sr.bottom > mid) at = rows[0].getBoundingClientRect().top > mid ? 0 : live;   /* 머리말에서는 첫 도구 */
-    if (sr.top >= mid || sr.bottom <= mid) at = -1;
+    if (!html.classList.contains('duo-on') || (W.stage && W.stage.open) || !pinBox) return;
+    var g = pinGeo(), y = window.scrollY || 0, p = (y - g.top) / g.run;
+    var sr = sec.getBoundingClientRect(), at;
+    if (sr.top >= innerHeight * .5 || sr.bottom <= innerHeight * .2) at = -1;
+    else at = Math.max(0, Math.min(keys.length - 1, Math.floor(p * keys.length)));
+    if (at >= 0 && at !== live && live >= 0 && !moved) { moved = true; html.classList.add('tl-moved'); }
     setLive(at);
+    if (at >= 0) rail(at, p * keys.length - at);
   }
-  /* 무대의 끝(04번을 지난 뒤): --ex 0..1로 모니터가 작아지며 물러나고 배경 이름이 꺼진다. 반구는 왼쪽에서 굴러 들어와 경계에 선다 */
-  var duoEl = document.getElementById('duo'), cmdImg = cmd && cmd.querySelector('img'), lastEx = -1;
+  /* 무대의 끝: 떨어지기 직전 20vh 동안 모니터가 조금 작아지며 옅어진다(transform·opacity만) */
+  var duoEl = document.getElementById('duo'), aboutEl = document.getElementById('about'), lastEx = -1, lastExo = -1;
   function exitBeat() {
-    var last = rows[rows.length - 1]; if (!last || !duoEl) return;
-    var b = last.getBoundingClientRect(), ex = reduce ? 0 : Math.max(0, Math.min(1, (innerHeight * .5 - (b.top + b.height / 2)) / (innerHeight * .3)));
-    if (Math.abs(ex - lastEx) >= .002) { lastEx = ex; duoEl.style.setProperty('--ex', ex.toFixed(3)); }
-    /* 무대를 다 지나면 고정 모니터·오브제를 숨긴다: 소개 섹션 위로 새지 않게 */
-    duoEl.classList.toggle('past', sec.getBoundingClientRect().bottom < innerHeight * .35);
-    if (cmdImg && !reduce) {
-      var sr = sec.getBoundingClientRect(), rl = Math.max(0, Math.min(1, (innerHeight - sr.bottom + 120) / (innerHeight * .55)));
-      var dx = (1 - rl) * -Math.min(560, innerWidth * .4), w = cmdImg.offsetWidth || 100;
-      cmdImg.style.transform = rl >= 1 ? '' : 'translate3d(' + dx.toFixed(1) + 'px,0,0) rotate(' + (dx / (w / 2) * 57.3).toFixed(1) + 'deg)';
-    }
+    if (!duoEl || !pinBox) return;
+    if (!html.classList.contains('duo-on') || !pinBox.offsetHeight) { if (lastEx !== 0) { lastEx = 0; duoEl.style.setProperty('--ex', '0'); } return; }
+    /* v3.5 5: 모니터는 다음 섹션(About 종이 시트)이 올라올 때 물러난다(scale .9, -40px). 04 캡션이 화면을 떠난 뒤에야 옅어지고, 시트가 덮는다 */
+    var ab = aboutEl ? aboutEl.getBoundingClientRect().top : 1e9, cap = rows.length ? rows[rows.length - 1].querySelector('.tl-def') : null;
+    var ex = reduce ? 0 : Math.max(0, Math.min(1, (innerHeight - ab) / (innerHeight * .6)));
+    var cb = cap ? cap.getBoundingClientRect().bottom : 1e9, exo = reduce ? 0 : Math.max(0, Math.min(1, -cb / 160));
+    if (Math.abs(ex - lastEx) >= .002 || exo !== lastExo) { lastEx = ex; lastExo = exo; duoEl.style.setProperty('--ex', ex.toFixed(3)); duoEl.style.setProperty('--exo', exo.toFixed(3)); }
+    duoEl.classList.toggle('sheet-up', ab < innerHeight - 2);
+    duoEl.classList.toggle('past', sec.getBoundingClientRect().bottom < -80);
   }
-  window.addEventListener('scroll', function () { requestAnimationFrame(pickLive); requestAnimationFrame(exitBeat); }, { passive: true });
+  /* 무대 근처에서만 잰다(V34 리뷰 10). 한 프레임에 한 번 */
+  var duoNear = true, stTk = false;
+  if ('IntersectionObserver' in window && duoEl) new IntersectionObserver(function (es) { duoNear = es[0].isIntersecting; if (duoNear) { pickLive(); exitBeat(); } }, { rootMargin: '200px 0px' }).observe(duoEl);
+  window.addEventListener('scroll', function () { if (!duoNear || stTk) return; stTk = true; requestAnimationFrame(function () { stTk = false; pickLive(); exitBeat(); }); }, { passive: true });
   exitBeat();
   (duoMQ.addEventListener ? duoMQ.addEventListener('change', setDuo) : duoMQ.addListener(setDuo));
-  setDuo(); pickLive();
+  setDuo(); pickLive(); exitBeat();
+  window.addEventListener('resize', function () { requestAnimationFrame(exitBeat); });
 
   /* ---------- 모바일: 가로 카드, 보이는 카드만 재생 ---------- */
   var mini = null, miniRow = null;
@@ -244,6 +299,7 @@
     mini = player(host, row.getAttribute('data-key'), true);
     var j = rows.indexOf(row);
     if (dotsBox) [].forEach.call(dotsBox.children, function (d, k) { d.classList.toggle('on', k === j); });
+    var mc = document.getElementById('tlMCount'); if (mc) mc.innerHTML = '<b>' + pad2(j + 1) + '</b><span>/ ' + pad2(rows.length) + '</span>';
   }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {

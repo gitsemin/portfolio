@@ -115,7 +115,7 @@
 
   /* ---------- 3D 자세: 포인터 기울기 ±7°Y / ±3.5°X, lerp .08, 숨쉬기 0.3° 6초 ---------- */
   var mobile = matchMedia('(max-width:767px)');
-  var pose = { ry: -12, rx: 3, sway: 0 };      /* CSS .rig 첫 자세와 같다(첫 화면에서 튀지 않게) */
+  var pose = { ry: -8, rx: 3, sway: 0 };      /* CSS .rig 첫 자세와 같다(첫 화면에서 튀지 않게) */
   var tx = 0, ty = 0, rx = 0, ry = 0, zoom = 0, tz = 0, glare = screen.querySelector('.glare i'), onScreen = 0, onS = 0;
   var running = false, stageVisible = true, idle = 0, lastY = 1e9, lastX = 1e9, lastZ = -1, lastG = 1e9, lastP = 0;
   window.addEventListener('scroll', function () { if (stageVisible) wake(); }, { passive: true });
@@ -146,7 +146,9 @@
     /* 스크롤로 돌아간다 (V33 1.7): 히어로를 벗어나는 동안 옆면 두께가 드러나는 각도로 */
     var p = reduce ? 0 : (W.heroP || 0), duo = html.classList.contains('duo-on');
     /* 고정 무대에서는 모니터가 남아서 정면 쪽으로 돌아서고 조금 커진다. 아니면 옆면 두께가 드러나며 물러난다 */
-    var Y = ((still ? -4 : pose.ry + pose.sway) + (duo ? 7 : -16) * p) * k + rx * 7 * k;
+    /* 고정 무대: 스크롤 0→600px 동안 -8°에서 정면(0°)으로 돌아선다 (V34 A-33) */
+    var q = reduce ? 0 : Math.min(1, (window.scrollY || 0) / 600);
+    var Y = ((still ? -4 : pose.ry + pose.sway) + (duo ? 8 * q : -16 * p)) * k + rx * 7 * k;
     var X = ((still ? 2 : pose.rx) + (duo ? -1.5 : 5) * p) * k - ry * 3.5 * k + breath * k;
     var G = Y * -1.4 + rx * onS * 10;
     var moved = Math.abs(Y - lastY) > .001 || Math.abs(X - lastX) > .001 || zoom !== lastZ || Math.abs(G - lastG) > .05 || p !== lastP;

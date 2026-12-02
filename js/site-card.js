@@ -37,7 +37,7 @@
   function frame(now) {
     var dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
     var A = face * 180;
-    if (!drag) { va += (160 * (A - a) - 16 * va) * dt; a += va * dt; }
+    if (!drag) { va += (520 * (A - a) - 38 * va) * dt; a += va * dt; }   /* v3.5 11: 0.5초 안에 다 돈다 */
     rx += (tx - rx) * .1; ry += (ty - ry) * .1;
     render();
     var busy = drag || Math.abs(A - a) > .05 || Math.abs(va) > .05 || Math.abs(tx - rx) + Math.abs(ty - ry) > .05;
@@ -67,7 +67,8 @@
   /* 누르면 뒤집기, 가로로 끌면 손을 따라 돌다가 놓으면 0°/180°로 스냅 */
   card.addEventListener('pointerdown', function (e) {
     if (e.button !== 0) return;
-    drag = { x: e.clientX, a0: a, moved: false, lx: e.clientX, lt: performance.now(), v: 0 };
+    drag = { x: e.clientX, y: e.clientY, a0: a, moved: false, lx: e.clientX, lt: performance.now(), v: 0 };
+    card.classList.add('press');
     try { card.setPointerCapture(e.pointerId); } catch (er) {}
   });
   card.addEventListener('pointermove', function (e) {
@@ -83,7 +84,7 @@
   });
   function up() {
     if (!drag) return;
-    var d = drag; drag = null;
+    var d = drag; drag = null; card.classList.remove('press');
     if (!d.moved) { flip(); return; }
     /* 놓을 때 각도와 속도로 가까운 면을 고른다 */
     var proj = a + d.v * .25, n = Math.round(proj / 180);
@@ -95,6 +96,7 @@
     wake();
   }
   card.addEventListener('pointerup', up); card.addEventListener('pointercancel', up);
+  card.addEventListener('lostpointercapture', function () { card.classList.remove('press'); });
   card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
 
   /* 스크롤로 날아드는 진입 */

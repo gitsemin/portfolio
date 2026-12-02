@@ -1060,7 +1060,7 @@
             until: function (next) { if (pop) { setTimeout(next, 0); return; } hooks.caught = next; return function () { hooks.caught = null; }; } },
           { target: '[data-win=catch] .fg-field', text: 'Claude가 딴짓으로 판정했어요. 일이라면 한 줄 설명을 써서 보내 보세요. 예시를 눌러도 됩니다', placement: 'left',
             until: function (next) { hooks.submit = next; return function () { hooks.submit = null; }; } },
-          { target: '.ny-mode', text: '엄격으로 바꾸면 판정하는 순간 바로 탭을 닫아요', placement: 'left',
+          { target: '.ny-mode', text: '엄격으로 바꾸면 판정하는 순간 바로 탭을 닫아요', placement: 'bottom',  // v3.4: 'left'면 열린 팝업의 말풍선을 가린다
             until: function (next) { hooks.mode = next; return function () { hooks.mode = null; }; } }
         ], { key: 'nyang', intro: '체험판 · 딴짓 탭을 열면 작업표시줄 위 고양이가 화면을 보고 말을 겁니다', done: '이제 탭을 마음대로 열어 보세요. 고양이를 눌러도 됩니다' });
       }, 600);

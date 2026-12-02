@@ -51,7 +51,7 @@
     var m = w.main, n = (w.more || []).length;
     return '<figure class="dz-work dz-' + size + '" id="dz-' + w.id + '" style="--ar:' + (m.w / m.h).toFixed(4) + '">' +
       '<button class="dz-img" type="button" data-li="' + m.i + '" data-cursor="크게 보기" aria-label="' + esc(m.title) + ' 크게 보기">' +
-      '<img src="' + (size === 'm' ? m.thumb : m.src) + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" loading="lazy" decoding="sync"></button>' +
+      '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="' + (size === 'm' ? m.thumb : m.src) + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" fetchpriority="low" decoding="async"></button>' +
       (n ? '<div class="dz-more" style="--n:' + n + '">' + w.more.map(function (x) {
         return '<button class="dz-th" type="button" data-li="' + x.i + '" data-cursor="크게 보기" aria-label="' + esc(x.title) + ' 크게 보기"><img src="' + x.thumb + '" alt="' + esc(x.title) + '" width="' + x.w + '" height="' + x.h + '" loading="lazy" decoding="async"></button>';
       }).join('') + '</div>' : '') +
@@ -72,16 +72,20 @@
   if (SK.length) {
     h += '<div class="sk-head"><div><h3>스케치 더미</h3><p>제품디자인 수업에서 그린 아이디어 스케치 ' + SK.length + '장을 책상에 쏟아 두었습니다.</p></div>' +
       '<div class="sk-tools"><button type="button" class="sk-btn" id="skShuffle">섞기</button><button type="button" class="sk-btn" id="skOpen" disabled>크게 보기</button></div></div>';
+    /* 종이 34장은 site-pile.js가 더미가 800px 앞에 올 때 만든다(V34 리뷰 10: 첫 화면 무게·스크롤 끊김) */
     h += '<div class="sk-pile" id="skPile" role="group" aria-label="스케치 ' + SK.length + '장 더미">';
-    SK.forEach(function (s, i) {
-      h += '<button class="sk-p" type="button" data-sk="' + i + '" aria-label="' + esc(s.title) + '">' +
-        '<img data-src="' + esc(s.thumb || s.src) + '" alt="' + esc(s.title) + '" width="' + s.w + '" height="' + s.h + '" decoding="async" draggable="false"></button>';
-    });
     h += '<p class="sk-hint" id="skHint" aria-hidden="true"><span class="sk-hint-f">뒤져 보세요 · 끌어서 던지기 · 더블클릭 크게</span><span class="sk-hint-t">옆으로 밀어 넘기기 · 누르면 크게</span></p>';
     h += '<p class="sk-count mono" id="skCount" aria-hidden="true"></p></div>';
     SK.forEach(function (s, i) { L.push({ img: { src: s.src, w: s.w, h: s.h, title: s.title }, sketch: s, sk: i }); });
   }
   root.innerHTML = h;
+  /* 대표 이미지는 화면 800px 앞에서 미리 받는다: 들어온 순간 빈 흰 종이가 보이지 않게(FB48). 썸네일은 lazy 그대로 */
+  var mains = [].slice.call(root.querySelectorAll('.dz-img img[data-src]'));
+  function srcOf(im) { if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }
+  if ('IntersectionObserver' in window) {
+    var pio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { srcOf(e.target); pio.unobserve(e.target); } }); }, { rootMargin: '800px 0px' });
+    mains.forEach(function (im) { pio.observe(im); });
+  } else mains.forEach(srcOf);
   /* 작업 이미지는 커서를 따라 기울고 들린다 (케이스 목업과 같은 W.tilt) */
   [].forEach.call(root.querySelectorAll('.dz-img'), function (b) { W.tilt(b, b, { max: 5 }); });
   var skBase = L.length - SK.length;

@@ -229,7 +229,7 @@ html.no-motion .home.talk .tkp-dots{opacity:0!important}
 .tk-gd-h{margin:0;font-size:20px;font-weight:750;letter-spacing:-.03em;line-height:1.25;word-break:keep-all}
 .tk-gd-p{margin:0;font-size:13.5px;line-height:1.6;color:var(--tk-ink2);word-break:keep-all}
 .tk-gd-fig{margin:0;display:flex;flex-direction:column;gap:6px}
-.tk-gd-fig img{display:block;width:100%;height:auto;aspect-ratio:720/497;object-fit:cover;border-radius:6px;background:#3B4428}
+.tk-gd-fig img{display:block;width:100%;height:auto;aspect-ratio:720/460;object-fit:cover;border-radius:6px;background:#3B4428}
 .tk-go{min-height:44px;padding:0 16px;border:0;border-radius:2px;background:var(--tk-ink);color:var(--tk-paper);font-size:14.5px;font-weight:650;letter-spacing:-.01em;transition:background .15s,transform .15s}
 .tk-go:hover:not(:disabled){background:var(--tk-sig);color:#0C0C0D}
 .tk-go:active:not(:disabled){transform:scale(.98)}
@@ -279,7 +279,7 @@ html.no-motion .home.talk .tkp-dots{opacity:0!important}
 /* 좁으면 모드 설명을 주소창 아래 한 줄로 */
 @media (max-width:760px){.tk-desk .tk-url{flex-wrap:wrap;row-gap:6px}.tk-desk .tk-mode-c{order:3;flex-basis:100%;padding-left:4px;white-space:normal}}
 /* 낮은 화면: 앱이 쓸 높이를 늘린다 */
-@media (max-height:800px){.tk-desk .tk-gd-fig{display:none}.tk-desk .tk-gd{gap:10px;padding:14px 16px}.tk-desk .tk-gd-h{font-size:18px}}
+@media (max-height:830px){.tk-desk .tk-gd-fig{display:none}.tk-desk .tk-gd{gap:10px;padding:14px 16px}.tk-desk .tk-gd-h{font-size:18px}}
 @media (max-height:760px) and (min-width:761px){.tk-desk .tk-app .tk-url{display:none}}
 
 /* ---------- 케이스 viz (site-cases.js가 렌더하는 .case-talk 안) ---------- */
@@ -364,17 +364,8 @@ html.no-motion .home.talk .tkp-dots{opacity:0!important}
 .case-talk .tk-vz-wrap:has(.tk-vz-pop) .tk-vz-3d{animation:tkFloat 5.5s ease-in-out infinite,tkBoing .6s cubic-bezier(.34,1.56,.64,1)}
 @keyframes tkFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
 @keyframes tkBoing{0%{scale:1}30%{scale:1.14 .86}60%{scale:.94 1.08}100%{scale:1}}
-
-/* 체험 바탕화면 구석: 창 뒤에서 반쯤 나와 있다 */
-.tk-toy{position:absolute;z-index:1;left:2.4%;bottom:2px;width:clamp(110px,10vw,156px);height:auto;cursor:pointer;user-select:none;-webkit-user-drag:none;
-  --tx:0;--ty:0;transform:translate(calc(var(--tx)*14px),calc(var(--ty)*8px)) rotate(calc(-10deg + var(--tx)*12deg));
-  filter:drop-shadow(0 16px 16px rgba(40,30,20,.3));transition:transform .6s cubic-bezier(.16,1,.3,1),scale .3s;animation:tkFloat 6s ease-in-out infinite}
-.tk-toy:hover{scale:1.06}
-.tk-toy.squish{animation:tkFloat 6s ease-in-out infinite,tkBoing .55s cubic-bezier(.34,1.56,.64,1)}
-.tk-toy.hop{animation:tkFloat 6s ease-in-out infinite,tkHop .7s cubic-bezier(.34,1.56,.64,1)}
 @keyframes tkHop{0%{translate:0 0;scale:1}20%{translate:0 0;scale:1.1 .88}55%{translate:0 -34px;scale:.94 1.08}80%{translate:0 0;scale:1.06 .94}100%{translate:0 0;scale:1}}
-.vd.compact .tk-toy{display:none}
-@media (max-height:640px){.tk-toy{display:none}}
+
 
 /* ---------- TOOLS 무대 캐릭터 (W.talkParts.peek) ---------- */
 .tk-peek{--s:var(--tk-peek-size,20px);position:absolute;right:0;bottom:0;z-index:3;display:flex;align-items:flex-end;gap:calc(var(--s)*.4);pointer-events:none;
@@ -398,8 +389,8 @@ html.no-motion .home.talk .tkp-dots{opacity:0!important}
 .tk-peek-dots i:nth-child(2){animation-delay:.15s}.tk-peek-dots i:nth-child(3){animation-delay:.3s}
 
 @media (prefers-reduced-motion:reduce){
-  .case-talk .tk-vz-3d,.tk-toy,.tk-peek-mk,.tk-peek-mk::before,.tk-peek-mk::after,.tk-peek-dots i{animation:none!important}
-  .tk-toy{transition:none}.tk-peek{transition:none}
+  .case-talk .tk-vz-3d,.tk-peek-mk,.tk-peek-mk::before,.tk-peek-mk::after,.tk-peek-dots i{animation:none!important}
+  .tk-peek{transition:none}
 }
-html.no-motion .case-talk .tk-vz-3d,html.no-motion .tk-toy{animation:none}
+html.no-motion .case-talk .tk-vz-3d{animation:none}
 @container (max-width:600px){.case-talk .tk-vz-3d{right:8px;top:-36px;width:64px}}

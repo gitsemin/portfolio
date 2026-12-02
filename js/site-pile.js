@@ -8,15 +8,24 @@
   var pile = document.getElementById('skPile');
   if (!pile || !window.SKETCHES) return;
   var SK = window.SKETCHES;
-  var els = [].slice.call(pile.querySelectorAll('.sk-p'));
   var shuffleBtn = document.getElementById('skShuffle'), openBtn = document.getElementById('skOpen'), countEl = document.getElementById('skCount');
   var reduce = W.reduce, hint = document.getElementById('skHint');
-  /* 썸네일은 더미가 800px 앞에 오면 미리 받는다(lazy로 두면 들어온 뒤 1초 넘게 빈 종이) */
-  function loadImgs() { els.forEach(function (el) { var im = el.querySelector('img[data-src]'); if (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); } }); }
-  if ('IntersectionObserver' in window) {
-    var lio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { lio.disconnect(); loadImgs(); } }, { rootMargin: '800px 0px' });
-    lio.observe(pile);
-  } else loadImgs();
+  /* 종이는 더미가 800px 앞에 왔을 때 처음 만든다(V34 리뷰 10). 이미지는 lazy + async 디코드 */
+  var els = [], P = [], built = false;
+  function build() {
+    if (built) return; built = true;
+    var hint0 = document.getElementById('skHint'), frag = document.createDocumentFragment();
+    SK.forEach(function (s, i) {
+      frag.appendChild(W.h('button', { class: 'sk-p', type: 'button', 'data-sk': String(i), 'aria-label': s.title || '', html:
+        '<img src="' + W.esc(s.thumb || s.src) + '" alt="' + W.esc(s.title || '') + '" width="' + s.w + '" height="' + s.h + '" loading="lazy" decoding="async" draggable="false">' }));
+    });
+    pile.insertBefore(frag, hint0 || pile.firstChild);
+    els = [].slice.call(pile.querySelectorAll('.sk-p'));
+    P = els.map(function (el, i) {
+      var s = SK[i] || { w: 4, h: 3 };
+      return { el: el, i: i, ar: s.h / s.w, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, s: 1, ts: 1, z: i, gx: null, gy: null, gr: null, hov: false };
+    });
+  }
   var deckMQ = matchMedia('(max-width:767px), (hover:none), (pointer:coarse)');
   var deck = deckMQ.matches;
   pile.classList.toggle('deck', deck);
@@ -27,45 +36,53 @@
   function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   function gauss() { return (rnd() + rnd() + rnd() - 1.5) / 1.5; }
 
-  var P = els.map(function (el, i) {
-    var s = SK[i] || { w: 4, h: 3 };
-    return { el: el, i: i, ar: s.h / s.w, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, s: 1, ts: 1, z: i, gx: null, gy: null, gr: null, hov: false };
-  });
-  var cw = 0, ch = 0, pw = 0, zTop = P.length, picked = null, running = false, visible = false;
-
+  var cw = 0, ch = 0, pw = 0, zTop = 0, picked = null, running = false, visible = false;
+  /* 더미 구역 (V34 리뷰 1): 제목·설명·안내 알약 아래, 본문 칸 안. 쉬는 자리도, 던진 자리도 이 안으로 */
+  var Z = { x0: 0, x1: 0, y0: 0, y1: 0 };
   function size() {
     cw = pile.clientWidth; ch = pile.clientHeight;
-    pw = deck ? Math.min(cw * .78, 340) : Math.max(140, Math.min(220, cw / 6.2));
+    pw = deck ? Math.min(cw * .78, 340) : Math.max(130, Math.min(210, cw / 6.6));
     P.forEach(function (p) { p.w = pw; p.h = pw * p.ar; p.el.style.width = pw + 'px'; });
+    var pr = pile.getBoundingClientRect(), head = pile.parentNode.querySelector('.sk-head'), hb = head ? head.getBoundingClientRect().bottom - pr.top + 24 : 0;
+    var hn = hint && !deck ? hint.getBoundingClientRect().bottom - pr.top + 14 : 0;
+    var mx = parseFloat(getComputedStyle(pile).marginLeft) || 0;
+    Z = { x0: Math.max(0, -mx), x1: cw - Math.max(0, -mx), y0: Math.max(hb, hn, 0), y1: ch - 8 };
   }
   function bounds(p) {
-    var hw = p.w * p.s / 2, hh = p.h * p.s / 2;
-    return { x0: hw * .6, x1: cw - hw * .6, y0: hh * .6, y1: ch - hh * .6 };
+    /* 기울어진 종이의 실제 가로·세로 반폭 */
+    var a = Math.abs(p.r) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), w = p.w * p.s, h = p.h * p.s;
+    var hw = (w * c + h * sn) / 2, hh = (w * sn + h * c) / 2;
+    return { x0: Z.x0 + hw, x1: Math.max(Z.x0 + hw, Z.x1 - hw), y0: Z.y0 + hh, y1: Math.max(Z.y0 + hh, Z.y1 - hh) };
   }
 
   /* ---------- 흩뿌리기 ---------- */
   function scatter(toss) {
     var order = P.slice();
     if (toss) order.sort(function () { return rnd() - .5; });
-    /* 처음부터 넓게 흩뿌린다 (V33 4.3): 책상 가운데 타원(폭 80%·높이 60%) 안 균등 분포, 기울기 ±14°.
-       한 장이 다른 장을 80% 넘게 덮으면 자리를 다시 뽑는다(최대 20번) */
+    /* 적당히 뭉친 더미 (V34 A-48): 가운데로 모이고 가장자리로 갈수록 성기다. 2D 가우시안(σx = 폭 18%, σy = 높이 16%).
+       가운데 장들은 60%까지 겹쳐도 되고, 바깥 장은 덜 겹치게 다시 뽑는다(최대 12번) */
     var placed = [];
     order.forEach(function (p, k) {
       p.z = k; p.ts = 1; p.hov = false;
-      var hw = p.w / 2 + 14, hh = p.h / 2 + 14, gx = cw / 2, gy = ch / 2;
-      for (var tries = 0; tries < 20; tries++) {
-        var a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd());
-        gx = Math.max(hw, Math.min(cw - hw, cw / 2 + Math.cos(a) * rr * cw * .4));
-        gy = Math.max(hh, Math.min(ch - hh, ch / 2 + Math.sin(a) * rr * ch * .42));
+      /* 한 점을 중심으로 한 타원(약 40vw x 30vh) 안에 쏟는다 (V34 리뷰 1) */
+      var b0 = bounds(p), ccx = (Z.x0 + Z.x1) / 2, ccy = Math.min((Z.y0 + Z.y1) / 2, Z.y0 + pw * .42 + Math.min(innerHeight * .15, 150));   /* 타원 위쪽이 안내 알약 바로 아래 */
+      var ea = Math.max(20, Math.min(innerWidth * .2, (b0.x1 - b0.x0) / 2)), eb = Math.max(14, Math.min(innerHeight * .15, (b0.y1 - b0.y0) / 2));
+      var gx = ccx, gy = ccy, ed = 0;
+      for (var tries = 0; tries < 12; tries++) {
+        var u = Math.max(1e-6, rnd()), v = rnd(), mag = Math.min(1.9, Math.sqrt(-2 * Math.log(u))) / 1.9;
+        gx = ccx + mag * Math.cos(2 * Math.PI * v) * ea;
+        gy = ccy + mag * Math.sin(2 * Math.PI * v) * eb;
+        ed = mag;
+        var lim = .6 + .3 * (1 - ed);   /* 가운데 겹침 허용 크게 */
         var bad = placed.some(function (q) {
           var ox = Math.max(0, Math.min(gx + p.w / 2, q.x + q.w / 2) - Math.max(gx - p.w / 2, q.x - q.w / 2));
           var oy = Math.max(0, Math.min(gy + p.h / 2, q.y + q.h / 2) - Math.max(gy - p.h / 2, q.y - q.h / 2));
-          return ox * oy > .8 * Math.min(p.w * p.h, q.w * q.h);
+          return ox * oy > lim * Math.min(p.w * p.h, q.w * q.h);
         });
         if (!bad) break;
       }
       placed.push({ x: gx, y: gy, w: p.w, h: p.h });
-      var gr = (rnd() * 2 - 1) * 14;
+      var gr = (rnd() * 2 - 1) * (5 + 9 * ed);   /* 살짝만 기운다: 가장자리 장일수록 조금 더(±14°) */
       if (toss && !reduce) { p.gx = gx; p.gy = gy; p.gr = gr; p.vx += gauss() * 18; p.vy -= 10 + rnd() * 12; p.vr += gauss() * 14; p.delay = k * 1.2; }
       else { p.x = gx; p.y = gy; p.r = gr; p.gx = p.gy = p.gr = null; }
       p.hx = gx; p.hy = gy; p.tx = p.ty = 0;
@@ -82,6 +99,14 @@
       p.ts = 1;
       if (reduce) { p.x = p.gx; p.y = p.gy; p.r = p.gr; }
     });
+    /* v3.5 14: 넘기기 더미에서는 안내 알약이 종이 위(더미 상자 안 왼쪽 아래)에 앉는다 */
+    if (hint) {
+      if (!deck) { hint.style.left = hint.style.top = ''; hint.classList.remove('on-paper'); return; }
+      var t = topCard(); if (!t) return;
+      hint.classList.add('on-paper');
+      hint.style.left = Math.round(t.gx - t.w / 2 + 12) + 'px';
+      hint.style.top = Math.round(t.gy + t.h / 2 - 12 - (hint.offsetHeight || 34)) + 'px';
+    }
   }
 
   /* ---------- 그리기 ---------- */
@@ -113,18 +138,23 @@
         p.x += p.vx; p.y += p.vy; p.r += p.vr;
         /* 나풀나풀: 속도만큼 들리고, 펄럭이며 가라앉는다 */
         if (!deck && !reduce) {
-          var spd = Math.hypot(p.vx, p.vy), ft = performance.now() / 160 + p.i;
-          var wx = Math.max(-38, Math.min(38, p.vy * 5 + Math.sin(ft) * Math.min(1, spd / 3) * 10));
-          var wy = Math.max(-38, Math.min(38, -p.vx * 5 + Math.cos(ft * 1.3) * Math.min(1, spd / 3) * 10));
-          p.tx = (p.tx || 0) + (wx - (p.tx || 0)) * .16; p.ty = (p.ty || 0) + (wy - (p.ty || 0)) * .16;
-          if (Math.abs(p.tx) + Math.abs(p.ty) < .05) p.tx = p.ty = 0; else busy = true;
+          /* 나풀거림: 기울기 스프링(감쇠 .92) → 2~3번 흔들리다 멈춘다. 밀리는 속도만큼 계속 들린다 */
+          var spd = Math.hypot(p.vx, p.vy);
+          p.tvx = ((p.tvx || 0) + (p.vy * 1.6 - (p.tx || 0)) * .08) * .92;
+          p.tvy = ((p.tvy || 0) + (-p.vx * 1.6 - (p.ty || 0)) * .08) * .92;
+          p.tx = Math.max(-28, Math.min(28, (p.tx || 0) + p.tvx)); p.ty = Math.max(-28, Math.min(28, (p.ty || 0) + p.tvy));
+          if (Math.abs(p.tx) + Math.abs(p.ty) + Math.abs(p.tvx) + Math.abs(p.tvy) < .03) { p.tx = p.ty = p.tvx = p.tvy = 0; } else busy = true;
           if (p.hx != null && Math.hypot(p.hx - p.x, p.hy - p.y) > 61 && spd > .02) busy = true;
           if (p.hx == null && !(drag && drag.p === p) && spd < .05) { p.hx = p.x; p.hy = p.y; }   /* 던진 종이는 멈춘 자리가 새 제자리 */
         }
         if (!deck) {
           var b = bounds(p);
-          if (p.x < b.x0) { p.x = b.x0; p.vx = Math.abs(p.vx) * .5; } else if (p.x > b.x1) { p.x = b.x1; p.vx = -Math.abs(p.vx) * .5; }
-          if (p.y < b.y0) { p.y = b.y0; p.vy = Math.abs(p.vy) * .5; } else if (p.y > b.y1) { p.y = b.y1; p.vy = -Math.abs(p.vy) * .5; }
+          if (!(drag && drag.p === p) && p !== picked && !(p.delay > 0)) {
+            /* 구역 밖으로 던지거나 놓으면 스프링으로 돌아온다 */
+            if (p.x < b.x0) { p.vx += (b.x0 - p.x) * .25; p.vx *= .8; busy = true; } else if (p.x > b.x1) { p.vx += (b.x1 - p.x) * .25; p.vx *= .8; busy = true; }
+            if (p.y < b.y0 && p.gx == null) { p.vy += (b.y0 - p.y) * .25; p.vy *= .8; busy = true; } else if (p.y > b.y1) { p.vy += (b.y1 - p.y) * .25; p.vy *= .8; busy = true; }
+            if (p.hx != null) { p.hx = Math.max(b.x0, Math.min(b.x1, p.hx)); p.hy = Math.max(b.y0, Math.min(b.y1, p.hy)); }
+          }
         }
         if (Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.vr) > .03) busy = true;
       }
@@ -143,7 +173,7 @@
     picked = p; toTop(p);
     p.ts = Math.min(2, Math.max(1.5, (Math.min(cw, ch * 1.3) * .42) / p.w));
     var b = { hw: p.w * p.ts / 2 + 12, hh: p.h * p.ts / 2 + 12 };
-    p.gx = Math.max(b.hw, Math.min(cw - b.hw, p.x)); p.gy = Math.max(b.hh, Math.min(ch - b.hh, p.y)); p.gr = 0;
+    p.gx = Math.max(Z.x0 + b.hw, Math.min(Z.x1 - b.hw, p.x)); p.gy = Math.max(Z.y0 + b.hh, Math.min(Math.max(Z.y0 + b.hh, Z.y1 - b.hh), p.y)); p.gr = 0;
     p.el.classList.add('picked'); p.el.setAttribute('aria-pressed', 'true');
     if (openBtn) openBtn.disabled = false;
     if (countEl) countEl.textContent = (p.i + 1) + ' / ' + P.length + ' · ' + (SK[p.i].title || '');
@@ -205,6 +235,8 @@
           var v = Math.hypot(p.vx, p.vy); if (v > 7) { p.vx *= 7 / v; p.vy *= 7 / v; }
           var tq = Math.max(-.08, Math.min(.08, (dx * mvy - dy * mvx) / (R * 8))) * 57.3 * f * wgt;
           p.vr += Math.max(-1.2, Math.min(1.2, tq));
+          /* 커서 속도(px/프레임)에 비례해 종이가 바람에 들린다 */
+          p.tvx = (p.tvx || 0) + Math.max(-6, Math.min(6, mvy * .35 * f * wgt)); p.tvy = (p.tvy || 0) + Math.max(-6, Math.min(6, -mvx * .35 * f * wgt));
           if (p.r > 25 && p.vr > 0 || p.r < -25 && p.vr < 0) p.vr = 0;
         });
       }
@@ -302,12 +334,12 @@
     pile.classList.add('ready');
     if (first && !deck && !reduce) {
       /* 처음 화면에 들어오면 위에서 쏟아진다 */
-      P.forEach(function (p, k) { p.gx = p.x; p.gy = p.y; p.gr = p.r; p.y = -p.h; p.r += gauss() * 40; p.delay = k * 1.5; });
+      P.forEach(function (p, k) { p.gx = p.x; p.gy = p.y; p.gr = p.r; p.y = Z.y0 + p.h * .2; p.r += gauss() * 30; p.delay = k * 1.2; });
     }
   }
   var started = false;
   function start() {
-    if (started) return; started = true; layout(true); wake();
+    if (started) return; started = true; build(); zTop = P.length; layout(true); wake();
     if (hint) hint.classList.add('in');
     /* 첫 손길 안내: 다 떨어진 뒤 맨 위 한 장이 살짝 들썩인다 */
     if (!reduce) setTimeout(function () {
@@ -322,11 +354,15 @@
       })();
     }, deck ? 600 : 1500 + P.length * 25);
   }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
-    visible = es[0].isIntersecting;
-    if (visible) start();
-  }, { rootMargin: '0px 0px -20% 0px' }).observe(pile);
-  else start();
+  if ('IntersectionObserver' in window) {
+    /* 800px 앞에서 종이를 만들고(이미지 lazy), 화면에 들어오면 쏟는다 */
+    var bio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { bio.disconnect(); build(); } }, { rootMargin: '800px 0px' });
+    bio.observe(pile);
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (visible) start();
+    }, { rootMargin: '0px 0px -20% 0px' }).observe(pile);
+  } else start();
   var rT = 0, wasDeck = deck, lastW = innerWidth;
   window.addEventListener('resize', function () {
     if (innerWidth === lastW && deckMQ.matches === wasDeck) return;   /* 모바일 주소창 높이 변화는 무시 */

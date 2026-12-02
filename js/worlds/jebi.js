@@ -163,13 +163,14 @@
     var cv = h('canvas', { class: 'jb-cv', role: 'img', 'aria-label': o.label || '제비. 누르면 반응하고, 누른 채 문지르면 쓰다듬어집니다' });
     var live = h('p', { class: 'sr-only', 'aria-live': 'polite' });
     host.appendChild(cv); host.appendChild(live);
-    var bird = null, dead = false, listeners = [], queued = [], lastX = 0.5;
+    var bird = null, dead = false, listeners = [], queued = [], lastX = 0.5, lib = null, k0 = 1;
     function emit(n) { listeners.slice().forEach(function (f) { f(n); }); }
     function start(B) {
       if (dead || bird) return;
       if (!cv.clientHeight) { T.t(function () { start(B); }, 120); return; }
+      lib = B; k0 = o.scale ? o.scale(cv) : Math.max(1, Math.min(2.6, cv.clientHeight / 130));
       bird = B.create(cv, {
-        scale: o.scale ? o.scale(cv) : Math.max(1, Math.min(2.6, cv.clientHeight / 130)),
+        scale: k0,
         t: o.t, facing: o.facing, walk: o.walk, rare: o.rare, chatter: o.chatter, blush: o.blush, floorFrac: o.floorFrac, look: true,
         onSay: function (t) { live.textContent = t; }, onEvent: emit
       });
@@ -179,7 +180,12 @@
     }
     whenBird(start);
     function use(f) { if (bird) f(bird); else queued.push(f); }
-    var ro = window.ResizeObserver ? new ResizeObserver(function () { if (bird) bird.resize(); }) : null;
+    /* 칸 크기가 크게 바뀌면(케이스 펼치기·창 크기) 새 크기를 다시 정한다: 위젯 코드는 크기를 만들 때만 받으므로 새로 산다 */
+    var ro = window.ResizeObserver ? new ResizeObserver(function () {
+      if (!bird) return;
+      if (o.scale && cv.clientHeight && Math.abs(o.scale(cv) - k0) > k0 * 0.15) { bird.destroy(); bird = null; start(lib); return; }
+      bird.resize();
+    }) : null;
     if (ro) ro.observe(cv);
     host._jb = function () { return bird; };   // 검사용: 새 상태와 위치
     /* 빈 곳을 누르면 그 자리에 간식이 떨어지고 새가 가서 먹는다(FB21). 새 몸통 누르기·문지르기는 위젯 코드가 받는다 */
@@ -194,10 +200,22 @@
     }
     /* 놀이 창: 빈 곳을 누르면 그 자리로 간다. 220px 안이면 걸어서, 더 멀면 날아서(V33 3.1). 누른 자리에 물결 하나 */
     if (o.clickMove) {
-      var dn = null;
+      var dn = null, hov = null;
+      /* 바탕화면 물건(폴더·시계·카드·쪽지)은 캔버스 아래에 깔린다: 새가 그 앞을 지나간다. 누르기·호버는 아래 물건에 넘긴다 */
+      var under = function (e) {
+        var l = document.elementsFromPoint(e.clientX, e.clientY);
+        for (var i = 0; i < l.length; i++) if (l[i] !== cv && host.contains(l[i])) return l[i].closest('button,input,label');
+        return null;
+      };
+      cv.addEventListener('pointermove', function (e) {
+        var u = bird && !bird.hit(e) ? under(e) : null, hv = u && u.closest('.jb-ico,.jb-memo-slip,li');
+        if (hv !== hov) { if (hov) hov.classList.remove('hov'); hov = hv; if (hov) hov.classList.add('hov'); }
+      });
+      cv.addEventListener('pointerleave', function () { if (hov) hov.classList.remove('hov'); hov = null; });
       cv.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY }; });
       cv.addEventListener('click', function (e) {
         if (!bird || !dn || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 6 || bird.hit(e)) return;
+        var u = under(e); if (u) { u.click(); return; }
         var r = cv.getBoundingClientRect(), p = bird.pos(), k = p.s, m = Math.min(p.w * 0.3, 60);
         var x = Math.max(m, Math.min(p.w - m, (e.clientX - r.left) / k));
         var ping = h('i', { class: 'jb-ping', 'aria-hidden': 'true', style: 'left:' + (e.clientX - r.left) + 'px;top:' + (e.clientY - r.top) + 'px' });
@@ -268,7 +286,7 @@
   /* 놀이 창(V33 3.1): 밝은 바탕화면이 담긴 맥 플로팅 창. 창 밖 장난감 둘(링, 돔)은 3d-final 세트 */
   function toy(n, w, hh) { return '<img class="jb-toy jb-toy-' + n + '" src="assets/3d-final/' + n + '.webp" alt="" aria-hidden="true" width="' + w + '" height="' + hh + '" loading="lazy" decoding="async">'; }
   var VIZ_LAB = '<figure class="jb-lab jb-mac">' +
-    '<div class="jb-mac-stage">' + toy('ring', 392, 411) + toy('dome', 363, 244) +
+    '<div class="jb-mac-stage"><div class="jb-mac-anchor">' + toy('ring', 392, 411) + toy('dome', 363, 244) +
     '<div class="jb-macwin">' +
       '<div class="jb-mac-bar"><span class="jb-tl">' +
         '<button type="button" class="jb-r" aria-label="창 닫기 (제비가 말립니다)"></button>' +
@@ -276,7 +294,7 @@
         '<button type="button" class="jb-g" aria-label="창 크게 보기" aria-pressed="false"></button></span>' +
         '<span class="jb-mac-t">제비 · 바탕화면</span></div>' +
       '<div class="jb-lab-stage jb-mac-desk" data-jb-live="lab"></div>' +
-    '</div></div>' +
+    '</div></div></div>' +
     '<div class="jb-swatch" aria-label="새의 색"><span style="--c:#3b322b">선 #3B322B</span><span style="--c:#f8f5ef">몸 #F8F5EF</span><span style="--c:#f5b273">부리·발 #F5B273</span></div>' +
     '<figcaption><span>실제 위젯의 그림·동작 코드로 그린 새입니다. 새는 톡 누르거나 문질러 보세요</span></figcaption></figure>';
 
@@ -382,9 +400,10 @@
      창은 살짝 기운 채 떠 있다가 커서 쪽으로 ±3° 기운다. 창 밖 장난감은 커서 반대로 밀리고 스크롤에 따라 돈다 */
   function macDesk(el, T) {
     var fig = el.closest('.jb-mac'), win = fig.querySelector('.jb-macwin'), stageBox = fig.querySelector('.jb-mac-stage');
-    var st = makeStage(T, el, { t: 0.32, facing: 1, chatter: true, blush: false, floorFrac: 0.2, clickMove: true,
+    /* 혼잣말은 끈다: 새가 바탕화면 물건 앞을 지나가므로 캔버스 말풍선이 카드·시계 글자를 덮게 된다(글 겹침 금지). 혼잣말 원문은 아래 '목소리' 칸에 있다 */
+    var st = makeStage(T, el, { t: 0.18, facing: 1, chatter: false, blush: false, floorFrac: 0.2, clickMove: true,
       label: '제비. 빈 곳을 누르면 그리로 걸어가거나 날아가고, 새를 톡 누르거나 문지를 수 있습니다',
-      scale: function (cv) { return Math.max(1, Math.min(2, cv.clientHeight / 175, cv.clientWidth / 330)); } });
+      scale: function (cv) { return Math.max(1, Math.min(2.4, cv.clientHeight / 180, cv.clientWidth / 300)); } });
 
     /* 바탕화면 물건 */
     var folderImg = h('img', { src: 'assets/jebi/folder-diary.svg', alt: '', width: 120, height: 96, decoding: 'async' });
@@ -412,10 +431,55 @@
       dock.addEventListener('pointerleave', function () { icons.forEach(function (b) { b.style.removeProperty('--dk-s'); }); });
     }
     el.appendChild(h('div', { class: 'jb-mac-glow', 'aria-hidden': 'true' }));
-    /* 처음 한 번 알려 주는 알약. 창을 한 번 누르면 사라진다 */
-    var hint = h('p', { class: 'jb-hint', 'aria-hidden': 'true' }, '빈 곳을 누르면 그리로 걸어가요');
-    el.appendChild(folder); el.appendChild(clock); el.appendChild(dock); el.appendChild(hint);
+
+    /* 오른쪽 아래 소품(V34 B-33): 실제 위젯 패널(features/panel)의 '오늘' 카드 한 장 + 뒤에 꽂힌 운세 쪽지.
+       할 일을 체크하면 새가 카드 위로 날아와 칭찬한다. 쪽지를 누르면 창 안에 쪽지가 펼쳐진다 */
+    var n0 = new Date(), toFri = (12 - n0.getDay()) % 7 || 7;
+    function memoLi(t, i) {
+      var id = 'jbm-t' + i, li;
+      li = h('li', {}, [h('input', { type: 'checkbox', id: id, onchange: function () {
+        li.classList.toggle('done', this.checked);
+        if (!this.checked) return;
+        st.use(function (b) { var q = perches(b, true).filter(function (s) { return s.memo; })[0]; if (q && !sheet) b.visit(q.x, q.y); });
+        T.t(function () { st.say(W.pick(['잘했십니더!', '하나 끝냈네예']), null, 2000); }, 450);
+      } }), h('label', { for: id }, t)]);
+      return li;
+    }
+    var memo = h('div', { class: 'jb-memo jebi-pn', role: 'group', 'aria-label': '제비 위젯 패널: 오늘 할 일' }, [
+      h('div', { class: 'hd' }, [h('span', { class: 'hd-n' }, '오늘'), h('span', { class: 'hd-m' }, W.fmtDate(n0))]),
+      h('div', { class: 'ro' }, [h('div', { class: 'rhw' }, [h('span', { class: 'sl' }, '할 일')]), h('ul', { class: 'jb-w-todo' }, [memoLi('레퍼런스 정리', 0), memoLi('과제 제출', 1)])]),
+      h('div', { class: 'ro jb-memo-dd' }, [h('div', { class: 'rhw' }, [h('span', { class: 'sl' }, '디데이')]), h('ul', { class: 'jb-w-dd' }, [h('li', {}, [h('b', { class: 'dd' }, 'D-' + toFri), h('span', {}, '금요일까지 과제 제출')])])])
+    ]);
+    var slipTab = h('button', { type: 'button', class: 'jb-memo-slip', 'aria-label': '운세 쪽지 펼치기', onclick: function () { toggle('fortune'); },
+      html: '<b>오늘의 운세</b><span>★★★★★ <em>대길</em></span>' });
+    var memoWrap = h('div', { class: 'jb-memo-wrap' }, [slipTab, memo]);
+
+    /* 안내: 새 옆에 붙어 다니는 말풍선(사이트 문장, 제비 말투 아님). 창을 한 번 누르면 사라진다 */
+    var hint = h('p', { class: 'jb-tip', 'aria-hidden': 'true' }, '빈 곳을 누르면 그리로 걸어가요');
+    el.appendChild(folder); el.appendChild(clock); el.appendChild(memoWrap); el.appendChild(dock); el.appendChild(hint);
     el.addEventListener('pointerdown', function () { hint.classList.add('gone'); T.t(function () { hint.remove(); }, 500); }, { once: true });
+    var tipRaf = 0;
+    function placeTip() {
+      tipRaf = 0;
+      if (!hint.parentNode || !vis) return;
+      var b = el._jb && el._jb();
+      if (b) {
+        /* 새 오른쪽 → 왼쪽 → 머리 위 → 발치 순서로 놓아 보고, 새 몸·카드·시계·폴더·쪽지·독과 덜 겹치는 자리를 고른다(글 겹침 금지) */
+        var p = b.pos(), k = p.s, Wd = el.clientWidth, Hd = el.clientHeight, tw = hint.offsetWidth, th = hint.offsetHeight, R = el.getBoundingClientRect();
+        var bx = p.x * k, by = p.y * k, cy = by - 34 * k - th / 2;
+        var obs = [folder, clock, memo, slipTab, dock].map(function (o) { var q = o.getBoundingClientRect(); return [q.left - R.left, q.top - R.top, q.width, q.height]; })
+          .filter(function (q) { return q[2] > 0; }).concat([[bx - 34 * k, by - 64 * k, 68 * k, 64 * k]]);
+        var best = null;
+        [[bx + 44 * k, cy, ''], [bx - 44 * k - tw, cy, 'flip'], [bx - tw / 2, by - 64 * k - th - 10, 'up'], [bx + 44 * k, by - th - 2, ''], [bx - 44 * k - tw, by - th - 2, 'flip']].forEach(function (c) {
+          var x = Math.max(8, Math.min(Wd - tw - 8, c[0])), y = Math.max(8, Math.min(Hd - th - 8, c[1])), hit = 0;
+          obs.forEach(function (q) { hit += Math.max(0, Math.min(x + tw, q[0] + q[2]) - Math.max(x, q[0])) * Math.max(0, Math.min(y + th, q[1] + q[3]) - Math.max(y, q[1])); });
+          if (!best || hit < best.hit - 1) best = { x: x, y: y, c: c[2], hit: hit };
+        });
+        hint.style.transform = 'translate(' + best.x.toFixed(1) + 'px,' + best.y.toFixed(1) + 'px)';
+        hint.className = 'jb-tip' + (best.hit ? '' : ' on') + (best.c ? ' ' + best.c : '');   // 어디에 놓아도 겹치면 잠깐 숨는다
+      }
+      tipRaf = requestAnimationFrame(placeTip);
+    }
 
     /* 쪽지·일기는 창 안 시트로 */
     var sheet = null, sheetKind = '';
@@ -439,7 +503,7 @@
           if (x != null) { if (Math.abs(x - p.x) * k < 220) b.walkTo(x); else b.visit(x, p.floor, true); }
         }
       });
-      T.t(function () { st.say(kind === 'fortune' ? '오늘 운세 쪽지 물어 왔십니더' : '어제 일기 썼십니더', null, 2400); }, 500);
+      /* 새 말풍선은 캔버스에 그려져 시트에 가려 잘리므로, 시트가 열릴 때는 말하지 않는다(글 겹침 금지) */
     }
 
     /* 신호등: 빨강은 창이 도리질하고 새가 말린다, 노랑은 내려갔다 올라온다, 초록은 창을 크게 */
@@ -456,16 +520,18 @@
        사용자가 창을 누르면 8초 동안은 스스로 돌아다니지 않는다 */
     var vis = false, began = false, plan = ['perch', 'across'], userAt = 0;
     el.addEventListener('pointerdown', function () { userAt = Date.now(); });
-    function begin() { if (began) return; began = true; T.t(function () { wander(plan.shift()); T.t(roam, 6500); }, 1400); }
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) begin(); }, { rootMargin: '80px' }).observe(el);
-    else { vis = true; begin(); }
-    function perches(b) {
+    /* 안내 말풍선이 떠 있는 동안은 새가 4초쯤 제자리에서 기다렸다가 돌아다닌다 */
+    function begin() { if (began) return; began = true; T.t(function () { wander(plan.shift()); T.t(roam, 6500); }, hint.parentNode && !W.reduce ? 4200 : 1400); }
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) { begin(); if (!tipRaf) placeTip(); } }, { rootMargin: '80px' }).observe(el);
+    else { vis = true; begin(); placeTip(); }
+    function perches(b, any) {
       var p = b.pos(), k = p.s, r = st.cv.getBoundingClientRect(), out = [];
-      [[folderImg, 0.14], [clock, 0]].forEach(function (o) {
+      /* 앉을 자리: 폴더 위, 할 일 카드 왼쪽 위. 머리 위 공간(새 키 약 66)이 모자라면 앉지 않는다(창 밖으로 잘리지 않게) */
+      [[folderImg, 0.14, 0.5], [memo, 0, 0.3, 1]].forEach(function (o) {
         var q = o[0].getBoundingClientRect(); if (!q.width) return;
-        out.push({ x: (q.left + q.width / 2 - r.left) / k, y: (q.top + q.height * o[1] - r.top) / k });
+        out.push({ x: (q.left + q.width * o[2] - r.left) / k, y: (q.top + q.height * o[1] - r.top) / k, memo: !!o[3] });
       });
-      return out.filter(function (s) { return s.y > 30 && s.x > 40 && s.x < p.w - 40 && Math.abs(s.x - p.x) > 80; });
+      return out.filter(function (s) { return s.y > 68 && s.x > 40 && s.x < p.w - 40 && (any || Math.abs(s.x - p.x) > 80); });
     }
     function wander(kind) {
       if (document.hidden || !vis || W.reduce || sheet || Date.now() - userAt < 8000) return;

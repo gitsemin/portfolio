@@ -1,4 +1,4 @@
-/* 피날레 (BRIEF 50) + 그 밖에 목록(BRIEF 33의 "노잼 표" 탈출).
+/* 피날레 (BRIEF 50, V34 A-50) + 그 밖에 카드 줄(V34 B-17).
    - 피날레: 외곽선 대형 글자 위에 채운 글자를 커서 중심 원형 마스크로만 보여 준다(스포트라이트). 커서가 쉬면(터치 포함) 빛이 천천히 떠돈다.
      조각 오브제 다섯은 커서 반대쪽으로 시차 이동, 스크롤에 따라 회전. 모션 줄이기면 빛·오브제 모두 고정.
    - 그 밖에: 행에 올리면 이름이 커지고, 그 행의 한 줄 설명 카드가 커서를 느리게(lerp) 따라온다. 터치는 눌러서 펼친다. */
@@ -6,94 +6,133 @@
 (function () {
   var reduce = W.reduce, fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
-  /* ---------- 피날레 ---------- */
-  var fin = document.getElementById('finale'), lit = document.getElementById('finLit');
+  /* ---------- 피날레 (V34 A-50) ----------
+     첫 화면: "짜잔."이 들어오는 동안 1.6배 → 1배로 내려앉고(--ts), 다 내려앉을 즈음 조각 다섯이 화면 밖에서 날아와 글자 둘레에 스프링으로 착지.
+     둘째: 외곽선 문장 위 주황 채움을 커서 둘레 원으로만 보여 준다. 커서가 쉬면 빛이 천천히 떠돈다. 모션 줄이기면 모두 제자리 */
+  var fin = document.getElementById('finale'), lit = document.getElementById('finLit'), finA = document.getElementById('finA'), tada = document.getElementById('finTada');
   if (fin && lit) {
-    var toys = [].slice.call(fin.querySelectorAll('.fin-toy')).map(function (el, i) { return { el: el, d: parseFloat(el.getAttribute('data-d')) || .5, ph: i * 1.3 }; });
-    var tx = .5, ty = .45, x = .5, y = .45, mx = .5, my = .5, cmx = .5, cmy = .5, active = 0, vis = false, run = false, t0 = performance.now();
-    var setSpot = function (px, py) { lit.style.setProperty('--mx', (px * 100).toFixed(2) + '%'); lit.style.setProperty('--my', (py * 100).toFixed(2) + '%'); };
-    setSpot(x, y);
-    if (!reduce) {
-      var go = function () { if (!run && vis && !document.hidden) { run = true; requestAnimationFrame(frame); } };
+    var toys = [].slice.call(fin.querySelectorAll('.fin-toy')).map(function (el, i) {
+      var f = (el.getAttribute('data-from') || '0,0').split(',').map(Number);
+      return { el: el, d: parseFloat(el.getAttribute('data-d')) || .5, ph: i * 1.3, fx: f[0], fy: f[1], x: f[0], y: f[1], vx: 0, vy: 0, r: 0, delay: i * .07 };
+    });
+    var tx = -999, ty = -999, x = -999, y = -999, cmx = .5, cmy = .5, mx = .5, my = .5, active = 0, vis = false, run = false, t0 = performance.now(), last = 0, hasMouse = false;
+    var setSpot = function (px, py) { lit.style.setProperty('--mx', px.toFixed(0) + 'px'); lit.style.setProperty('--my', py.toFixed(0) + 'px'); };
+    if (reduce) { if (tada) tada.style.setProperty('--ts', '1'); toys.forEach(function (o) { o.x = o.y = 0; }); fin.classList.add('in'); }
+    else {
+      var go = function () { if (!run && vis && !document.hidden) { run = true; last = 0; requestAnimationFrame(frame); } };
       var frame = function (now) {
         if (!vis || document.hidden) { run = false; return; }
-        var t = (now - t0) / 1000;
-        if (now - active > 2200) { tx = .5 + Math.sin(t * .45) * .38; ty = .5 + Math.sin(t * .7 + 1) * .32; }   /* 쉬면 빛이 떠돈다 */
-        x += (tx - x) * .12; y += (ty - y) * .12; setSpot(x, y);
-        cmx += (mx - cmx) * .07; cmy += (my - cmy) * .07;
-        var fr = fin.getBoundingClientRect(), p = (innerHeight - fr.top) / (innerHeight + fr.height);   /* 0..1 스크롤 진행 */
+        var dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
+        var t = (now - t0) / 1000, vh = innerHeight, vw = innerWidth / 100;
+        /* 1. 짜잔: 구역 윗변이 화면 아래 → 위로 오는 동안 q 0→1 */
+        var ar = finA ? finA.getBoundingClientRect() : fin.getBoundingClientRect();
+        var q = Math.max(0, Math.min(1, (vh - ar.top) / vh));
+        var k = 1 - Math.pow(1 - q, 3);
+        if (tada) tada.style.setProperty('--ts', (1.6 - .6 * k).toFixed(4));
+        var land = q > .72;
         toys.forEach(function (o) {
-          var ox = (.5 - cmx) * 90 * o.d, oy = (.5 - cmy) * 70 * o.d + Math.sin(t * 1.4 + o.ph) * 7;
-          o.el.style.transform = 'translate3d(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px,0) rotate(' + ((p - .5) * 70 * o.d).toFixed(2) + 'deg)';
+          var gx = land ? 0 : o.fx * vw, gy = land ? 0 : o.fy * vh / 100;
+          if (land && q < .72 + o.delay) { gx = o.fx * vw; gy = o.fy * vh / 100; }
+          o.vx += (170 * (gx - o.x) - 13 * o.vx) * dt; o.vy += (170 * (gy - o.y) - 13 * o.vy) * dt;   /* 스프링(살짝 튄다) */
+          o.x += o.vx * dt; o.y += o.vy * dt;
+          var ox = (.5 - cmx) * 60 * o.d, oy = (.5 - cmy) * 46 * o.d + Math.sin(t * 1.4 + o.ph) * 6;
+          o.r += ((land ? Math.sin(t * .8 + o.ph) * 6 : o.fx * .6) - o.r) * .08;
+          o.el.style.transform = 'translate3d(' + (o.x + ox).toFixed(1) + 'px,' + (o.y + oy).toFixed(1) + 'px,0) rotate(' + o.r.toFixed(2) + 'deg)';
         });
+        /* 2. 스포트라이트: 마우스가 없거나 쉬면 문장 위를 떠돈다 */
+        var lr = lit.getBoundingClientRect();
+        if (!hasMouse || now - active > 2200) { tx = lr.width * (.5 + Math.sin(t * .45) * .4); ty = lr.height * (.5 + Math.sin(t * .7 + 1) * .45); }
+        if (x < -900) { x = tx; y = ty; }
+        x += (tx - x) * .14; y += (ty - y) * .14; setSpot(x, y);
+        cmx += (mx - cmx) * .07; cmy += (my - cmy) * .07;
         requestAnimationFrame(frame);
       };
       fin.addEventListener('pointermove', function (e) {
-        var r = lit.getBoundingClientRect(), fr = fin.getBoundingClientRect();
-        tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height;
-        mx = (e.clientX - fr.left) / fr.width; my = (e.clientY - fr.top) / fr.height;
-        active = performance.now(); go();
+        if (e.pointerType !== 'mouse') return;
+        var r = lit.getBoundingClientRect();
+        tx = e.clientX - r.left; ty = e.clientY - r.top;
+        mx = e.clientX / innerWidth; my = e.clientY / innerHeight;
+        hasMouse = true; active = performance.now(); go();
       }, { passive: true });
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) fin.classList.add('in'); go(); }, { threshold: .05 }).observe(fin);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) fin.classList.add('in'); go(); }, { threshold: 0 }).observe(fin);
       else { vis = true; fin.classList.add('in'); go(); }
       document.addEventListener('visibilitychange', go);
-    } else fin.classList.add('in');
+      /* 첫 그림: 조각은 화면 밖에서 대기 */
+      toys.forEach(function (o) { o.x = o.fx * innerWidth / 100; o.y = o.fy * innerHeight / 100; o.el.style.transform = 'translate3d(' + o.x + 'px,' + o.y + 'px,0)'; });
+    }
   }
 
-  /* ---------- 그 밖에: 커지는 이름 + 따라오는 설명 카드 ---------- */
-  var list = document.querySelector('.idx-list');
-  if (!list) return;
-  var rows = [].slice.call(list.querySelectorAll('.idx-row'));
-  rows.forEach(function (r, i) { r.style.setProperty('--n', '"' + String(i + 1).padStart(2, '0') + '"'); });
-  if (fine) {
-    var card = document.createElement('div');
-    card.className = 'idx-peek'; card.setAttribute('aria-hidden', 'true');
-    card.innerHTML = '<span class="ip-no"></span><b class="ip-nm"></b><p class="ip-ln"></p><span class="ip-st"></span>';
-    document.body.appendChild(card);
-    var no = card.querySelector('.ip-no'), nm = card.querySelector('.ip-nm'), ln = card.querySelector('.ip-ln'), stt = card.querySelector('.ip-st');
-    var px = 0, py = 0, qx = 0, qy = 0, on = null, loop = false, rot = 0;
-    var step = function () {
-      var nx = reduce ? qx : px + (qx - px) * .16, ny = reduce ? qy : py + (qy - py) * .16;
-      rot += ((nx - px) * .35 - rot) * .2; px = nx; py = ny;
-      card.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + Math.max(-8, Math.min(8, rot)).toFixed(2) + 'deg)';
-      if (on || Math.abs(qx - px) + Math.abs(qy - py) > .5) requestAnimationFrame(step); else loop = false;
-    };
-    var aim = function (e) {
-      var w = card.offsetWidth || 320, h = card.offsetHeight || 160, il = on && on.querySelector('.i-line');
-      /* 커진 이름을 가리지 않게: 설명 칸(가려진 자리)보다 왼쪽으로는 오지 않는다 */
-      qx = Math.max(e.clientX + 28, il ? il.getBoundingClientRect().left : 0); qy = e.clientY - h / 2;
-      if (qx + w > innerWidth - 12) qx = e.clientX - 28 - w;
-      qy = Math.max(12, Math.min(innerHeight - h - 12, qy));
-    };
-    var off = function () { on = null; card.classList.remove('on'); list.classList.remove('peeking'); };
-    rows.forEach(function (r, i) {
-      r.addEventListener('pointerenter', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        on = r; list.classList.add('peeking');
-        no.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(rows.length).padStart(2, '0');
-        nm.textContent = r.querySelector('.i-name').textContent;
-        ln.textContent = r.querySelector('.i-line').textContent;
-        stt.textContent = r.querySelector('.i-st').textContent.trim();
-        card.classList.toggle('demo', r.tagName === 'A');
-        aim(e);
-        if (!card.classList.contains('on')) { px = qx; py = qy; }
-        card.classList.add('on');
-        if (!loop) { loop = true; requestAnimationFrame(step); }
-      });
-      r.addEventListener('pointermove', function (e) { if (on === r) aim(e); });
-      r.addEventListener('pointerleave', function () { if (on === r) off(); });
-    });
-    window.addEventListener('scroll', function () { if (on) off(); }, { passive: true });
-  } else {
-    /* 터치: 링크가 아닌 행은 눌러서 펼친다(링크 행은 그대로 열린다) */
-    rows.forEach(function (r) {
-      if (r.tagName === 'A') return;
-      r.setAttribute('tabindex', '0');
-      r.addEventListener('click', function () {
-        var was = r.classList.contains('open');
-        rows.forEach(function (o) { o.classList.remove('open'); });
-        if (!was) r.classList.add('open');
-      });
-    });
+  /* ---------- 그 밖에 (V34 B-17): 가로로 끌리는 큰 카드 줄 ----------
+     데스크톱: 줄 전체가 커서 x에 따라 ±120px 흐르고(시차), 끌면 넘어가며 놓으면 관성으로 미끄러진다. 끈 뒤에는 링크가 열리지 않는다.
+     데모 카드 둘은 처음 올리거나(터치는 화면에 들어오면) 실제 데모를 iframe 썸네일로 띄운다. 좁은 화면은 기본 가로 스크롤 + 스냅 */
+  var rail = document.getElementById('abRail'), track = document.getElementById('abTrack');
+  if (!rail || !track) return;
+  function mountDemo(card) {
+    var sh = card.querySelector('.ab-shot[data-demo]');
+    if (!sh || sh.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = sh.getAttribute('data-demo'); f.setAttribute('loading', 'lazy'); f.setAttribute('tabindex', '-1'); f.setAttribute('title', '데모 미리보기');
+    f.setAttribute('scrolling', 'no');
+    f.addEventListener('load', function () { sh.classList.add('live'); }, { once: true });   /* 데모가 다 뜬 뒤에만 포스터 위로 */
+    sh.appendChild(f);
   }
+  [].forEach.call(track.querySelectorAll('.ab-demo'), function (c) {
+    /* 올려 두면(250ms) 띄운다: 스크롤하다 커서가 스치기만 해서는 iframe을 만들지 않는다 */
+    var dw = 0;
+    c.addEventListener('pointerenter', function () { clearTimeout(dw); dw = setTimeout(function () { mountDemo(c); }, 250); });
+    c.addEventListener('pointerleave', function () { clearTimeout(dw); });
+    c.addEventListener('pointerdown', function () { mountDemo(c); });
+    c.addEventListener('focusin', function () { mountDemo(c); });
+  });
+  var desk = matchMedia('(min-width:768px) and (hover:hover) and (pointer:fine)');
+  /* v3.5 8: 터치에서는 실제 캡처 포스터 + '▶ 데모' 배지. iframe은 올리거나 누를 때만 */
+  if (!desk.matches) return;
+  rail.classList.add('ab-drag');
+  var pos = 0, vel = 0, par = 0, parT = 0, drag = null, moved = false, loopOn = false;
+  function minPos() { return Math.min(0, rail.clientWidth - track.scrollWidth); }
+  function render() { track.style.transform = 'translate3d(' + (pos + par).toFixed(1) + 'px,0,0)'; }
+  function tick() {
+    if (!drag) {
+      pos += vel; vel *= .93;
+      var lo = minPos();
+      if (pos > 0) { pos += (0 - pos) * .18; vel *= .5; } else if (pos < lo) { pos += (lo - pos) * .18; vel *= .5; }
+    }
+    par += (parT - par) * (reduce ? 1 : .08);
+    render();
+    if (drag || Math.abs(vel) > .05 || Math.abs(parT - par) > .3 || pos > .5 || pos < minPos() - .5) requestAnimationFrame(tick); else loopOn = false;
+  }
+  function go2() { if (!loopOn) { loopOn = true; requestAnimationFrame(tick); } }
+  rail.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var r = rail.getBoundingClientRect();
+    if (!reduce) parT = -((e.clientX - r.left) / r.width - .5) * 240;   /* ±120px */
+    if (drag) {
+      var dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 5) moved = true;
+      var lo = minPos(), np = drag.p + dx;
+      pos = np > 0 ? np * .35 : np < lo ? lo + (np - lo) * .35 : np;   /* 끝에서는 고무줄 */
+      vel = (e.clientX - drag.lx) * .9; drag.lx = e.clientX;
+    }
+    go2();
+  });
+  rail.addEventListener('pointerleave', function () { parT = 0; go2(); });
+  rail.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, lx: e.clientX, p: pos }; moved = false; vel = 0;
+    rail.classList.add('grabbing');
+    try { rail.setPointerCapture(e.pointerId); } catch (er) {}
+    go2();
+  });
+  function up() { if (!drag) return; drag = null; rail.classList.remove('grabbing'); go2(); }
+  rail.addEventListener('pointerup', up); rail.addEventListener('pointercancel', up);
+  rail.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  /* 키보드: 카드에 초점이 가면 그 카드가 보이게 */
+  track.addEventListener('focusin', function (e) {
+    var c = e.target.closest('.ab-c'); if (!c) return;
+    rail.scrollLeft = 0;
+    var cl = c.offsetLeft, cw = c.offsetWidth, w = rail.clientWidth;
+    if (cl + pos < 0 || cl + cw + pos > w) { pos = Math.max(minPos(), Math.min(0, -(cl - (w - cw) / 2))); vel = 0; go2(); }
+  });
+  window.addEventListener('resize', function () { pos = Math.max(minPos(), Math.min(0, pos)); render(); });
 })();

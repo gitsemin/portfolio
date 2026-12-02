@@ -34,7 +34,12 @@
     var tok = ++capTok;
     if (capSpan.textContent === text && !capSpan.getAnimations().length) return;
     capSpan.getAnimations().forEach(function (a) { a.cancel(); });
-    if (quiet || isStill() || !capSpan.animate) { capSpan.textContent = text; return; }
+    if (quiet || isStill() || !capSpan.animate) {
+      capSpan.textContent = text;
+      /* 도구가 바뀔 때: 화면 크로스페이드(300ms, stage.go)와 같은 순간·같은 곡선으로 (V34 리뷰 5) */
+      if (quiet === 'sync' && !isStill() && capSpan.animate) capSpan.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
+      return;
+    }
     capSpan.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = function () {
       if (tok !== capTok) return;
       capSpan.textContent = text;
@@ -138,7 +143,7 @@
       home.classList.remove('pv-still'); home.classList.add('pv-playing');
     }
     markCells(key, total(p));
-    show(0); schedule(st.steps[0].dur || 1800);
+    show(0, 'sync'); schedule(st.steps[0].dur || 1800);
   }
 
   /* 멈춤과 이어 가기: 상태가 바뀔 때마다 부른다 */

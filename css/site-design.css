@@ -98,3 +98,20 @@
   .dz-lb-side{border-left:0;border-top:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){.sk-p{transition:none}}
+
+/* V34 리뷰 1: 제목·설명·안내 알약은 늘 종이 위. 더미는 그 아래 한 덩어리 */
+.sk-head{position:relative;z-index:3}
+.sk-pile{z-index:1;isolation:isolate}
+.sk-hint{z-index:10001}
+.sk-pile:not(.deck){height:clamp(520px,calc(30vh + 330px),680px)}
+
+/* v3.4 QA 6: 대표 이미지가 오기 전에도 순백이 아니라 종이색 판(원본 비율) */
+.dz-img{background:var(--paper-2)}
+.dz-img img{aspect-ratio:var(--ar);background:var(--paper-2)}
+
+/* v3.5 14: 넘기기 더미(모바일) — 안내 알약은 종이 위 왼쪽 아래(site-pile.js가 자리), 더미 아래 빈 종이 140px 줄임 */
+.sk-hint.on-paper{transform:none;font-size:12.5px;padding:7px 12px;background:rgba(12,12,13,.82)}
+.sk-hint.on-paper.in{transform:none}
+.sk-hint.on-paper.gone{transform:translateY(6px)}
+.sk-pile.deck{height:calc(min(132vw,520px) - 140px)}
+@media (max-width:767px){.design:has(.sk-pile){padding-bottom:24px}}

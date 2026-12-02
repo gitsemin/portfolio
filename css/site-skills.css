@@ -96,3 +96,6 @@
   .sf-card b{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.sf-card{transition:none}}
+
+/* v3.4 QA 11: 좁은 화면이면 마우스가 있어도 모바일 안내 */
+@media (max-width:767px){.skl-hint .hint-f{display:none}.skl-hint .hint-t{display:inline}}

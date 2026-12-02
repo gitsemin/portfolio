@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/site-skills.css">
 <link rel="stylesheet" href="css/site-rich.css">
 <link rel="stylesheet" href="css/site-v33.css">
+<link rel="stylesheet" href="css/site-v34.css">
 <link rel="stylesheet" href="css/worlds/base.css">
 <link rel="stylesheet" href="css/worlds/jebi.css">
 <link rel="stylesheet" href="css/worlds/nyang.css">
@@ -59,14 +60,16 @@
   <a class="hdr-id" href="#top" aria-label="홍세민, 맨 위로"><span class="logo-sw" aria-hidden="true"><img class="lg-ink" src="assets/brand/semin-logo-ink.svg" alt="" width="31" height="28"><img class="lg-or" src="assets/brand/semin-logo-orange.svg" alt="" width="31" height="28"></span><span class="mono">HONG SEMIN</span></a>
   <div class="hdr-right">
     <a class="hdr-btn" href="https://github.com/gitsemin" target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a>
-    <button class="hdr-gear" id="verBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="verPop" aria-label="설정: 지난 버전 보기, 효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></svg></button>
+    <button class="hdr-gear hdr-snd" id="sndBtn" type="button" aria-pressed="false" aria-label="효과음" title="효과음 켜기/끄기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="snd-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button class="hdr-gear" id="verBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="verPop" aria-label="지난 버전 보기" title="지난 버전 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></svg></button>
   </div>
 </header>
 <!-- 고정 알약 내비: 늘 보인다. 진행 링 + 지금 섹션 위로 주황 알약이 미끄러진다 (V33 1.8) -->
 <nav class="pill" id="hdrNav" aria-label="섹션">
-  <svg class="pill-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle class="pr-on" id="pillRing" cx="10" cy="10" r="8" pathLength="100"/></svg>
-  <i class="hp-ind" aria-hidden="true"></i>
+  <svg class="pill-ring" viewBox="0 0 20 20" role="img" aria-label="읽은 만큼 차오르는 진행 표시"><title>읽은 만큼 차오르는 진행 표시</title><circle cx="10" cy="10" r="8"/><circle class="pr-on" id="pillRing" cx="10" cy="10" r="8" pathLength="100"/></svg>
+  <i class="hp-ind" aria-hidden="true" title="지금 보고 있는 섹션"></i>
   <a href="#tools" data-sec="tools">Tools</a><a href="#about" data-sec="about">About</a><a href="#design" data-sec="design">Design</a><a href="#founder" data-sec="founder">Founder</a><a href="#skills" data-sec="skills">Skills</a>
+  <span class="pill-bar" aria-hidden="true"><i></i></span><span class="pill-now" id="pillNow" aria-hidden="true"></span>
 </nav>
 
 <main id="main">
@@ -81,7 +84,6 @@
     <span id="top"></span>
     <svg class="hero-grid" aria-hidden="true" preserveAspectRatio="none"><g id="heroGrid"></g></svg>
     <div class="hero" id="hero">
-      <p class="hero-en hero-hook" id="heroHook"><span class="hk-t">집중 시간이 되면</span> <span class="hk-t">봇이 모두의 마이크를</span> <span class="hk-l3"><span class="hk-t">끕니다.</span><span class="hk-clock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v5M15 13.5A3 3 0 0 1 9 11V9M5.5 11a6.5 6.5 0 0 0 11 4.7M18.5 11a6.5 6.5 0 0 1-.4 2.2M12 17.5V21M3 3l18 18"/></svg><b id="hkClock">25:00</b></span></span></p>
       <div class="h1-wrap" id="h1Wrap">
         <h1 class="h-xl" id="heroTitle"><span class="ln">제가 쓸 도구는</span> <span class="ln">직접 만듭니다<em class="dot">.</em></span></h1>
         <div class="dt-ov" id="dtOv" aria-hidden="true">
@@ -89,21 +91,23 @@
           <div class="dt-cur" id="dtCur"><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1.5l15 8.2-6.6 1.7-3.6 6.3z" fill="#0C0C0D" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Semin</span></div>
         </div>
       </div>
+      <p class="hero-hook" id="heroHook"><span class="hk-t">집중 시간이 되면</span> <span class="hk-t">봇이 모두의</span> <span class="hk-l3"><span class="hk-t">마이크를 끕니다.</span><span class="hk-clock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v5M15 13.5A3 3 0 0 1 9 11V9M5.5 11a6.5 6.5 0 0 0 11 4.7M18.5 11a6.5 6.5 0 0 1-.4 2.2M12 17.5V21M3 3l18 18"/></svg><b id="hkClock">25:00</b></span></span></p>
       <div class="lead-wrap">
         <p class="lead hero-lead">저는 AI(Claude Code)로 매일 쓰는 도구를 직접 만들고, 쉐어폴리오로 창업을 준비합니다. 모니터 화면을 누르면 그 도구 안에 들어가 직접 써 볼 수 있습니다.</p>
       </div>
       <div class="hero-cta">
         <a class="btn magnetic btn-sub" id="heroEnter" href="#tools"><span class="bs-t"><span id="heroEnterT">디스코드 체험판 열기</span><small>가짜 디스코드에서 /시작 눌러 보기</small></span> <span class="arr" aria-hidden="true">→</span></a>
-        <a class="hero-link" href="#method">어떻게 만들었나 <span class="arr dn" aria-hidden="true">↓</span></a>
+        <a class="hero-link hero-pill" href="#method">어떻게 만들었나 <span class="arr dn" aria-hidden="true">↓</span></a>
       </div>
     </div>
 
-    <!-- 장난감: 같은 재질의 부푼 원단 오브젝트 넷(커서=디자인, 반짝이=AI, 말풍선=대화하는 도구, ⌘=코딩). 끌어서 던질 수 있다 -->
+    <!-- 조각 오브제 다섯(3d-final): 왼쪽 아래 큰 링 → 오른쪽 위 작은 반구로 대각선. 끌어서 던질 수 있다 (BRIEF 52) -->
     <div class="toys" id="toys" aria-hidden="true">
-      <span class="toy t-ring" data-toy="ring" data-depth=".7"><span class="toy-in"><img src="assets/3d-final/ring.webp" width="392" height="411" alt="" decoding="async" draggable="false"></span></span>
-      <span class="toy t-arch" data-toy="arch" data-depth=".45"><span class="toy-in"><img src="assets/3d-final/arch.webp" width="427" height="340" alt="" decoding="async" draggable="false"></span></span>
-      <span class="toy t-steps" data-toy="steps" data-depth=".55"><span class="toy-in"><img src="assets/3d-final/steps.webp" width="344" height="321" alt="" decoding="async" draggable="false"></span></span>
-      <span class="toy t-dome" data-toy="dome" data-depth=".22"><span class="toy-in"><img src="assets/3d-final/dome.webp" width="363" height="244" alt="" decoding="async" draggable="false"></span></span>
+      <span class="toy t-ring" data-toy="ring" data-depth=".9"><i class="toy-hit"></i><span class="toy-in"><img src="assets/3d-final/ring.webp" width="392" height="411" alt="" decoding="async" draggable="false"></span></span>
+      <span class="toy t-arch" data-toy="arch" data-depth=".35"><span class="toy-in"><img src="assets/3d-final/arch.webp" width="427" height="340" alt="" decoding="async" draggable="false"></span></span>
+      <span class="toy t-steps" data-toy="steps" data-depth=".6"><span class="toy-in"><img src="assets/3d-final/steps.webp" width="344" height="321" alt="" decoding="async" draggable="false"></span></span>
+      <span class="toy t-cyl" data-toy="cyl" data-depth=".5"><span class="toy-in"><img src="assets/3d-final/cylinder.webp" width="264" height="373" alt="" decoding="async" draggable="false"></span></span>
+      <span class="toy t-dome" data-toy="dome" data-depth=".8"><span class="toy-in"><img src="assets/3d-final/dome.webp" width="363" height="244" alt="" decoding="async" draggable="false"></span></span>
     </div>
 
     <div class="scene" id="scene">
@@ -111,8 +115,9 @@
         <div class="monitor" id="monitor">
           <div class="mon-back"></div>
           <div class="mon-side l"></div><div class="mon-side r"></div><div class="mon-side t"></div><div class="mon-side b"></div>
-          <div class="stand" aria-hidden="true"><i class="stand-shadow"></i><i class="stand-foot"></i><i class="stand-lip"></i><i class="stand-side sl"></i><i class="stand-side sr"></i><i class="stand-arm"></i></div>
+          <div class="stand" aria-hidden="true"><i class="stand-cast"></i><svg class="stand-svg" viewBox="0 0 200 300" preserveAspectRatio="none" shape-rendering="geometricPrecision" aria-hidden="true"><defs><linearGradient id="stdM" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="288"><stop offset="0" stop-color="#9da1a6"/><stop offset=".45" stop-color="#cfd2d5"/><stop offset=".8" stop-color="#eef0f1"/><stop offset=".86" stop-color="#f9fafa"/><stop offset="1" stop-color="#868a90"/></linearGradient><linearGradient id="stdS" gradientUnits="userSpaceOnUse" x1="96" y1="0" x2="176" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient><filter id="stdB" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs><ellipse cx="86" cy="293" rx="78" ry="5" fill="#000" opacity=".28" filter="url(#stdB)"/><path d="M138.5,0 L86.7,244 Q81.0,266 56.0,266 L22,266 Q14,266 14,277.0 Q14,288 22,288 L127.3,288 Q158.3,288 163.7,258 L218.5,0Z" fill="url(#stdM)"/><path d="M138.5,0 L86.7,244 Q81.0,266 56.0,266 L22,266 Q14,266 14,277.0 Q14,288 22,288 L127.3,288 Q158.3,288 163.7,258 L218.5,0Z" fill="url(#stdS)"/><path d="M22,287.5 L127.3,287.5 Q158.3,287.5 163.7,258" fill="none" stroke="#6f737a" stroke-width="2" stroke-linecap="round"/><path d="M93.1,214 L86.7,244 Q81.0,266 56.0,266 L22,266" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></div>
           <div class="bezel" id="bezel">
+            <button class="mon-tap" id="monTap" type="button" tabindex="-1" aria-hidden="true"><i></i><span class="hint-f">눌러서 써 보기 ↗</span><span class="hint-t">탭해서 써 보기</span></button>
             <div class="face">
               <div class="screen" id="screen">
                 <div class="slides" id="slides"><div class="slide"><div class="home pv-fallback"><div class="pv-fb"><b>딴짓하면 짖는개</b><p>디스코드 음성 채널에서 집중 시간이 되면 봇이 모두의 마이크를 꺼서 다 같이 뽀모도로를 하게 해 줍니다.</p></div></div></div></div>
@@ -146,14 +151,18 @@
 <!-- 2. TOOLS 무대: 거대한 외곽선 이름 넷, 커서 아래만 주황으로 차오르고, 올리면 그 도구가 커서 옆에서 재생된다 (V33 2) -->
 <section class="tools dark" id="tools" aria-labelledby="toolsH" data-no="02">
   <div class="wrap tl-head">
-    <p class="tl-en" lang="en">Tools I build and <em class="acc">live with.</em></p>
+    <p class="tl-en" lang="en">Tools I build<br> and <em class="acc">live<br> with.</em></p>
     <h2 class="tl-sub" id="toolsH"><span class="tl-hint-f">이 컴퓨터에 사는 도구 넷. 내려가면 모니터 화면이 그 도구로 바뀝니다.</span><span class="tl-hint-t">이 컴퓨터에 사는 도구 넷. 옆으로 넘겨 보세요.</span></h2>
   </div>
+  <!-- 고정 무대(넓은 화면): tl-pin 높이만큼 스크롤하는 동안 왼쪽 목록과 오른쪽 모니터가 같이 붙어 있다가 같이 떨어진다 (V34 리뷰 4·5) -->
+  <div class="tl-pin" id="tlPin"><div class="tl-stage" id="tlStage">
   <ol class="tl-rows" id="tlRows"></ol>
+  <div class="tl-wm" id="tlWm" aria-hidden="true"><span class="tl-wm-n"><b>01</b> / 04</span><span class="tl-wm-t"></span></div>
+  </div></div>
   <p class="tl-count" id="tlCount" aria-hidden="true"><b>01</b><span>/ 04</span></p>
   <div class="tl-dots" id="tlDots" aria-hidden="true"></div>
+  <p class="tl-mcount" id="tlMCount" aria-hidden="true"><b>01</b><span>/ 04</span></p>
   <div class="tool-peek" id="toolPeek" aria-hidden="true"><div class="tp-scr"></div><span class="tp-name"></span></div>
-  <span class="tl-cmd" id="tlCmd" aria-hidden="true"><img src="assets/3d-final/dome.webp" width="363" height="244" alt="" loading="lazy" decoding="async" draggable="false"></span>
 </section>
 
 </div>
@@ -161,6 +170,7 @@
 <!-- 3. 소개: 이름 세 글자 + 3D 명함 (V33 4.5) -->
 <section class="about" id="about" aria-labelledby="aboutH" data-no="03">
   <div class="wrap about-in">
+    <span class="ab-dome" id="abDome" aria-hidden="true"><img src="assets/3d-final/dome.webp" width="363" height="244" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
     <h2 class="about-name" id="aboutH" aria-label="홍세민"><span class="an-m"><span>홍</span></span><span class="an-m"><span>세</span></span><span class="an-m"><span>민</span></span></h2>
     <div class="about-row">
       <div class="about-me">
@@ -187,14 +197,22 @@
 </section>
 
 <!-- 4. 케이스: TOOLS 무대가 목차를 맡는다 -->
-<section class="cases" id="cases" aria-label="도구 네 가지 자세히" tabindex="-1" data-no="04">
+<section class="cases" id="cases" aria-labelledby="casesH" tabindex="-1" data-no="04">
+  <!-- v3.5 4: 다리 한 줄. 위 검은 무대의 네 도구를 가까이에서 -->
+  <div class="wrap cs-bridge">
+    <p class="h-en doto" lang="en">Up <em class="acc">close.</em></p>
+    <h2 class="h-l" id="casesH">같은 네 도구, 이번엔 가까이에서</h2>
+    <p class="cs-sub">숫자와 만든 방법, 그리고 직접 만져 볼 수 있는 화면입니다.</p>
+    <span class="cs-toy cs-arch" aria-hidden="true"><img src="assets/3d-final/arch.webp" width="427" height="340" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+    <span class="cs-toy cs-steps" aria-hidden="true"><img src="assets/3d-final/steps.webp" width="344" height="321" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+  </div>
   <div id="caseList"></div>
 </section>
 
 <!-- 4. 디자인 (site-design.js가 채운다, 스케치 더미는 site-pile.js) -->
 <section class="design" id="design" aria-labelledby="designH" data-no="05">
   <div class="wrap">
-    <p class="h-en doto dz-title" lang="en">Off the <em class="acc">screen.</em></p><span class="dz-star" id="dzStar" aria-hidden="true"><img src="assets/3d-final/ring.webp" width="392" height="411" alt="" loading="lazy" decoding="async"></span>
+    <p class="h-en doto dz-title" lang="en">Off the <em class="acc">screen.</em></p><span class="dz-star" id="dzStar" aria-hidden="true"><img src="assets/3d-final/ring.webp" width="392" height="411" alt="" loading="lazy" fetchpriority="low" decoding="async"></span>
     <h2 class="h-l" id="designH">코드 밖에서는 이런 걸 만듭니다</h2>
     <div id="designBody"></div>
   </div>
@@ -275,7 +293,7 @@
         <svg class="m-fig" viewBox="0 0 200 70" aria-hidden="true"><rect x="6" y="10" width="40" height="40"/><rect x="54" y="10" width="40" height="40"/><rect class="sgs" x="102" y="10" width="40" height="40"/><rect x="150" y="10" width="40" height="40"/><path d="M18 34h16M66 30h16M114 26l8 8 8-8M162 34h16"/><path class="sg" d="M122 56v8"/></svg></li>
       <li class="m-step"><span class="m-node" aria-hidden="true"></span><h3>AI 여러 개를 팀으로 굴립니다</h3><p>리더 세션과 담당 세션을 git worktree로 갈라 동시에 만들고, 세션끼리 메시지로 일을 주고받습니다. 이 사이트도 제비 리더와 냥교수 세션에게 비하인드 문서를 받아 만들었고, 이 방식을 훅으로 규칙을 강제하는 멀티세션 팀 스킬로 만들었습니다.</p>
         <svg class="m-fig" viewBox="0 0 200 70" aria-hidden="true"><circle class="sgf" cx="14" cy="35" r="5"/><path d="M19 35 C55 35 55 10 85 10 H115 C145 10 145 35 184 35"/><path d="M19 35 H184"/><path d="M19 35 C55 35 55 60 85 60 H115 C145 60 145 35 184 35"/><circle cx="100" cy="10" r="3.5"/><circle cx="100" cy="35" r="3.5"/><circle cx="100" cy="60" r="3.5"/><circle class="sgf" cx="186" cy="35" r="5"/></svg></li>
-      <li class="m-step"><span class="m-node" aria-hidden="true"></span><h3>일하는 방식을 스킬로 굳힙니다</h3><p>같은 실수를 두 번 하지 않도록 절차로 써 둡니다. 끝까지, 자리비움-자율진행, 작업-위임, 발표 덱 6단계처럼 직접 쓴 스킬이 30개가 넘습니다.</p>
+      <li class="m-step"><span class="m-node" aria-hidden="true"></span><h3>일하는 방식을 스킬로 굳힙니다</h3><p>같은 실수를 두 번 하지 않도록 절차로 써 둡니다. 끝까지, 자리비움-자율진행, 작업-위임, 발표 덱 6단계처럼 직접 쓴 스킬이 <span data-skill-count>36</span>개입니다.</p>
         <svg class="m-fig" viewBox="0 0 200 70" aria-hidden="true"><rect x="8" y="8" width="54" height="54"/><path d="M18 22h34M18 32h34M18 42h22"/><path class="sg" d="M74 35h30M98 29l6 6-6 6"/><rect x="116" y="8" width="24" height="54"/><rect x="144" y="8" width="24" height="54"/><rect class="sgs" x="172" y="8" width="20" height="54"/></svg></li>
       <li class="m-step"><span class="m-node" aria-hidden="true"></span><h3>만든 도구가 스스로를 고칩니다</h3><p>냥교수는 5분마다 Claude가 새 판정 로그를 읽고, 잘못 잡은 경우를 찾아 고칩니다.</p>
         <svg class="m-fig" viewBox="0 0 200 70" aria-hidden="true"><path d="M70 35a30 22 0 1 1 6 14"/><path class="sg" d="M70 35 l-6 -8 M70 35 l8 -6"/><rect x="120" y="14" width="70" height="42"/><path d="M128 26h40M128 36h52M128 46h30"/><path class="sg" d="M172 44l5 5 9-10"/></svg></li>
@@ -294,7 +312,7 @@
       <p class="h-en doto" lang="en">Skills I <em class="acc">wrote.</em></p>
       <h2 class="h-l" id="sklH">반복하는 일은 스킬로 만듭니다</h2>
       <p class="lead">스킬은 Claude Code가 따르는 작업 절차서입니다. 세션을 팀처럼 나누는 법, 발표 덱을 만드는 순서, 과목마다 교수 기준을 쌓는 법 같은 것들을 직접 써서 씁니다.</p>
-      <p class="skl-hint"><span class="hint-f">폴더에 마우스를 올리면 카드가 솟아오릅니다. 누르면 스킬 전부를 볼 수 있습니다.</span><span class="hint-t">폴더를 누르면 스킬 전부를 볼 수 있습니다.</span></p>
+      <p class="skl-hint"><span class="hint-f">폴더에 마우스를 올리면 카드가 솟아오릅니다. 누르면 스킬 전부를 볼 수 있습니다.</span><span class="hint-t">옆으로 넘겨 보세요. 누르면 스킬 전부를 볼 수 있습니다.</span></p>
       <a class="btn magnetic" href="skills.html">스킬 전부 보기 <span class="arr" aria-hidden="true">→</span></a>
     </div>
     <div class="skl-obj" id="sklFan"></div>
@@ -306,38 +324,46 @@
   <div class="wrap">
     <p class="h-en doto" lang="en">Also <em class="acc">built.</em></p>
     <h2 class="h-l" id="idxH">그 밖에 만들어 쓰는 것</h2>
-    <div class="big-stats">
+    <div class="big-stats ab-stats">
       <div><b data-count="6900" data-suffix="+">6,900+</b><span>주요 프로젝트 커밋</span></div>
       <div><b data-count="4200" data-suffix="+">4,200+</b><span>자동 테스트</span></div>
       <div><b data-count="20" data-suffix="+">20+</b><span>만들어 쓰는 도구</span></div>
     </div>
-    <div class="idx-list" role="table" aria-label="그 밖의 도구 목록">
-      <div class="idx-row" role="row"><span class="i-name" role="cell">스터디카페 예약 동기화</span><span class="i-line" role="cell">실제 매장(룸 7개)의 네이버 예약과 키오스크를 자동으로 맞춥니다. 커밋 593, 테스트 370.</span><span class="i-st" role="cell"><i class="live" aria-hidden="true"></i>운영 중</span></div>
-      <a class="idx-row" role="row" href="demo/cooking-pomodoro/index.html" target="_blank" rel="noopener"><span class="i-name" role="cell">Cooking Pomodoro</span><span class="i-line" role="cell">집중한 시간이 요리가 되는 뽀모도로입니다.</span><span class="i-st" role="cell">데모 열기 <i class="arr" aria-hidden="true">↗</i></span></a>
-      <a class="idx-row" role="row" href="demo/cursor-maker/index.html" target="_blank" rel="noopener"><span class="i-name" role="cell">내 커서 만들기</span><span class="i-line" role="cell">직접 그린 PNG를 윈도우 커서 세트로 바꿉니다.</span><span class="i-st" role="cell">데모 열기 <i class="arr" aria-hidden="true">↗</i></span></a>
-      <div class="idx-row" role="row"><span class="i-name" role="cell">강의자료 자동 정리</span><span class="i-line" role="cell">LMS 자료와 수업 녹음 스크립트를 과목 폴더로 정리합니다. 지인에게 exe로 나눠 썼습니다.</span><span class="i-st" role="cell">사용 중</span></div>
-      <div class="idx-row" role="row"><span class="i-name" role="cell">모닝 뮤직</span><span class="i-line" role="cell">아침에 정한 스피커로 음악 알람을 켭니다.</span><span class="i-st" role="cell">사용 중</span></div>
-      <div class="idx-row" role="row"><span class="i-name" role="cell">항공권 감시</span><span class="i-line" role="cell">매일 09시에 디스코드로 알려 줍니다.</span><span class="i-st" role="cell">사용 중</span></div>
-      <div class="idx-row" role="row"><span class="i-name" role="cell">메일 브리핑</span><span class="i-line" role="cell">받은 메일을 정리해 알려 줍니다.</span><span class="i-st" role="cell">사용 중</span></div>
-      <div class="idx-row" role="row"><span class="i-name" role="cell">과외 시험지 PDF</span><span class="i-line" role="cell">문제를 모아 시험지 형식 PDF로 만듭니다.</span><span class="i-st" role="cell">사용 중</span></div>
+    <div class="ab-rail" id="abRail" role="region" aria-label="그 밖의 도구 여덟 가지. 옆으로 끌어서 넘기기">
+      <ol class="ab-track" id="abTrack">
+        <li class="ab-c"><div class="ab-in"><span class="ab-no">01</span><b class="ab-nm">스터디카페 예약 동기화</b><span class="ab-ln">실제 매장(룸 7개)의 네이버 예약과 키오스크를 자동으로 맞춥니다. 커밋 593, 테스트 370.</span><span class="ab-st live"><i aria-hidden="true"></i>운영 중</span></div></li>
+        <li class="ab-c ab-demo"><a class="ab-in" href="demo/cooking-pomodoro/index.html" target="_blank" rel="noopener" draggable="false"><span class="ab-no">02</span><span class="ab-shot" data-demo="demo/cooking-pomodoro/index.html" aria-hidden="true"><img class="ab-poster" src="assets/shots/cooking-pomodoro.webp" width="720" height="338" alt="" loading="lazy" decoding="async" draggable="false"><em class="ab-badge">▶ 데모</em></span><b class="ab-nm">Cooking Pomodoro</b><span class="ab-ln">집중한 시간이 요리가 되는 뽀모도로입니다.</span><span class="ab-go">데모 열기 <i aria-hidden="true">↗</i></span></a></li>
+        <li class="ab-c ab-demo"><a class="ab-in" href="demo/cursor-maker/index.html" target="_blank" rel="noopener" draggable="false"><span class="ab-no">03</span><span class="ab-shot" data-demo="demo/cursor-maker/index.html" aria-hidden="true"><img class="ab-poster" src="assets/shots/cursor-maker.webp" width="720" height="338" alt="" loading="lazy" decoding="async" draggable="false"><em class="ab-badge">▶ 데모</em></span><b class="ab-nm">내 커서 만들기</b><span class="ab-ln">직접 그린 PNG를 윈도우 커서 세트로 바꿉니다.</span><span class="ab-go">데모 열기 <i aria-hidden="true">↗</i></span></a></li>
+        <li class="ab-c"><div class="ab-in"><span class="ab-no">04</span><b class="ab-nm">강의자료 자동 정리</b><span class="ab-ln">LMS 자료와 수업 녹음 스크립트를 과목 폴더로 정리합니다. 지인에게 exe로 나눠 썼습니다.</span><span class="ab-st use"><i aria-hidden="true"></i>사용 중</span></div></li>
+        <li class="ab-c"><div class="ab-in"><span class="ab-no">05</span><b class="ab-nm">모닝 뮤직</b><span class="ab-ln">아침에 정한 스피커로 음악 알람을 켭니다.</span><span class="ab-st use"><i aria-hidden="true"></i>사용 중</span></div></li>
+        <li class="ab-c"><div class="ab-in"><span class="ab-no">06</span><b class="ab-nm">항공권 감시</b><span class="ab-ln">매일 09시에 디스코드로 알려 줍니다.</span><span class="ab-st use"><i aria-hidden="true"></i>사용 중</span></div></li>
+        <li class="ab-c"><div class="ab-in"><span class="ab-no">07</span><b class="ab-nm">메일 브리핑</b><span class="ab-ln">받은 메일을 정리해 알려 줍니다.</span><span class="ab-st use"><i aria-hidden="true"></i>사용 중</span></div></li>
+        <li class="ab-c"><div class="ab-in"><span class="ab-no">08</span><b class="ab-nm">과외 시험지 PDF</b><span class="ab-ln">문제를 모아 시험지 형식 PDF로 만듭니다.</span><span class="ab-st use"><i aria-hidden="true"></i>사용 중</span></div></li>
+      </ol>
+      <p class="ab-hint" aria-hidden="true"><span class="hint-f">끌어서 넘기기 · 커서를 따라 줄이 흐릅니다</span><span class="hint-t">옆으로 밀어 넘기기</span></p>
     </div>
   </div>
 </section>
 
-<!-- 10. 피날레 (BRIEF 50): 화면 가득 외곽선 대형 글자, 커서 자리만 채워져 켜진다 + 조각 오브제 다섯 -->
+<!-- 10. 피날레 (BRIEF 50, V34 A-50): 첫 화면 "짜잔." 한 낱말이 1.6배에서 제자리로 내려앉고 조각 다섯이 날아와 착지한다. 이어서 외곽선 문장 + 커서 스포트라이트 -->
 <section class="finale dark" id="finale" aria-labelledby="finH" data-no="10">
-  <div class="fin-toys" id="finToys" aria-hidden="true">
-    <span class="fin-toy f-ring" data-d="1"><img src="assets/3d-final/ring.webp" width="392" height="411" alt="" loading="lazy" decoding="async" draggable="false"></span>
-    <span class="fin-toy f-arch" data-d=".55"><img src="assets/3d-final/arch.webp" width="427" height="340" alt="" loading="lazy" decoding="async" draggable="false"></span>
-    <span class="fin-toy f-steps" data-d=".75"><img src="assets/3d-final/steps.webp" width="344" height="321" alt="" loading="lazy" decoding="async" draggable="false"></span>
-    <span class="fin-toy f-dome" data-d=".35"><img src="assets/3d-final/dome.webp" width="363" height="244" alt="" loading="lazy" decoding="async" draggable="false"></span>
-    <span class="fin-toy f-cyl" data-d=".45"><img src="assets/3d-final/cylinder.webp" width="264" height="373" alt="" loading="lazy" decoding="async" draggable="false"></span>
+  <div class="fin-a" id="finA">
+    <div class="fin-stick">
+      <div class="fin-toys" id="finToys" aria-hidden="true">
+        <span class="fin-toy f-ring" data-d="1" data-from="60,-50"><img src="assets/3d-final/ring.webp" width="392" height="411" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+        <span class="fin-toy f-arch" data-d=".55" data-from="-70,40"><img src="assets/3d-final/arch.webp" width="427" height="340" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+        <span class="fin-toy f-steps" data-d=".75" data-from="70,60"><img src="assets/3d-final/steps.webp" width="344" height="321" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+        <span class="fin-toy f-dome" data-d=".35" data-from="-60,-60"><img src="assets/3d-final/dome.webp" width="363" height="244" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+        <span class="fin-toy f-cyl" data-d=".45" data-from="20,-80"><img src="assets/3d-final/cylinder.webp" width="264" height="373" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+      </div>
+      <p class="fin-tada" id="finTada" aria-hidden="true"><span>짜잔<em>.</em></span></p>
+    </div>
   </div>
   <div class="wrap fin-in">
-    <p class="fin-kick doto" lang="en" aria-hidden="true">ta-da.</p>
     <h2 class="fin-h" id="finH">
-      <span class="fin-t fin-out"><span class="fin-l">그리고 이 사이트도 하루 만에 만들었습니다.</span><span class="fin-l fin-l2">앞으로가 기대되지 않으신가요?</span></span>
-      <span class="fin-t fin-lit" id="finLit" aria-hidden="true"><span class="fin-l">그리고 이 사이트도 하루 만에 만들었습니다.</span><span class="fin-l fin-l2">앞으로가 기대되지 않으신가요?</span></span>
+      <span class="fin-t fin-out"><span class="fin-l">그리고 이 사이트도 <span class="nw">하루 만에</span> 만들었습니다.</span><span class="fin-l fin-l2">앞으로가 기대되지 않으신가요?</span></span>
+      <span class="fin-t fin-cov" aria-hidden="true"><span class="fin-l">그리고 이 사이트도 <span class="nw">하루 만에</span> 만들었습니다.</span><span class="fin-l fin-l2">앞으로가 기대되지 않으신가요?</span></span>
+      <span class="fin-t fin-lit" id="finLit" aria-hidden="true"><span class="fin-l">그리고 이 사이트도 <span class="nw">하루 만에</span> 만들었습니다.</span><span class="fin-l fin-l2">앞으로가 기대되지 않으신가요?</span></span>
     </h2>
     <p class="fin-links"><a href="https://hongsemin.com" target="_blank" rel="noopener">hongsemin.com <span aria-hidden="true">↗</span></a><a href="https://github.com/gitsemin" target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a><a class="fin-top" href="#top">맨 위로 <span aria-hidden="true">↑</span></a></p>
   </div>
@@ -348,14 +374,13 @@
 <footer class="end dark" id="end">
   <div class="wrap end-in">
     <p class="end-hi">끝까지 봐 주셔서 고맙습니다. 화면 속 도구는 맨 위 모니터에서 언제든 다시 써 볼 수 있습니다.</p>
-    <p class="end-links"><a href="#top">맨 위로 ↑</a><a href="https://hongsemin.com" target="_blank" rel="noopener">hongsemin.com ↗</a><a href="https://github.com/gitsemin" target="_blank" rel="noopener">github ↗</a></p>
   </div>
-  <div class="wordmark" id="wordmark" aria-hidden="true"><span>WORKING INDEX</span><span class="wm-lit">WORKING INDEX</span></div>
+  <div class="wordmark" id="wordmark" aria-hidden="true"><span class="wm-out">WORKING INDEX</span><span class="wm-cov">WORKING INDEX</span><span class="wm-lit">WORKING INDEX</span></div>
   <p class="wrap colophon">이 사이트도 Claude Code로 만들었습니다. 빌드 없는 정적 HTML·CSS·JS에 GSAP와 Lenis를 얹었습니다.</p>
 </footer>
 
-<!-- 설정: 지난 버전 + 효과음 (versions-ui.js) -->
-<div class="ver-pop" id="verPop" role="dialog" aria-label="설정" hidden></div>
+<!-- ⚙ 지난 버전 (versions-ui.js). 효과음은 헤더의 자기 단추 -->
+<div class="ver-pop" id="verPop" role="dialog" aria-label="지난 버전" hidden></div>
 
 <!-- 화면 속 세계 -->
 <div class="world" id="world" role="dialog" aria-modal="true" aria-labelledby="worldName" hidden>

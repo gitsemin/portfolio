@@ -11,6 +11,7 @@
   /* 숫자 하나씩: 지난 Receipts 표(v3 index.html)의 값 그대로, 접힌 화면 한 줄 설명 끝에 쉬운 말로 */
   var NUM = { jebi: ['2,486', '자동 테스트 2,486개가 통과합니다.'], nyang: ['242', '지금까지 커밋 242개를 쌓았습니다.'], dog: ['1,431', '자동 테스트 1,431개를 돌립니다.'], talk: ['74', '만들기 전에 학생 74명에게 설문했습니다.'] };
   /* 세계 쪽 한 줄(line)에 이미 그 숫자가 있으면 덧붙이지 않는다 */
+  var NUMLBL = { jebi: '자동 테스트', nyang: '커밋', dog: '자동 테스트', talk: '학생 설문 응답' };
   function num(k, line) { var n = NUM[k]; return n && String(line || '').indexOf(n[0]) < 0 ? n[1] : ''; }
 
   function metric(m) {
@@ -31,9 +32,24 @@
 
     var h = '';
     h += '<div class="case-fold wrap"><div class="cf-text">';
+    h += '<p class="case-idx" aria-hidden="true"><b>' + ('0' + (W.order.indexOf(k) + 1)).slice(-2) + '</b> / ' + ('0' + W.order.length).slice(-2) + ' · 가까이</p>';
     h += '<h2 class="case-h" id="case-' + k + '-h">' + W.esc(title) + '</h2>';
+    /* v3.5 4: 위 검은 무대가 이미 한 줄 정의를 말했다. 넓은 화면의 케이스는 새 재료로 연다: 실제 숫자 + 무엇으로 어떻게 만들었나 */
+    var figs = [];
+    if (NUM[k]) figs.push([NUM[k][0], NUMLBL[k]]);
+    (c.metrics || []).forEach(function (m) { var t = W.metricText(m); if (figs.length < 3 && !figs.some(function (f) { return t.replace(/\D/g, '') && t.replace(/\D/g, '') === f[0].replace(/\D/g, ''); })) figs.push([t, m.label]); });
+    var how = (c.meta || []).filter(function (m) { return m[0] === 'STACK' || m[0] === 'ROLE'; });
+    h += '<div class="case-up">' + (figs.length ? '<dl class="cu-figs">' + figs.map(function (f) { return '<div><dt>' + W.esc(f[1]) + '</dt><dd>' + W.esc(f[0]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+      (how.length ? '<p class="cu-how">' + how.map(function (m) { return '<span><small>' + META_LABEL[m[0]] + '</small>' + W.esc(m[1]) + '</span>'; }).join('') + '</p>' : '') + '</div>';
     var nm = num(k, w.line);
     if (w.line || nm) h += '<p class="case-def">' + W.esc(w.line || '') + (nm ? ' <span class="case-num">' + nm + '</span>' : '') + '</p>';
+    /* 좁은 화면(v3.4 QA 8): 바로 위 가로 카드가 이미 line의 첫 문장을 보여 주므로, 케이스는 케이스 제목 줄(headline)과 나머지 문장으로 시작한다.
+       딴짓개 카드는 headline을 쓰므로 그대로 둔다 */
+    var first = (String(w.line || '').match(/^.*?(다|요)\.(?=\s|$)/) || [''])[0];
+    if (k !== 'dog' && first) {
+      var rest = String(w.line).slice(first.length).trim(), mt = [c.headline, rest].filter(Boolean).join(' ');
+      if (mt) h += '<p class="case-def case-def-m">' + (c.headline ? '<b class="case-kick">' + W.esc(c.headline) + '</b> ' : '') + W.esc(rest) + (nm ? ' <span class="case-num">' + nm + '</span>' : '') + '</p>';
+    }
     h += '<div class="cf-acts"><button class="btn-try" type="button" data-enter="' + k + '">' + W.esc(short(w, k)) + ' 써 보기 ▶</button>' +
       '<button class="case-toggle" type="button" aria-expanded="false" aria-controls="case-' + k + '-more">자세히 <span class="arr" aria-hidden="true">↓</span></button></div>';
     h += '</div><div class="cf-mock" id="case-' + k + '-mock" data-cursor="만져 보기"><span class="cf-cue" aria-hidden="true">만져 보세요 · 끌기 · 누르기</span></div></div>';

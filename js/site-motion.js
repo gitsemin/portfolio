@@ -10,7 +10,7 @@
   /* 헤더 숨김 + 고정 알약(진행 링, 지금 섹션) + 어두운 섹션 위에서 헤더 뒤집기 (V33 1.8) */
   var hdr = $('hdr'), ring = $('pillRing'), lastY = 0, ticking = false;
   var secs = [].slice.call(document.querySelectorAll('main > section[id], main > .duo > section[id], footer.end'));
-  var NAVMAP = { tools: 'tools', cases: 'tools', about: 'about', design: 'design', founder: 'founder', skills: 'skills', index: 'skills' };
+  var NAVMAP = { tools: 'tools', cases: '', about: 'about', design: 'design', founder: 'founder', skills: 'skills', index: 'skills' };
   var lastSec = null;
   var nav = $('hdrNav'), navLinks = nav ? [].slice.call(nav.querySelectorAll('a[data-sec]')) : [];
   var ind = nav && nav.querySelector('.hp-ind'), navOn = null;
@@ -26,13 +26,18 @@
     setInd();
   }
   var lastTheme = '', stageEl = $('stage');
+  /* 11 진행 막대 + 지금 섹션 이름 (스크롤하는 동안만 이름이 뜬다) */
+  var NAMES = { stage: 'Intro', tools: 'Tools', about: 'About', cases: '', design: 'Design', founder: 'Founder', method: 'How I build', skills: 'Skills', index: 'Also built', finale: 'Finale', end: 'End' };
+  var pillNow = $('pillNow'), nowTxt = '', movT = 0;
   function onScroll() {
     ticking = false;
     var y = window.scrollY || 0, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    if (ring) ring.style.setProperty('--pr', (100 - Math.min(1, y / max) * 100).toFixed(2));
+    var pp = Math.min(1, y / max);
+    if (ring) ring.style.setProperty('--pr', (100 - pp * 100).toFixed(2));
+    if (nav) nav.style.setProperty('--pp', pp.toFixed(4));
     var hide = y > 80 && y > lastY + 2;
     if (y < lastY - 2 || y <= 80) hide = false;
-    if (Math.abs(y - lastY) > 2) { hdr.classList.toggle('hide', hide); lastY = y; }
+    if (Math.abs(y - lastY) > 2) { hdr.classList.toggle('hide', hide); html.classList.toggle('pill-down', hide); lastY = y; }   /* 모바일 알약: 내려갈 때 숨고 올라오면 나타난다 (V34 B-19) */
     html.classList.toggle('scrolled', y > 8);
     /* 히어로(티커)를 지나야 모바일 아래 알약이 올라온다 */
     if (stageEl) html.classList.toggle('past-hero', stageEl.getBoundingClientRect().bottom < innerHeight * .5);
@@ -46,6 +51,13 @@
     }
     if (nav) nav.classList.toggle('inv', !!(pillSec && pillSec.classList.contains('dark')));
     var id = sec ? (NAVMAP[sec.id] || '') : '';
+    if (pillNow) {
+      /* 케이스(About 아래 도구 자세히)는 메뉴에 없다: 이름을 되돌려 'Tools'로 거꾸로 가지 않게 칩을 쉰다 */
+      var nm = sec ? (NAMES[sec.id] || '') : 'Intro', t = nm ? nm + ' · ' + Math.round(pp * 100) + '%' : '';
+      if (t !== nowTxt) { nowTxt = t; pillNow.textContent = t; if (nav) nav.setAttribute('title', t ? '읽은 만큼: ' + t : ''); }
+      if (!t) { nav.classList.remove('moving'); clearTimeout(movT); }
+      else if (y > 8) { nav.classList.add('moving'); clearTimeout(movT); movT = setTimeout(function () { nav.classList.remove('moving'); }, 1400); }
+    }
     if (id !== lastSec) { lastSec = id; setNav(id); }
     /* 헤더 줄(위 30px)이 어두운 섹션 위면 알약·로고를 종이색으로 */
     var th = top && top.classList.contains('dark') ? 'light' : '';
@@ -55,6 +67,16 @@
   window.addEventListener('resize', function () { lastSec = null; onScroll(); setInd(); });
   onScroll();
   if (document.fonts) document.fonts.ready.then(function () { lastSec = null; onScroll(); setInd(); });
+
+  /* 11 디자인 큰 글자: 들어올 때 한 번 왼쪽에서 오른쪽으로 쓸려 나타난다(키네틱 한 순간). 모션 줄이기면 그대로 */
+  if (!W.reduce && 'IntersectionObserver' in window) {
+    var revs = [].slice.call(document.querySelectorAll('#design .dz-title, #design .h-l'));
+    revs.forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) el.classList.add('rv-wait'); });
+    /* 잘린(clip-path) 글자 자체는 교차가 0이라 섹션을 지켜본다 */
+    var dsec = $('design');
+    var rio = dsec && new IntersectionObserver(function (es) { if (!es[0].isIntersecting) return; rio.disconnect(); revs.forEach(function (el) { el.classList.add('rv-in'); }); }, { rootMargin: '0px 0px 200px 0px' });
+    if (rio) rio.observe(dsec);
+  }
 
   /* 푸터 워드마크: 커서 아래만 켜진다 (BRIEF 28, 공용 W.spot) */
   var wm = $('wordmark');
@@ -120,6 +142,8 @@
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
     W.lenis = lenis;
+    var jumpT = 0, PILL_CLEAR = 88;
+    function endJump() { clearTimeout(jumpT); html.classList.remove('is-jumping'); }
     /* 같은 페이지 앵커는 Lenis로 (짧게) */
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -129,10 +153,16 @@
       e.preventDefault();
       var dest = id === 'top' ? 0 : el;
       /* 섹션은 자기 위 여백이 있어 그대로, 케이스 같은 안쪽 목표는 알약 아래로 */
-      var off = id === 'top' || id === 'stage' || el.tagName === 'SECTION' ? 0 : -80;
-      lenis.scrollTo(dest, { duration: .8, offset: off, onComplete: function () {
+      /* 섹션은 위 여백이 알약(위 14 + 높이 44) + 24px보다 좁을 때만 그만큼 덜 내려간다 (V34 리뷰 17) */
+      var off = id === 'top' || id === 'stage' ? 0 : el.tagName === 'SECTION' ? Math.min(0, (parseFloat(getComputedStyle(el).paddingTop) || 0) - (innerWidth < 768 ? 24 : PILL_CLEAR)) : -PILL_CLEAR;
+      /* v3.5 9: 거리만큼 짧게(최대 .8초), 여섯 화면이 넘으면 바로 점프. 움직이는 동안 본문 클릭을 막아 도착한 자리의 갤러리 등이 눌리지 않게 */
+      var to = typeof dest === 'number' ? dest : dest.getBoundingClientRect().top + (window.scrollY || 0) + off, dist = Math.abs(to - (window.scrollY || 0));
+      var far = dist > innerHeight * 6, dur = Math.min(.8, .3 + dist / 20000);
+      html.classList.add('is-jumping'); clearTimeout(jumpT); jumpT = setTimeout(endJump, far ? 300 : dur * 1000 + 700);
+      lenis.scrollTo(dest, { duration: dur, immediate: far, offset: off, force: true, onComplete: function () {
         /* 위쪽 이미지가 늦게 로드되어 자리가 밀렸으면 한 번 더 맞춘다 */
-        if (typeof dest !== 'number' && Math.abs(dest.getBoundingClientRect().top - off) > 4) lenis.scrollTo(dest, { duration: .45, offset: off });
+        if (typeof dest !== 'number' && Math.abs(dest.getBoundingClientRect().top - off) > 4) lenis.scrollTo(dest, { duration: .3, offset: off, onComplete: endJump });
+        else endJump();
       } });
       if (id === 'cases') setTimeout(function () { el.focus({ preventScroll: true }); }, 900);
     });
@@ -182,10 +212,10 @@
   /* ---------- 첫 화면: 제목 글자 등장은 site-hero.js(CSS), 여기서는 나머지가 따라 들어온다 ---------- */
   document.dispatchEvent(new Event('hero:words'));
   if (performance.now() < 2500) {
-    gsap.timeline({ defaults: { ease: 'expo.out' }, delay: .1 })
-      .from('.hero-en, .lead-wrap, .hero-cta', { opacity: 0, y: 16, duration: .8, stagger: .08, clearProps: 'opacity,transform' }, .35)
-      .from('.hero-foot', { yPercent: 60, opacity: 0, duration: .9, clearProps: 'transform,opacity' }, .5)
-      .from('#scene', { opacity: 0, y: 30, duration: 1.1, clearProps: 'opacity,transform' }, .15);
+    /* V34 리뷰 14: 버튼·리드는 CSS가 맡는다(버튼은 처음부터 제 색). 모니터와 바닥 띠는 0.9초 안에 자리 잡는다 */
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .from('.hero-foot', { yPercent: 60, opacity: 0, duration: .6, clearProps: 'transform,opacity' }, .2)
+      .from('#scene', { opacity: 0, y: 24, duration: .75, clearProps: 'opacity,transform' }, .05);
   }
 
   /* 해시로 바로 들어왔으면 무대 맨 위 */
@@ -193,7 +223,11 @@
 
   /* ---------- 섹션 리빌 (once, 짧게, top 88%) ---------- */
   /* 섹션 제목과 소개 줄: 아래에서 살짝 */
-  gsap.utils.toArray('main > section:not(#stage):not(#tools):not(#founder) .h-l, main > section:not(#stage):not(#tools) .h-en, .about-me, .big-stats, .fd-h').forEach(function (el) {
+  /* 픽셀 영문 제목(v3.4 QA 10): 제자리에 다 그려 둔 채 불투명도만, 화면 200px 앞에서 시작해 0.4초 안에 끝난다(반쯤 그려진 순간이 안 보이게) */
+  gsap.utils.toArray('main > section:not(#stage):not(#tools):not(#design) .h-en').forEach(function (el) {
+    from(el, { opacity: 0, duration: .4, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top bottom+=200', once: true } }, el);
+  });
+  gsap.utils.toArray('main > section:not(#stage):not(#tools):not(#founder) .h-l, .about-me, .big-stats, .fd-h').forEach(function (el) {
     from(el, { y: 20, opacity: 0, duration: .7, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }, el);
   });
   gsap.utils.toArray('.plate-in').forEach(function (p) {
@@ -236,8 +270,6 @@
     } });
   });
 
-  /* ---------- 등장 ---------- */
-  from('.idx-row', { y: 14, opacity: 0, stagger: .03, duration: .5, ease: 'expo.out', scrollTrigger: { trigger: '.idx-list', start: 'top 90%', once: true } }, '.idx-list');
 
   /* ---------- 새로 고침 ---------- */
   var loaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r, { once: true }); });

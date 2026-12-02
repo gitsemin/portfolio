@@ -213,7 +213,7 @@
             off = [false, false, false]; setSay('brk'); W.sound && W.sound.ding && W.sound.ding();
             timer = setInterval(function () {
               left--; if (left > 0) return paint();
-              stop(); setPhase('done'); left = 25; setSay('done'); go.disabled = false; go.innerHTML = '<span aria-hidden="true">' + ICON.slash + '</span>다시 시작'; paint();
+              stop(); setPhase('done'); left = 25; kEl.textContent = '다음 판'; setSay('done'); go.disabled = false; go.innerHTML = '<span aria-hidden="true">' + ICON.slash + '</span>다시 시작'; paint();
             }, 260);
           }
           paint();
@@ -238,9 +238,10 @@
     io.observe(p);
   }
 
-  /* 3D 말풍선(소프트터치 그래파이트, assets/dog/bubble.webp) 위에 '멍!'. 짖는 순간마다 통 튀어나왔다 사라진다 */
+  /* '멍!' 말풍선: 잉크 몸통 + 꼬리를 SVG 한 장(한 path)으로, 흰 외곽선 스티커. 짖는 순간마다 통 튀어나왔다 사라진다 */
+  var WOOF_SVG = '<svg viewBox="0 0 100 88" aria-hidden="true" focusable="false"><path d="M40.1 74.8A46 36 0 1 0 22.4 67.6Q16 78 5 86Q24 85 40.1 74.8Z"/></svg>';
   function woof(text, cls) {
-    return W.h('span', { class: 'dg-woof' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, [h('img', { src: 'assets/dog/bubble.webp', alt: '', width: '348', height: '308', decoding: 'async' }), h('b', {}, text || '멍!')]);
+    return W.h('span', { class: 'dg-woof' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true', html: WOOF_SVG }, h('b', {}, text || '멍!'));
   }
   function popWoof(host, text, cls, ms) {
     if (!host) return null;
@@ -251,7 +252,7 @@
   }
 
   /* TOOLS 무대 행 캐릭터 훅 (V33 2.2): W.dogParts.peek(host) → 그만두기 함수.
-     host 안(오른쪽 아래 기준)에 원형 프로필 개가 통 튀어 오르고 3D 말풍선 '멍!'이 붙는다. 크기는 host의 --peek(기본 104px).
+     host 안(오른쪽 아래 기준)에 원형 프로필 개가 통 튀어 오르고 말풍선 '멍!'이 붙는다. 크기는 host의 --peek(기본 104px).
      움직임을 끄면 튀지 않고 그 자리에 서 있다. 소리는 내지 않는다(호버만으로 짖으면 시끄럽다) */
   W.dogParts = {
     peek: function (host) {
@@ -571,6 +572,8 @@
       ])));
 
       pmBar = pMeter.querySelector('.fg');
+      /* 코치 2단계 기준점: 폰 왼쪽 가장자리 아래쪽. 말풍선이 이 점 왼쪽(채팅창과 폰 사이)에 떠서 결과 요소를 가리지 않는다 */
+      d.area.appendChild(h('span', { class: 'dg-anchor', 'aria-hidden': 'true' }));
 
       /* ---------- PC 감시 카드 ---------- */
       d.area.appendChild(h('aside', { class: 'dg-watch', 'aria-label': 'PC 감시 상태' }, [
@@ -597,6 +600,9 @@
         ]);
         log.appendChild(m);
         log.scrollTop = o.top && m.offsetHeight > log.clientHeight - 24 ? m.offsetTop - 8 : log.scrollHeight;
+        /* 모바일: 글이 목록보다 길면 카드 아래 끝이 칩 줄 위에 오게(카드가 목록보다 크면 카드 머리부터) */
+        var em = d.el.classList.contains('compact') && m.offsetHeight > log.clientHeight && m.querySelector('.dg-embed');
+        if (em) { var et = m.offsetTop + em.offsetTop; log.scrollTop = em.offsetHeight + 12 > log.clientHeight ? et - 6 : et + em.offsetHeight + 6 - log.clientHeight; }
         return m;
       }
       function statusEmbed() {
@@ -786,7 +792,9 @@
         pdate.textContent = W.fmtDate(simDate());
         if (tclock) tclock.textContent = t;
       }
+      var idleS = 0;
       T.i(function () {
+        if (phase === 'idle' && ++idleS % 60) return;   // 시작 전에는 실제 시간대로 흐른다: 진입 직후 폰 시각 = 마지막 메시지 시각
         clock++; tickPhone();
         if (phase === 'idle') return;
         left--;
@@ -818,12 +826,12 @@
 
       /* ---------- 시작 화면 ---------- */
       renderVoice(); setCmds(); setWatch(); tickPhone();
-      msg(ppl[1], [txt('집중실 들어왔어요. 오늘은 4시까지 같이 해요')], { off: -14 });
-      msg(dy, [txt('한 판 하고 밥 먹으러 가자')], { off: -9 });
-      msg('bot', [txt('공부방을 지키는 개입니다. 아래 <span class="dg-code">/시작</span>을 누르면 다 같이 25분 집중을 시작해요. 집중 중에 SNS를 1분 넘게 보면 채널에서 멘션하며 짖습니다.')], { off: -1 });
+      msg(ppl[1], [txt('집중실 들어왔어요. 오늘은 4시까지 같이 해요')], { off: -3 });
+      msg(dy, [txt('한 판 하고 밥 먹으러 가자')], { off: -1 });
+      msg('bot', [txt('공부방을 지키는 개입니다. 아래 <span class="dg-code">/시작</span>을 누르면 다 같이 25분 집중을 시작해요. 집중 중에 SNS를 1분 넘게 보면 채널에서 멘션하며 짖습니다.')], { off: 0 });
 
       /* 코치 말풍선이 글을 가리지 않게.
-         데스크톱: 채팅 목록 아래에 말풍선 높이만큼 빈 자리를 두고(1·3·4단계 말풍선이 거기 뜬다), 2단계는 폰 바로 아래에 띄우며 그동안 PC 감시 카드를 숨긴다.
+         데스크톱: 채팅 목록 아래에 말풍선 높이만큼 빈 자리를 두고(1·3·4단계 말풍선이 거기 뜬다), 2단계는 폰 왼쪽 바깥(그 빈 자리 높이)에 띄운다. PC 감시 카드는 그대로 보인다.
          모바일: 말풍선은 늘 폰 옆 칸에 고정(dog.css), 그 칸의 PC 감시 카드는 코치가 끝날 때까지 숨긴다. */
       var padNow = 0, compactNow = function () { return d.el.classList.contains('compact'); };
       function syncCoach() {
@@ -833,6 +841,14 @@
         world.classList.toggle('dg-coaching', !!layer);
         world.classList.toggle('dg-s2', n === 2 && !using);
         world.classList.toggle('dg-s2-open', n === 2 && !!using);
+        if (n === 2 && !compactNow()) {   // 2단계 기준점 높이: 말풍선 아래 끝이 입력창 바로 위(채팅의 비워 둔 칸 안)에 오게
+          var anc = d.area.querySelector('.dg-anchor'), ar = d.area.getBoundingClientRect(), cr = compose.getBoundingClientRect();
+          if (anc && cr.height) anc.style.top = Math.round(cr.top - ar.top - tip.offsetHeight / 2 - 16) + 'px';
+        }
+        /* 1·4단계: 말풍선은 명령 버튼 가운데 위에 뜨는데, 채팅 열 왼쪽 밖(채널·음성 목록)으로 삐져나가지 않게 입력창 왼쪽 끝 안으로 민다 (dog.css가 translate로 적용, 꼬리는 버튼을 계속 가리킴) */
+        var btn = !compactNow() && (n === 1 || n === 4) && compose.querySelector(n === 1 ? '[data-cmd=start]' : '[data-cmd=stats]'), sx = 0;
+        if (btn) { var br = btn.getBoundingClientRect(), pr = compose.getBoundingClientRect(); sx = Math.max(0, Math.round(pr.left + 8 - (br.left + br.width / 2 - tip.offsetWidth / 2))); }
+        world.style.setProperty('--dg-sx', sx + 'px');
         var want = layer && !compactNow() ? tip.offsetHeight + 28 : 0;
         if (want === padNow) return;
         padNow = want; log.style.paddingBottom = want ? want + 'px' : '';
@@ -853,19 +869,20 @@
               if (phase !== 'idle') fire(); else waitStart = fire;
               return function () { waitStart = null; clearTimeout(id); var t = world && world.querySelector('.coach-tip'); if (t) t.classList.remove('dg-ok'); };
             } },
-          { target: '.dg-phone-scr',
-            get text() { return (compactNow() ? '← ' : '↑ ') + '여기를 눌러 SNS 열기. 집중 중에 폰에서 스냅을 1분 넘게 보면 채널에서 짖어요'; },
-            get placement() { return compactNow() ? 'right' : 'bottom'; },
+          { get target() { return compactNow() ? '.dg-phone-scr' : '.dg-anchor'; },
+            get text() { return compactNow() ? '← 폰에서 스냅을 눌러 SNS 열기. 집중 중에 1분 넘게 보면 채널에서 짖어요' : '폰에서 스냅을 눌러 보세요. 집중 중에 SNS를 1분 넘게 보면 채널에서 짖어요'; },
+            get placement() { return compactNow() ? 'right' : 'left'; },
             until: function (next) { waitBark = next; syncCoach(); return function () { waitBark = null; }; } },
           { target: '[data-bark=me]', text: '1분이 넘자 채널에서 멘션하며 짖었어요', placement: 'bottom',
             until: function (next) { syncCoach(); var id = setTimeout(next, 2600); return function () { clearTimeout(id); }; } },
           { target: '[data-win=discord] [data-cmd=stats]', text: '공부 시간은 마이크를 끈 시간으로 셉니다. 통계 카드를 받아 보세요', placement: 'top', until: 'click' }
         ], { intro: '체험판 · 친구들과 공부하는 디스코드 방입니다. 1초가 1분으로 흘러요', done: '채팅창에 잡담을 써 보면 잔소리도 들을 수 있어요' });
+        requestAnimationFrame(syncCoach);   // 1단계 말풍선이 처음 그려지는 프레임부터 제자리에
       }, 600);
 
       return function () {
         T.clear(); waitBark = null; waitStart = null;
-        if (world) world.classList.remove('dg-coaching', 'dg-s2', 'dg-s2-open');
+        if (world) { world.classList.remove('dg-coaching', 'dg-s2', 'dg-s2-open'); world.style.removeProperty('--dg-sx'); }
         if (coach && coach.stop) coach.stop();
         if (d.destroy) d.destroy();
       };

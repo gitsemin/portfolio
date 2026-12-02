@@ -587,3 +587,6 @@
   .w-nyang .ny-bang.on,.w-nyang .ny-browser.ny-alarm::after,.w-nyang .nb-tab.swatted{animation:none}
   .ny-peek .ny-peek-clip img,.ny-peek-say{transition:none}
 }
+
+/* V34 펀치: 390에서 체험 안내 칩(.coach-intro)이 하단 고양이 패널의 0분/0개/0번 통계 줄을 덮었다. 모바일에선 토스트와 같은 위쪽 자리로 올린다 */
+@media (max-width:767px){.world.w-nyang .coach-intro{top:72px;bottom:auto}.world.w-nyang .coach-intro.out{transform:translate(-50%,-10px)}}

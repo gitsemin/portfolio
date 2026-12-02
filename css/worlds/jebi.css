@@ -304,6 +304,7 @@
 .case-jebi .viz-wrap{max-width:none}
 .jb-lab{margin:0}
 /* 케이스 그림 칸의 새 무대는 모두 밝고 따뜻한 바탕화면(V33 3.1, FB32: 어두운 실험실 판 금지) */
+.jb-mac-desk{--jb-col:clamp(210px,23.5vw,340px)}
 .jb-lab-stage{--jb-desk:radial-gradient(58% 60% at 74% 18%,rgba(255,251,244,.95),rgba(255,251,244,0) 70%),linear-gradient(160deg,#FBF3E6 0%,#F6E3CF 55%,#EFD5BC 100%);
   position:relative;height:clamp(300px,34vw,420px);border-radius:12px;overflow:hidden;isolation:isolate;background:var(--jb-desk);box-shadow:inset 0 0 0 1px rgba(59,50,43,.08)}
 /* 빈 곳을 누르면 새가 반응하므로 손가락 커서, 새 몸 위에서는 위젯 코드가 grab으로 바꾼다 */
@@ -312,8 +313,11 @@
 .jb-lab-stage:after{content:"";position:absolute;left:0;right:0;top:80%;height:34px;border-top:1px solid rgba(140,95,60,.2);background:linear-gradient(rgba(140,95,60,.13),rgba(140,95,60,0));pointer-events:none;z-index:0}
 
 /* ---------- 놀이 창: 맥 플로팅 창 ---------- */
-.jb-mac{--jb-px:0;--jb-py:0;--jb-sp:.5;container-type:inline-size}
-.jb-mac-stage{position:relative;padding:clamp(28px,3.6vw,56px) clamp(14px,9%,140px) clamp(30px,3.4vw,52px);perspective:1500px}
+.jb-mac{--jb-px:0;--jb-py:0;--jb-sp:.5;--jb-wh:clamp(380px,34vw,520px);container-type:inline-size}
+.jb-mac.jb-zoomed{--jb-wh:clamp(440px,42vw,640px)}
+/* 창 높이 clamp(380,34vw,520)(V34 B-33), 폭은 높이의 1.62배까지: 빈 복숭아 벌판 대신 16:9 바탕화면. 장난감은 창 기준으로 붙는다 */
+.jb-mac-anchor{position:relative;max-width:calc(var(--jb-wh) * 1.62);margin:0 auto;transition:max-width .55s cubic-bezier(.16,1,.3,1)}
+.jb-mac-stage{position:relative;padding:clamp(28px,5.4vw,80px) clamp(14px,9%,140px) clamp(30px,3.4vw,52px);perspective:1500px}
 .jb-macwin{--jb-rz:-1.2deg;position:relative;z-index:1;border-radius:12px;overflow:hidden;background:#F4F1EC;border:1px solid rgba(0,0,0,.1);
   box-shadow:0 30px 80px -30px rgba(40,30,20,.35),0 0 0 .5px rgba(0,0,0,.08);
   transform:rotate(var(--jb-rz)) rotateX(calc(var(--jb-py) * -5deg)) rotateY(calc(var(--jb-px) * 5deg));transition:transform .7s cubic-bezier(.16,1,.3,1);
@@ -330,8 +334,7 @@
 .jb-tl:hover button{color:rgba(0,0,0,.55)}
 .jb-tl .jb-r:after{content:"\00D7";margin-top:-1px}.jb-tl .jb-y:after{content:"\2212"}.jb-tl .jb-g:after{content:"+"}
 .jb-tl button:focus-visible{outline:2px solid #2F6FE4;outline-offset:2px}
-.jb-mac-desk{height:clamp(280px,27vw,375px);border-radius:0;box-shadow:none;transition:height .55s cubic-bezier(.16,1,.3,1)}
-.jb-mac.jb-zoomed .jb-mac-desk{height:clamp(360px,38vw,520px)}
+.jb-mac-desk{height:calc(var(--jb-wh) - 32px);border-radius:0;box-shadow:none;transition:height .55s cubic-bezier(.16,1,.3,1);container:jbdesk/inline-size}
 .jb-macwin.jb-shake{animation:jb-shake .5s cubic-bezier(.36,.07,.19,.97)}
 @keyframes jb-shake{10%,90%{translate:-2px 0}20%,80%{translate:5px 0}30%,50%,70%{translate:-10px 0}40%,60%{translate:10px 0}}
 .jb-macwin.jb-dip{animation:jb-dip .9s cubic-bezier(.5,0,.2,1)}
@@ -341,30 +344,31 @@
 @keyframes jb-glow{to{translate:22% 12%;scale:1.15}}
 
 /* 바탕화면 물건: 폴더(제비 일기), 시계 위젯 */
-.jb-ico{position:absolute;left:3.5%;top:7%;z-index:2;width:clamp(70px,7.4vw,96px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:0;border-radius:10px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jb-ico{position:absolute;right:3.5%;top:6%;z-index:0;width:clamp(80px,9vw,128px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:0;border-radius:10px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .jb-ico img{display:block;width:78%;height:auto;filter:drop-shadow(0 6px 8px rgba(60,80,130,.22));transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.jb-ico:hover img{transform:translateY(-4px) rotate(-5deg) scale(1.06)}
-.jb-ico span{padding:2px 7px;border-radius:5px;font:600 12px/1.3 "Pretendard Variable",Pretendard,sans-serif;color:#3B322B;white-space:nowrap}
+.jb-ico:hover img,.jb-ico.hov img{transform:translateY(-4px) rotate(-5deg) scale(1.06)}
+.jb-ico span{padding:2px 7px;border-radius:5px;font:650 13px/1.3 "Pretendard Variable",Pretendard,sans-serif;color:#3B322B;white-space:nowrap}
 .jb-ico:focus-visible{outline:none}.jb-ico:focus-visible span,.jb-ico:active span{background:#2F6FE4;color:#fff}
-.jb-clockw{position:absolute;right:3.5%;top:8%;z-index:2;min-width:136px;padding:13px 18px 12px;border-radius:18px;box-sizing:border-box;
+/* 배치: 시계 위젯 왼쪽 위(맥 위젯 자리), 폴더 오른쪽 위(맥 바탕화면 아이콘 자리), 할 일 카드 오른쪽 아래 */
+.jb-clockw{position:absolute;left:3.5%;top:7%;z-index:0;width:var(--jb-col);padding:14px 18px 13px;border-radius:18px;box-sizing:border-box;
   background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 30px -16px rgba(120,70,30,.45);color:#3B322B;font-family:"Pretendard Variable",Pretendard,sans-serif;pointer-events:none}
-.jb-clockw b{display:block;font-size:clamp(22px,2.3vw,30px);font-weight:750;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.jb-clockw span{display:block;margin-top:7px;font-size:12px;font-weight:550;color:#7A6C60;white-space:nowrap}
+.jb-clockw b{display:block;font-size:clamp(26px,2.8vw,40px);font-weight:750;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.jb-clockw span{display:block;margin-top:7px;font-size:13px;font-weight:550;color:#7A6C60;white-space:nowrap}
 
 /* 독 */
 .jb-dock{position:absolute;left:50%;bottom:10px;z-index:3;transform:translateX(-50%);display:flex;align-items:flex-end;gap:6px;padding:7px 10px 5px;border-radius:20px;
   background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 0 .5px rgba(80,50,30,.16),0 14px 30px -14px rgba(110,60,20,.45)}
 .jb-dk{--dk-s:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 1px;border:0;background:none;cursor:pointer;transform-origin:50% 100%;
   transform:scale(var(--dk-s));margin:0 calc((var(--dk-s) - 1) * 16px);transition:transform .14s ease-out,margin .14s ease-out;-webkit-tap-highlight-color:transparent}
-.jb-dk-i{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;color:#fff;
+.jb-dk-i{width:clamp(44px,3.7vw,54px);height:clamp(44px,3.7vw,54px);border-radius:12px;display:grid;place-items:center;color:#fff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.08),0 5px 10px -4px rgba(60,30,10,.45)}
-.jb-dk-i .ico{width:22px;height:22px}
+.jb-dk-i .ico{width:24px;height:24px}
 .jb-dk-feed .jb-dk-i{background:linear-gradient(160deg,#FF8A3D,#FF4D00)}
 .jb-dk-dance .jb-dk-i{background:linear-gradient(160deg,#3A342E,#0C0C0D)}
 .jb-dk-pet .jb-dk-i{background:linear-gradient(160deg,#FFFDF8,#F1E3D0);color:#3B322B}
 .jb-dk-fortune .jb-dk-i{background:linear-gradient(160deg,#F8C08A,#E2894A)}
 .jb-dk-diary .jb-dk-i{background:linear-gradient(160deg,#A9BCD8,#6E86AD)}
-.jb-dk-l{position:relative;font:650 11px/1 "Pretendard Variable",Pretendard,sans-serif;color:#3B322B;white-space:nowrap;letter-spacing:-.02em}
+.jb-dk-l{position:relative;font:650 12px/1 "Pretendard Variable",Pretendard,sans-serif;color:#3B322B;white-space:nowrap;letter-spacing:-.02em}
 .jb-dk.on .jb-dk-l:after{content:"";position:absolute;left:50%;bottom:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#3B322B}
 .jb-dk:focus-visible{outline:none}.jb-dk:focus-visible .jb-dk-i{outline:2px solid #2F6FE4;outline-offset:2px}
 .jb-dk.hop .jb-dk-i{animation:jb-dk-hop .75s cubic-bezier(.3,0,.3,1)}
@@ -375,10 +379,44 @@
 .jb-sheet{position:absolute;z-index:4;left:50%;top:5%;max-height:calc(80% - 8px);overflow:auto;transform:translateX(-50%);transform-origin:50% 0;animation:jb-sheet .38s cubic-bezier(.2,1.3,.4,1) both;scrollbar-width:thin}
 @keyframes jb-sheet{from{opacity:0;translate:0 -14px;scale:.94}}
 .jb-sheet .jb-slip-src{display:none}
-.jb-hint{position:absolute;left:50%;top:40%;z-index:2;margin:0;padding:7px 14px;border-radius:999px;background:var(--paper,#FFFDF8);color:var(--ink,#1A1A1A);border:1px solid rgba(26,26,26,.14);box-shadow:0 6px 18px rgba(120,70,30,.12);
-  font:600 13.5px/1.3 "Pretendard Variable",Pretendard,sans-serif;white-space:nowrap;pointer-events:none;transform:translateX(-50%);transition:opacity .45s,transform .45s;animation:jb-hint-in .6s .9s both cubic-bezier(.16,1,.3,1)}
-.jb-hint.gone{animation:none;opacity:0;transform:translate(-50%,-8px)}
-@keyframes jb-hint-in{from{opacity:0;transform:translate(-50%,8px)}}
+/* 안내 말풍선: 새 옆에 붙어 다닌다(JS가 translate). 꼬리는 새 쪽 */
+.jb-tip{position:absolute;left:0;top:0;z-index:3;margin:0;padding:10px 16px;border-radius:16px;background:#1A1A1A;color:#FFFDF8;opacity:0;
+  font:600 15px/1.35 "Pretendard Variable",Pretendard,sans-serif;letter-spacing:-.01em;box-sizing:border-box;width:10em;word-break:keep-all;pointer-events:none;box-shadow:0 10px 24px -10px rgba(60,30,10,.55);transition:opacity .4s}
+.jb-tip:before{content:"";position:absolute;top:50%;left:-7px;width:14px;height:14px;margin-top:-7px;background:inherit;border-radius:2px;transform:rotate(45deg)}
+.jb-tip.flip:before{left:auto;right:-7px}
+.jb-tip.up:before{top:auto;bottom:-7px;left:50%;margin:0 0 0 -7px}
+.jb-tip.on{opacity:1}.jb-tip.gone{opacity:0}
+
+/* 오른쪽 아래 소품: 위젯 패널 '오늘' 카드 + 카드 위로 삐져나온 운세 쪽지(features/panel 토큰). 쪽지는 커서를 올리면 쑥 올라온다 */
+/* 폴더·시계·카드는 새 캔버스 아래(z 0): 새가 그 앞을 지나가고, 누르기는 jebi.js가 아래로 넘긴다 */
+.jb-memo-wrap{position:absolute;right:3.5%;bottom:23%;z-index:0;width:var(--jb-col)}
+.jb-memo.jebi-pn{--s:#fcfcfb;--s2:#f0eeea;--line:#e8e5df;--ink:#1d1b18;--mid:#4f4c46;--q:#6a665f;--act:#a64509;
+  position:relative;z-index:1;width:auto;margin:0;padding:12px 12px 8px;font-family:"Pretendard Variable",Pretendard,sans-serif;rotate:1.2deg;
+  box-shadow:0 1px 2px rgba(29,27,24,.06),0 26px 44px -20px rgba(110,60,20,.45),0 0 0 .5px rgba(80,50,30,.12)}
+.jb-memo .jb-w-todo label{font-size:14.5px}
+.jb-memo .jb-w-todo li{min-height:31px}.jb-memo .hd-n{font-size:20px}.jb-memo .rhw{height:27px}.jb-memo .jb-w-dd li{min-height:28px;align-items:center}
+.jb-memo li.hov input{border-color:var(--ink);background:var(--s2)}
+.jb-memo .jb-w-todo li.done label{text-decoration:line-through;color:var(--q)}
+.jb-memo-slip{position:absolute;z-index:0;left:12%;top:-34px;width:138px;padding:10px 12px 11px;border:0;border-radius:4px;text-align:left;cursor:pointer;
+  background:repeating-linear-gradient(transparent 0 21px,rgba(166,69,9,.12) 21px 22px),#FFF8E8;color:#3B322B;font-family:"Pretendard Variable",Pretendard,sans-serif;
+  box-shadow:0 10px 18px -10px rgba(110,60,20,.5),inset 0 0 0 1px rgba(166,69,9,.16);rotate:-4deg;transition:translate .35s cubic-bezier(.3,1.6,.5,1),rotate .35s}
+.jb-memo-slip b{display:block;font-size:12.5px;font-weight:750;letter-spacing:-.01em}
+.jb-memo-slip span{display:block;margin-top:4px;font-size:11.5px;color:#A64509;white-space:nowrap}
+.jb-memo-slip em{font-style:normal;font-weight:800;color:#E0482A}
+.jb-memo-slip:hover,.jb-memo-slip.hov,.jb-memo-slip:focus-visible{translate:0 -18px;rotate:-7deg;outline:none}
+.jb-memo-slip:focus-visible{box-shadow:0 0 0 2px #2F6FE4}
+/* 좁은 창(390, 접힌 칸): 카드는 시계 아래 오른쪽, 디데이 줄과 쪽지 글은 접는다 */
+@container jbdesk (max-width:740px){.jb-memo-dd{display:none}}
+@container jbdesk (max-width:600px){
+  .jb-memo.jebi-pn{padding:9px 9px 5px;font-size:12px}
+  .jb-memo .hd-n{font-size:15px}.jb-memo .hd-m{font-size:10.5px}
+  .jb-memo .jb-w-todo li{min-height:23px}.jb-memo .jb-w-todo label{font-size:12px}
+  .jb-memo-dd,.jb-memo .rhw{display:none}
+  .jb-memo-wrap{bottom:auto;top:31%}
+  .jb-clockw{padding:11px 14px 10px;border-radius:15px}.jb-clockw b{font-size:clamp(20px,7cqw,30px)}.jb-clockw span{margin-top:5px;font-size:12px}
+  .jb-memo-slip{display:none}
+  .jb-tip{padding:8px 12px;width:132px}
+}
 .jb-ping{position:absolute;z-index:2;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid rgba(255,77,0,.75);pointer-events:none;animation:jb-ping .7s ease-out forwards}
 @keyframes jb-ping{from{transform:scale(.2);opacity:1}to{transform:scale(1.5);opacity:0}}
 
@@ -386,12 +424,13 @@
 .jb-toy{position:absolute;z-index:2;height:auto;pointer-events:none;user-select:none;filter:drop-shadow(0 18px 20px rgba(90,45,10,.22));
   translate:calc(var(--jb-px) * -30px) calc(var(--jb-py) * -22px);transition:translate .6s cubic-bezier(.16,1,.3,1);animation:jb-bob 6s ease-in-out infinite}
 @keyframes jb-bob{50%{transform:translateY(-12px)}}
-.jb-toy-ring{width:clamp(96px,10.5%,150px);left:.5%;top:16%;rotate:calc((var(--jb-sp) - .5) * 60deg - 8deg)}
-.jb-toy-dome{width:clamp(90px,9.6%,150px);right:1.5%;bottom:10%;rotate:calc((var(--jb-sp) - .5) * -120deg);animation-delay:-3s;animation-duration:5s}
+/* 링은 창 왼쪽 아래 모서리 앞에(바닥 띠만 살짝 덮음), 돔은 제목 표시줄 오른쪽 위에 얹혀 있다 */
+.jb-toy-ring{width:clamp(130px,13vw,200px);left:calc(clamp(130px,13vw,200px) * -.78);bottom:-7%;z-index:3;rotate:calc((var(--jb-sp) - .5) * 60deg - 8deg)}
+.jb-toy-dome{width:clamp(96px,9vw,136px);right:7%;top:calc(clamp(96px,9vw,136px) * -.5);z-index:0;rotate:calc((var(--jb-sp) - .5) * -40deg);animation-delay:-3s;animation-duration:5s}
 /* 좁은 그림 칸(펼친 케이스의 옆 칸, 태블릿): 링은 제목 표시줄 오른쪽 모서리에 걸친다(폴더를 가리지 않게) */
 @container (max-width:900px){
-  .jb-toy-ring{width:clamp(64px,15cqw,96px);left:auto;right:-1%;top:0}
-  .jb-toy-dome{width:clamp(60px,13cqw,96px);right:-1%;bottom:6%}
+  .jb-toy-ring{width:clamp(64px,15cqw,96px);left:auto;right:-3%;top:-6%;bottom:auto}
+  .jb-toy-dome{width:clamp(60px,12cqw,90px);right:auto;left:-2%;top:auto;bottom:-5%;z-index:3}
   .jb-mac-stage{padding-left:clamp(8px,3cqw,28px);padding-right:clamp(16px,6cqw,48px)}
 }
 /* 접힌 케이스 칸: 유리판·기울기는 창이 직접 하므로 끈다 */
@@ -402,22 +441,22 @@
 }
 @media (max-width:767px){
   .jb-mac-stage{padding:22px 6px 26px}
-  .jb-mac-desk{height:310px}
-  .jb-mac.jb-zoomed .jb-mac-desk{height:420px}
-  .jb-toy-ring{width:64px;left:auto;right:-4px;top:-6px}
-  .jb-toy-dome{width:60px;right:auto;left:-6px;bottom:auto;top:44%}
+  .jb-mac{--jb-wh:380px}.jb-mac.jb-zoomed{--jb-wh:470px}
+  .jb-toy-ring{width:64px;left:auto;right:-4px;top:-14px;bottom:auto}
+  .jb-toy-dome{width:56px;right:auto;left:-8px;top:auto;bottom:-14px;z-index:3}
   .jb-ico{width:62px;top:6%}
-  .jb-clockw{min-width:0;padding:10px 12px;top:7%;border-radius:14px}
+  .jb-clockw{padding:10px 12px;top:6%;border-radius:14px}
   .jb-clockw b{font-size:20px}.jb-clockw span{font-size:11px}
   .jb-dock{gap:3px;padding:5px 7px 4px;border-radius:16px;bottom:7px}
-  .jb-dk-i{width:36px;height:36px;border-radius:9px}
+  .jb-dk-i{width:41px;height:41px;border-radius:10px}
+  .jb-dk-i .ico{width:19px;height:19px}
   .jb-dk-i .ico{width:19px;height:19px}
   .jb-dk-l{font-size:10px}
   .jb-sheet{top:3%;max-height:calc(80% - 4px);scale:.86}
 }
 @media (prefers-reduced-motion:reduce){
-  .jb-macwin,.jb-toy,.jb-mac-glow,.jb-dk.hop .jb-dk-i,.jb-sheet,.jb-ping,.jb-hint{animation:none!important}
-  .jb-macwin,.jb-toy,.jb-dk,.jb-mac-desk{transition:none!important}
+  .jb-macwin,.jb-toy,.jb-mac-glow,.jb-dk.hop .jb-dk-i,.jb-sheet,.jb-ping{animation:none!important}
+  .jb-macwin,.jb-toy,.jb-dk,.jb-mac-desk,.jb-mac-anchor,.jb-memo-slip,.jb-tip{transition:none!important}
 }
 .jb-props .jb-lab-stage{height:clamp(320px,34vw,430px)}
 .jb-props .jb-lab-stage .jb-cv{inset:0 0 96px 0;height:auto}

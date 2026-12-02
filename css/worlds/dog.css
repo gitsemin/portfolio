@@ -411,7 +411,7 @@ button.dg-ib:hover{background:#3A3C42;color:var(--dc-text)}
 
 /* ---------- 모바일: 스크롤 없는 고정 격자. 위 = 채팅 창(메시지 목록만 안에서 스크롤), 아래 = 폰 | PC 감시(코치 중엔 코치 말풍선 칸) ----------
    한 화면에 채팅과 폰이 늘 같이 보인다. 작업 표시줄 높이는 .vd의 flex가 따로 잡아 두어 그 밑으로는 아무것도 안 그린다 */
-.world.w-dog{--dg-row:clamp(220px,33svh,300px)}
+.world.w-dog{--dg-row:clamp(260px,32svh,300px)}
 .vd.compact.dg-desk .vd-area{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--dg-row);gap:8px;padding:8px;overflow:hidden}
 .vd.compact.dg-desk .dg-win{grid-column:1/-1;grid-row:1;margin:0;min-height:0}
 .vd.compact .dg-win .vwin-title{display:none}
@@ -629,16 +629,19 @@ html.no-motion .dg-case-dc *{animation:none!important}
 .dg-vcp-rule{font-size:12.5px;color:#B5BAC1}
 .dg-vcp-ff{margin-left:auto;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;color:#6D6F78}
 
-/* ---------- 3D 말풍선 '멍!' (assets/dog/bubble.webp) ---------- */
-.dg-woof{position:absolute;z-index:8;width:var(--ww,84px);aspect-ratio:348/308;pointer-events:none;transform-origin:12% 92%;animation:dgWoof 1.4s cubic-bezier(.2,1.4,.4,1) both}
-.dg-woof img{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
-.dg-woof b{position:absolute;left:8%;right:4%;top:40%;text-align:center;color:#F6EFE4;font:900 calc(var(--ww,84px) * .25)/1 var(--f-sans);letter-spacing:-.04em;translate:0 -50%;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+/* ---------- 말풍선 '멍!': 잉크 몸통 + 꼬리 한 path(SVG), 흰 외곽선 스티커, 흰 900 글자 ----------
+   어두운 디스코드·바탕화면 위에서도 흰 테두리로 또렷하다. 꼬리는 왼쪽 아래(.at-phone은 거울로 오른쪽 아래) */
+.dg-woof{position:absolute;z-index:8;width:var(--ww,84px);aspect-ratio:100/88;pointer-events:none;transform-origin:8% 96%;animation:dgWoof 1.4s cubic-bezier(.2,1.4,.4,1) both}
+.dg-woof svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+.dg-woof path{fill:var(--woof-bg,#0B0B0C);stroke:var(--woof-line,#fff);stroke-width:3.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dg-woof b{position:absolute;left:52%;top:45%;translate:-50% -50%;white-space:nowrap;color:var(--woof-fg,#fff);font:900 calc(var(--ww,84px) * .27)/1 var(--f-sans);letter-spacing:-.05em}
 @keyframes dgWoof{0%{opacity:0;scale:.25;rotate:-16deg}16%{opacity:1;scale:1.1;rotate:5deg}28%{scale:1;rotate:0deg}78%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -10px;scale:.92}}
 .dg-m-av{position:relative}
-.dg-woof.at-av{--ww:74px;left:24px;bottom:22px}
-.dg-woof.at-phone{--ww:124px;right:calc(100% - 26px);top:7%;transform-origin:88% 92%}
-.dg-woof.at-phone img{scale:-1 1}
-.dg-woof.at-phone b{left:4%;right:8%}
+/* 케이스 카드: 아바타 바로 위 아바타 칸 안에서만. 이름·메시지 글자 쪽으로 넘어가지 않는다 */
+.dg-woof.at-av{--ww:56px;left:-4px;bottom:calc(100% + 4px)}
+.dg-woof.at-phone{--ww:124px;right:calc(100% - 26px);top:7%;transform-origin:92% 96%}
+.dg-woof.at-phone svg{scale:-1 1}
+.dg-woof.at-phone b{left:48%}
 
 /* ---------- TOOLS 행 캐릭터 (W.dogParts.peek) ---------- */
 .dg-peek{--peek:104px;position:absolute;right:0;bottom:0;width:calc(var(--peek) * 1.95);height:calc(var(--peek) * 1.62);pointer-events:none}
@@ -681,11 +684,12 @@ html.no-motion .dg-case-dc *{animation:none!important}
   .dg-vcp *,.dg-woof,.dg-peek *,.dg-burst,.dg-burst *,.dg-mic.flip,.dg-vs-off.flip{animation:none!important;transition:none!important}
 }
 html.no-motion .dg-vcp *,html.no-motion .dg-woof,html.no-motion .dg-peek *,html.no-motion .dg-burst *{animation:none!important;transition:none!important}
-.vd.compact .dg-woof.at-phone{--ww:96px;right:auto;left:-18px;top:-26px;transform-origin:12% 92%}
-.vd.compact .dg-woof.at-phone img{scale:1 1}
-/* 어두운 바탕(TOOLS 무대)에서는 크림색 말풍선 + 시그널 주황 글자: 같은 3D 원단을 밝게 비춘 것처럼 */
-.dg-woof.cream img{filter:brightness(3) sepia(.3) saturate(1.2) drop-shadow(0 12px 18px rgba(0,0,0,.55))}
-.dg-woof.cream b{color:#FF4D00;text-shadow:none}
+/* 모바일: 폰 오른쪽 위 모서리(신호·배터리 아이콘 위)에 작게. 시계 글자, 입력창, 옆 칸 PC 감시 카드를 가리지 않는다 */
+.vd.compact .dg-woof.at-phone{--ww:64px;right:-6px;left:auto;top:-16px;transform-origin:8% 96%}
+.vd.compact .dg-woof.at-phone svg{scale:1 1}
+.vd.compact .dg-woof.at-phone b{left:52%}
+/* 어두운 무대(TOOLS)에서는 주황 몸통 + 흰 글자 */
+.dg-woof.cream{--woof-bg:#FF4D00}
 
 /* 체험판: 첫 클릭 전까지 /시작 버튼을 크게, 주황 고리로 부른다. 한 번 시작하면(.used) 사라진다. 채팅 속 /시작 글자는 버튼처럼 보이지 않게 */
 [data-win=discord] [data-cmd=start]:not(.used){position:relative;z-index:1;scale:1.04;transform-origin:left center;background:rgba(255,106,31,.1);box-shadow:inset 0 0 0 2px #FF6A1F;animation:dgStartRing 1.6s ease-out infinite}
@@ -701,25 +705,34 @@ html.no-motion .dg-vcp *,html.no-motion .dg-woof,html.no-motion .dg-peek *,html.
 /* ---------- 체험판 코치: 말풍선이 글을 가리지 않게 (dog.js syncCoach가 .world에 단계 클래스를 붙인다) ---------- */
 .dg-compose{z-index:2}
 .dg-compose.mini .dg-cmd,[data-win=discord] .dg-cmd{min-height:44px}
-/* 2단계: 폰 아래 PC 감시 카드를 숨기고 그 자리에 말풍선. 스냅 아이콘에 고리 + '여기를 눌러' 꼬리표. SNS를 열면 말풍선은 빠지고 카드가 돌아온다 */
-.world.w-dog.dg-s2 .dg-watch{opacity:0;visibility:hidden}
+/* 2단계: 말풍선은 폰 왼쪽 바깥(채팅창의 비워 둔 아래 칸 높이)에 뜨고, 폰을 가리키는 건 스냅 아이콘의 주황 맥동 고리와 '여기를 눌러' 꼬리표가 한다.
+   기준점(.dg-anchor)은 폰 왼쪽 가장자리 아래쪽의 보이지 않는 점. PC 감시 카드는 가리지 않는다. SNS를 열면 말풍선은 빠진다 */
+.dg-anchor{position:absolute;left:calc(83.5cqw - 69cqh * 9 / 39 - 18px);top:calc(4cqh + 69cqh * .8);width:1px;height:1px;pointer-events:none}
+.vd.compact .dg-anchor{display:none}
 .world.w-dog.dg-s2 .coach-tip{max-width:240px}
+/* 1·4단계: 말풍선을 채팅 열(입력창 왼쪽 끝) 안으로 민다. 밀린 만큼 꼬리를 되돌려 버튼을 계속 가리킨다. 값은 dog.js syncCoach가 --dg-sx로 준다 */
+@media (min-width:760px){
+  .world.w-dog.dg-s2 .coach-tip{max-width:min(240px,24vw)}
+  .world.w-dog .coach-tip{translate:var(--dg-sx,0px) 0}
+  .world.w-dog .coach-tip[data-place=top]:after,.world.w-dog .coach-tip[data-place=bottom]:after{left:calc(var(--tail,50%) - 6px - var(--dg-sx,0px))}
+}
+@media (min-width:760px){.world.w-dog.dg-s2 .coach-ring{opacity:0}}
 .world.w-dog.dg-s2-open .coach-tip,.world.w-dog.dg-s2-open .coach-ring{opacity:0!important;pointer-events:none}
 .dg-tapme{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin:14px 0 0;padding:6px 11px;border-radius:99px;background:#FF4D00;color:#fff;font-size:12px;font-weight:700;line-height:1.2;box-shadow:0 8px 18px -6px rgba(255,77,0,.7);visibility:hidden;opacity:0;transition:opacity .25s}
 .dg-tapme span{font-size:1.15em}
 .world.w-dog.dg-s2 .dg-tapme{visibility:visible;opacity:1;animation:dgTap 1.1s ease-in-out infinite}
-.world.w-dog.dg-s2 .dg-app[data-app=snap] .dg-app-i{animation:dgSnapRing 1.2s ease-out infinite}
-@keyframes dgSnapRing{0%{box-shadow:0 0 0 3px #FF4D00,0 0 0 3px rgba(255,77,0,.9)}100%{box-shadow:0 0 0 3px #FF4D00,0 0 0 16px rgba(255,77,0,0)}}
+.world.w-dog.dg-s2 .dg-app[data-app=snap] .dg-app-i{animation:dgSnapRing 2s ease-out infinite}
+@keyframes dgSnapRing{0%{box-shadow:0 0 0 3px #FF4D00,0 0 0 3px rgba(255,77,0,.9)}60%,100%{box-shadow:0 0 0 3px #FF4D00,0 0 0 18px rgba(255,77,0,0)}}
 @keyframes dgTap{50%{transform:translateY(-3px)}}
 /* 폰의 1분 원형 게이지: 0:00 → 1:00, 1:00에서 '1분 초과'로 .6초 멈춘 뒤 짖는다 */
 .dg-f-meter{top:50%;transform:translateY(-50%);gap:8px;padding:12px 8px 14px}
-.dg-f-ring{position:relative;width:min(150px,80%);aspect-ratio:1;display:grid;place-items:center}
+.dg-f-ring{position:relative;width:min(170px,88%);aspect-ratio:1;display:grid;place-items:center}
 .dg-f-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .dg-f-ring circle{fill:none;stroke-width:9}
 .dg-f-ring .bg{stroke:rgba(255,255,255,.16)}
 .dg-f-ring .fg{stroke:#FF4D00;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .1s linear}
-.dg-f-meter .dg-f-ring b{position:relative;display:grid;justify-items:center;font-size:30px;line-height:1}
-.dg-f-ring b small{font-size:11px;font-weight:500;margin-top:4px;color:rgba(255,255,255,.6)}
+.dg-f-meter .dg-f-ring b{position:relative;display:grid;justify-items:center;font-size:clamp(30px,6.4cqh,44px);line-height:.95;letter-spacing:-.04em}
+.dg-f-ring b small{font-size:.42em;font-weight:700;margin-top:.25em;color:rgba(255,255,255,.7);letter-spacing:-.01em}
 .dg-f-meter.over .fg{stroke:#F23F43}
 .dg-f-meter.over .dg-f-ring{animation:dgOver .5s ease-in-out 2}
 .dg-f-meter.over>small{font-size:13px;letter-spacing:-.01em}
@@ -742,3 +755,36 @@ html.no-motion .dg-vcp *,html.no-motion .dg-woof,html.no-motion .dg-peek *,html.
   .dg-tapme,.dg-app-i,.dg-m.flash,.dg-f-ring,.dg-ff i{animation:none!important}
 }
 html.no-motion .dg-tapme,html.no-motion .dg-app-i,html.no-motion .dg-m.flash,html.no-motion .dg-f-ring{animation:none!important}
+
+/* ---------- 폭 고정 (FB38): 상태가 바뀌어도 목업·칩·버튼 폭이 흔들리지 않게 ----------
+   두 케이스 목업은 data-base-w(460) 고정 폭(W.fitMock이 inline width를 준다). 안쪽 글자는 한 줄 말줄임, 상태 칩·버튼은 가장 긴 문구 기준 min-width */
+.dg-vcp,.dg-case-dc{width:460px;max-width:100%}
+.dg-vcp-top b,.dg-vcp-top em,.dg-vcp-rule,.dg-case-top b,.dg-case-top em,.dg-vcp-tile>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dg-vcp-timer{min-width:136px;justify-content:center}
+.dg-vcp .dg-vcp-go{min-width:142px;justify-content:center;flex:0 0 auto}
+.dg-vcp-min{min-width:62px;text-align:center}
+.dg-vcp-msg{min-height:66px}
+.dg-case-top .dg-case-go{min-width:74px;text-align:center}
+.dg-case-top .dg-case-poke{flex:0 0 auto}
+
+/* ---------- 모바일 체험판 높이 배분 (v3.4): 폰 칸은 260px 이상, 채팅은 /시작 카드가 칩 줄에 잘리지 않을 만큼.
+   칩 줄은 목록 아래 일반 흐름(.dg-log가 flex:1로 남는 높이만 쓴다). 카드는 dog.js msg()가 아래 끝까지 보이게 스크롤한다.
+   키가 작은 폰(<=740px)에서는 채널 머리줄을 접는다. 음성 참여자·마이크 상태는 카드의 참여 줄이 같은 정보를 보여 준다 */
+.vd.compact .dg-log{padding-bottom:8px}
+.vd.compact .dg-compose.mini .dg-cmds{padding:6px 8px}
+.vd.compact .dg-in{height:40px}
+.vd.compact .dg-compose{padding-bottom:6px}
+.vd.compact .dg-embed{padding:8px 12px 10px}
+.vd.compact .dg-e-big{margin:0 0 6px}
+.vd.compact .dg-e-f{flex-wrap:nowrap;margin-top:8px;overflow:hidden}
+.vd.compact .dg-e-foot{display:none}
+@media (max-height:740px){
+  .vd.compact .dg-top{display:none}
+  .vd.compact .dg-vstrip{padding:6px 12px}
+}
+@media (max-height:700px){.vd.compact .dg-vstrip{display:none}}
+/* 좁은 폰 목업: 상태줄 시각은 한 줄, 키 작은 화면에선 날짜 줄을 접어 '여기를 눌러' 꼬리표가 화면 안에 남게 */
+.vd.compact .dg-sb{white-space:nowrap;padding:6px 8px 0}
+.vd.compact .dg-tapme{margin-top:6px;padding:4px 7px}
+@media (max-height:740px){.vd.compact .dg-lock span{display:none}.vd.compact .dg-lock{padding:2px 0 4px}}
+.world.w-dog.dg-s2 .vd.compact .dg-homebar i{opacity:0}

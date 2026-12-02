@@ -295,18 +295,7 @@
 
       var d = W.desk(root, { os: 'mac', wallpaper: WALL });
       d.el.classList.add('tk-desk');
-      /* 바탕화면 구석의 3D 아치(창 뒤). 커서 쪽으로 살짝 기울고, 누르면 말랑하게 눌리고, 답을 하나 할 때마다 한 번 뛴다 */
-      var toy = h('img', { class: 'tk-toy', src: OBJ_3D, alt: '', width: 427, height: 340, decoding: 'async', draggable: 'false', 'aria-hidden': 'true' });
-      d.area.appendChild(toy);
-      function hop(cls) { if (reduce) return; toy.classList.remove(cls); void toy.offsetWidth; toy.classList.add(cls); }
-      toy.addEventListener('click', function () { hop('squish'); try { W.sound.pop(); } catch (e) {} });
-      function tilt(e) {
-        if (reduce || d.el.classList.contains('compact')) return;
-        var r = d.el.getBoundingClientRect();
-        toy.style.setProperty('--tx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
-        toy.style.setProperty('--ty', ((e.clientY - r.top) / r.height - .5).toFixed(3));
-      }
-      d.el.addEventListener('pointermove', tilt);
+      /* 바탕화면 3D 아치는 뺐다: 두 창이 바탕화면을 거의 다 덮어 창에 안 닿는 자리가 아래 띠뿐이고, 거기선 떠도는 아이콘처럼 보였다. 아치는 실제 기록(케이스) 예시 그림에 남아 있다 */
       if (d.bar) d.bar.insertBefore(h('span', { class: 'tk-menu', 'aria-hidden': 'true' }, [h('b', {}, 'Talkfolio'), h('span', {}, '파일'), h('span', {}, '편집'), h('span', {}, '보기'), h('span', {}, '창')]), d.bar.children[1] || null);
 
       /* ---------- 실제 앱 창 (브라우저) ---------- */
@@ -323,7 +312,7 @@
         ]),
         wrap
       ]);
-      var app = mkWin(d, { id: 'app', title: 'Talkfolio', icon: MARK, theme: 'light', x: '2.4%', y: '16px', w: '70%', h: 'calc(100% - 104px)', cls: 'tk-win tk-app', body: appBody, mobileOrder: 2 });
+      var app = mkWin(d, { id: 'app', title: 'Talkfolio', icon: MARK, theme: 'light', x: '2.4%', y: '16px', w: '70%', h: 'calc(100% - 128px)', cls: 'tk-win tk-app', body: appBody, mobileOrder: 2 });
 
       /* 앱을 APP_W 폭으로 그리고 창에 맞춰 줄인다. 좁은 화면(compact)에서는 앱 자체의 모바일 배치를 쓴다 */
       function fit() {
@@ -382,7 +371,7 @@
         ]),
         note = h('p', { class: 'tk-gd-note' }, 'AI 키 없이 규칙으로 답하는 체험 모드입니다. 답은 이 브라우저에만 저장됩니다. 내 사진을 올려도 됩니다.')
       ]);
-      mkWin(d, { id: 'guide', title: '시작하기', icon: GUIDE, theme: 'light', x: '74%', y: '16px', w: '23.6%', h: 'calc(100% - 104px)', cls: 'tk-win tk-guide', body: guideBody, mobileOrder: 1 });
+      mkWin(d, { id: 'guide', title: '시작하기', icon: GUIDE, theme: 'light', x: '74%', y: '16px', w: '23.6%', h: 'calc(100% - 128px)', cls: 'tk-win tk-guide', body: guideBody, mobileOrder: 1 });
 
       function send(cmd, what) { try { frame.contentWindow.postMessage({ src: 'talk-site', cmd: cmd, what: what }, '*'); } catch (e) {} }
       /* 코치 단계가 가리킬 앱 안 요소를 한 번 보이게 스크롤한다. 앱이 아직 안 떴으면 첫 소식이 올 때 보낸다 */
@@ -437,7 +426,7 @@
         cellN.textContent = st.filled + ' / 4';
         setStep(st.screen === 'result' ? 3 : st.screen === 'interview' ? (st.filled >= 4 ? 2 : 1) : 0);
         if (st.screen === 'interview' || st.screen === 'result') fire('started');
-        if (st.answered > prevA && prevS) { fire('answered'); hop('hop'); }
+        if (st.answered > prevA && prevS) { fire('answered'); }
         place();
         if (first && want) reveal(want);
         if (!started && (st.rects.start || st.screen !== 'upload')) { started = 1; T.t(function () { started = false; startCoach(); }, 300); }
@@ -448,9 +437,10 @@
       /* ---------- 튜토리얼 ----------
        * 앱이 버튼 위치를 알려 온 뒤에 시작한다(늦게 뜨면 5초 뒤 그냥 시작). 말풍선은 버튼 옆, 앱의 빈 쪽에 둔다:
        * 넓은 화면은 카드 왼쪽(사진 칸), 좁은 화면은 버튼 아래. 위로 두면 작업 종류 고르기 칸을 덮는다 */
-      var started = false;
+      var started = false, wantCoach = false;
       function startCoach() {
         if (started) return;
+        if (!introDone) { wantCoach = true; return; }   /* 안내 칩이 접힌 뒤에 코치 말풍선이 뜬다: 둘이 겹치지 않게 */
         started = true;
         var narrow = d.el.classList.contains('compact');
         function wait(name, now, what) {
@@ -469,12 +459,36 @@
             until: wait('answered', function () { return st.screen === 'result'; }, 'answer') },
           { target: px.slots, text: '방금 한 말이 포트폴리오 네 칸 중 한 칸에 들어갔어요. 네 칸이 차면 정리된 문장이 나옵니다', placement: 'top', until: timer(3600, 'slots') },
           { target: '[data-dock=sharefolio]', text: '이 앱을 붙일 서비스, 쉐어폴리오의 실제 랜딩입니다', placement: 'top', until: 'click' }
-        ], { key: 'talk', intro: '실제 Talkfolio 앱입니다. 작업 사진 한 장을 올리면 친구처럼 되묻고 포트폴리오 문장으로 정리합니다', done: '앱 안에서 끝까지 답하면 정리된 결과를 볼 수 있어요' });
+        ], { key: 'talk', done: '앱 안에서 끝까지 답하면 정리된 결과를 볼 수 있어요' });
       }
+
+      /* ---------- 들어올 때 한 줄 안내 ----------
+       * 공용 코치 칩(.coach-intro)은 화면 아래 고정이라 독과 겹친다. 같은 모양을 여기서 띄우되
+       * 독 위 16px을 따라가고(좁은 화면은 독이 스크롤로 움직인다), 3초 뒤 접힌다. 코치는 그다음. */
+      var introDone = false, introRaf = 0, chip = null;
+      function endIntro() {
+        cancelAnimationFrame(introRaf);
+        if (chip) chip.remove();
+        chip = null; introDone = true;
+        if (wantCoach) startCoach();
+      }
+      (function showIntro() {
+        try { if (sessionStorage.getItem('semin.coach.talk')) { introDone = true; return; } } catch (e) {}
+        chip = h('div', { class: 'coach-intro tk-intro', role: 'status' }, [h('i', { 'aria-hidden': 'true' }), '실제 Talkfolio 앱입니다. 작업 사진 한 장을 올리면 친구처럼 되묻고 포트폴리오 문장으로 정리합니다']);
+        (root.closest('.world') || document.body).appendChild(chip);
+        var lastB = '';
+        (function follow() {
+          var r = dock.getBoundingClientRect(), vh = innerHeight;
+          var b = r.height && r.top < vh && r.bottom > 0 ? Math.round(vh - r.top + 16) + 'px' : '';
+          if (b !== lastB) { chip.style.bottom = b; lastB = b; }
+          introRaf = requestAnimationFrame(follow);
+        })();
+        T.t(function () { chip.classList.add('out'); T.t(endIntro, reduce ? 0 : 420); }, 3000);
+      })();
       T.t(startCoach, 5000);
 
       return function () {
-        T.clear(); hooks = {};
+        T.clear(); hooks = {}; cancelAnimationFrame(introRaf); if (chip) chip.remove();
         window.removeEventListener('message', onMsg);
         if (ro) ro.disconnect();
         if (coach && coach.stop) coach.stop();

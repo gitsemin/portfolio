@@ -21,7 +21,8 @@
   var byId = {}; S.forEach(function (s) { byId[s.id] = s; });
   var bById = {}; B.forEach(function (b) { bById[b.id] = b; });
 
-  $('#skCount').textContent = K.total.skills;
+  // 스킬 수는 skills-data.js 하나에서 센다. 페이지 안 모든 [data-n]이 같은 숫자 (홈 알약도 같은 값을 읽는다)
+  $$('[data-n]').forEach(function (e) { e.textContent = K.total.skills; });
   $('#skBundles').textContent = B.length;
 
   var arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
@@ -48,6 +49,14 @@
   function measureTitle() {
     var tr = title.getBoundingClientRect();
     chars.forEach(function (c) { var r = c.el.getBoundingClientRect(); c.cx = r.left + r.width / 2 - tr.left; c.cy = r.top + r.height / 2 - tr.top; });
+    // 링 자리: 레터링 글자 상자 기준. CSS가 이 값으로 링을 글자 밖에 둔다
+    var sec = title.closest('section'), hr = sec.getBoundingClientRect(), ws = $$('.w', title), lw = ws[ws.length - 1].getBoundingClientRect();
+    var bot = Math.max.apply(null, chars.map(function (c) { return c.el.getBoundingClientRect().bottom; }));
+    sec.style.setProperty('--tb', Math.round(bot - hr.top) + 'px');
+    sec.style.setProperty('--wr', Math.round(lw.right - hr.left) + 'px');
+    sec.style.setProperty('--wt', Math.round(lw.top - hr.top) + 'px');
+    sec.style.setProperty('--wh', Math.round(lw.height) + 'px');
+    sec.style.setProperty('--lb', Math.round($('.skx-lede').getBoundingClientRect().bottom - hr.top) + 'px');
   }
   var t0 = performance.now() + 250, titleIdle = false;
 
@@ -62,10 +71,11 @@
     el.style.zIndex = 10 - Math.abs(i) * 2;
     el.setAttribute('data-cursor', s.steps ? '눌러서 펼치기' : '눌러서 찾아가기');
     el.setAttribute('aria-label', s.name + (s.steps ? ' 자세히 보기' : ' 카드로 이동'));
-    el.innerHTML = '<span class="sfc-top"><span class="mono">' + esc(s.cat) + '<br>' + files(s) + '</span>' + chip + '</span>' +
-      '<span class="sfc-one">' + esc(s.one) + '</span>' +
+    // 흰 종이 위 잉크 타이포만 (BRIEF 43·49): SKILL.md · 이름 · 한 줄 · 규모와 켜는 말. 색 띠 없음
+    el.innerHTML = '<span class="sfc-top"><span class="mono">SKILL.md</span>' + chip + '</span>' +
       '<b class="sfc-name">' + brk(s.name) + '</b>' +
-      '<span class="sfc-band"><span>이렇게 말하면 켜져요</span><span class="sfc-q">“' + esc(s.when[0]) + '”</span></span>';
+      '<span class="sfc-one">' + esc(s.one) + '</span>' +
+      '<span class="sfc-foot"><span class="mono">' + esc(s.cat.split(' · ')[0]) + ' · files ' + s.files + '</span><span class="sfc-q">“' + esc(s.when[0]) + '”</span></span>';
     el.addEventListener('click', function () {
       // 터치·좁은 화면에서는 CSS가 부채를 펴 두므로 한 번 누르면 바로 연다
       if (s.steps) openDlg(s, el); else jump(s.id);
@@ -75,7 +85,7 @@
   });
 
   /* ---------- 통계: 보이면 0에서 센다 ---------- */
-  var counters = $$('[data-k]').map(function (e) { var v = K.total[e.getAttribute('data-k')]; e.textContent = v.toLocaleString('en-US'); return { el: e, v: v, t: 0 }; });
+  var counters = $$('.skx-stats [data-k]').map(function (e) { var v = K.total[e.getAttribute('data-k')]; e.textContent = v.toLocaleString('en-US'); return { el: e, v: v, t: 0 }; });
   counters.push({ el: $('#skBundles'), v: B.length, t: 0 });
   if (!reduce && 'IntersectionObserver' in window) {
     counters.forEach(function (c) { c.el.textContent = '0'; c.el.style.minWidth = String(c.v.toLocaleString('en-US')).length * .62 + 'em'; });
@@ -444,8 +454,11 @@
   var nav = $$('.skh-nav a'), prog = $('#skProg'), navCur = null, pill = $('.skh-pill');
   var secs = nav.map(function (a) { return d.getElementById(a.getAttribute('data-sec')); });
   var lastY = scrollY, vel = 0;
+  var navY = 0, navEl = $('.skh-nav');
   function onScroll() {
     var y = scrollY, h = d.documentElement.scrollHeight - innerHeight;
+    // 폰: 아래 알약은 내려갈 때 숨고 올라갈 때 나온다(카드·버튼을 덮지 않게)
+    if (Math.abs(y - navY) > 8) { navEl.classList.toggle('away', y > navY && y > 240); navY = y; }
     prog.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
     var cur = null;
     secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * .45) cur = nav[i]; });
@@ -489,7 +502,7 @@
   /* ---------- 3D 장난감: 깊이(data-d)만큼 마우스 반대로 밀리고, 스크롤하면 떠오르며 돈다 ---------- */
   var toys = $$('.toy').map(function (el) {
     return { el: el, d: +el.getAttribute('data-d'), r: +el.getAttribute('data-r'), sec: el.closest('section'), hero: !!el.closest('.skx-hero'),
-      cur: el.classList.contains('t-cur'), x: 0, y: 0, rot: 0, ang: -20 };
+      s: el.hasAttribute('data-s') ? +el.getAttribute('data-s') : .14, x: 0, y: 0 };
   });
   var heroEl = $('#top');
 
@@ -517,20 +530,10 @@
       if (!inView(sr, 200)) return;
       var sc = t.hero ? y : -(sr.top - innerHeight * .3);
       var px = fine && mx > 0 ? mx / innerWidth - .5 : 0, py = fine && my > 0 ? my / innerHeight - .5 : 0;
-      var tx = -px * 46 * t.d, ty = -py * 30 * t.d - sc * t.d * (t.hero ? .32 : .1);
+      // 히어로 조각은 스크롤에 느리게 따라 내려온다(멀리 있는 느낌). 위로 빨리 빠지면 레터링을 지나치게 된다
+      var tx = -px * 46 * t.d, ty = -py * 30 * t.d + (t.hero ? sc * t.d * t.s : -sc * t.d * .1);
       t.x += (tx - t.x) * .09; t.y += (ty - t.y) * .09;
-      var rot;
-      if (t.cur) { // 커서: 지금 들린 부채 카드(없으면 마우스)를 가리킨다. 이미지의 촉은 약 -118° 방향
-        var tgt = null, best = .35;
-        fanCards.forEach(function (c) { if (c.lift > best) { best = c.lift; tgt = c.el.getBoundingClientRect(); } });
-        var er = t.el.getBoundingClientRect(), ox = er.left + er.width * .3, oy = er.top + er.height * .3, aim;
-        if (tgt) aim = Math.atan2(tgt.top + tgt.height * .3 - oy, tgt.left + tgt.width / 2 - ox) * 180 / Math.PI + 118;
-        else if (fine && mx > 0 && my < heroR.bottom) aim = Math.atan2(my - oy, mx - ox) * 180 / Math.PI + 118;
-        else aim = -18;
-        aim = ((aim + 540) % 360) - 180;
-        var da = ((aim - t.ang + 540) % 360) - 180; t.ang += da * .1;
-        rot = t.ang;
-      } else rot = t.r + sc * .045 * t.d * (t.r < 0 ? -1 : 1) + px * 10 * t.d;
+      var rot = t.r + sc * .045 * t.d * (t.r < 0 ? -1 : 1) + px * 10 * t.d;
       t.el.style.transform = 'translate3d(' + t.x.toFixed(1) + 'px,' + t.y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
     });
 

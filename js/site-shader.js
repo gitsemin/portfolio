@@ -25,18 +25,19 @@
       ' vec2 uv=gl_FragCoord.xy/R;vec2 q=uv;q.x*=R.x/R.y;',
       ' float t=T*.05;',
       ' vec2 w=vec2(fbm(q*1.6+t),fbm(q*1.6-t+3.1));',
-      ' vec2 c1=vec2(.62*R.x/R.y,.62-P*.5)+.18*vec2(sin(t*2.),cos(t*1.7));',
-      ' vec2 c2=vec2(.95*R.x/R.y,.28-P*.4)+.2*vec2(cos(t*1.3),sin(t*2.2));',
+      ' vec2 mm=M;mm.x*=R.x/R.y;',
+      ' vec2 c1=mix(vec2(.62*R.x/R.y,.62-P*.5),mm+vec2(.12,.06),.45)+.14*vec2(sin(t*2.),cos(t*1.7));',   /* 주황 한 점: 커서를 느리게 따라온다 */
+      ' vec2 c2=mix(vec2(.95*R.x/R.y,.28-P*.4),mm+vec2(-.22,-.18),.3)+.16*vec2(cos(t*1.3),sin(t*2.2));',   /* 코발트 한 점: 더 느리게, 반대쪽 */
       ' float b1=smoothstep(.55,0.,length(q+(w-.5)*.35-c1));',
       ' float b2=smoothstep(.6,0.,length(q+(w-.5)*.4-c2));',
       ' vec3 paper=vec3(.933,.925,.906);',
       ' vec3 col=paper;',
-      ' float side=L>.5?mix(.35,1.,smoothstep(.4,.62,uv.x)):.6;',
-      ' col=mix(col,vec3(1.,.36,.06),.24*b1*side);',
-      ' col=mix(col,vec3(.16,.26,.92),.16*b2*side);',
+      ' float side=L>.5?mix(.55,1.,smoothstep(.4,.62,uv.x)):.7;',
+      ' col=mix(col,vec3(1.,.36,.06),.42*b1*side);',
+      ' col=mix(col,vec3(.16,.26,.92),.35*b2*side);',
       ' vec2 m=M;m.x*=R.x/R.y;float g=smoothstep(.3*R.x/R.y,0.,length(q-m));',
-      ' col=mix(col,vec3(1.,.55,.2),.14*g*side);',
-      ' col+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.025;',
+      ' col=mix(col,vec3(1.,.55,.2),.24*g*side);',
+      ' col+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.045;',
       ' float dk=smoothstep(.82,1.,P);col=mix(col,vec3(.047,.047,.051),dk*smoothstep(.4,0.,uv.y)*1.2);',
       ' gl_FragColor=vec4(col,1.);',
       '}'
@@ -70,7 +71,7 @@
     var t0 = performance.now();
     function frame(now) {
       if (!visible || document.hidden || lost) { running = false; return; }
-      mx += (tmx - mx) * .06; my += (tmy - my) * .06;
+      mx += (tmx - mx) * .025; my += (tmy - my) * .025;   /* 빛이 커서를 느리게 따라온다 */
       gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, (now - t0) / 1000); gl.uniform2f(uM, mx, my);
       gl.uniform1f(uP, W.heroP || 0); gl.uniform1f(uL, innerWidth >= 768 ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
