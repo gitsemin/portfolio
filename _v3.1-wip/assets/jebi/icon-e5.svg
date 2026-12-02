@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- E5. E4 에서 이목구비 묶음(눈·부리·가슴 W, 간격 그대로)만 20px 아래로. E4 는 묶음을 세로 가운데에 맞춘 것(위 여백 ≈ 아래 여백 45px),
+       E5 는 위 65px / 아래 25px 로 일부러 아래로 내림. W 아랫끝 y=225.2, 네모 아랫변 250 -->
+  <rect x="6" y="6" width="244" height="244" rx="62" fill="#f8f5ef"/>
+  <g transform="translate(0,20)">
+    <ellipse cx="73.54" cy="65.21" rx="15.08" ry="14.44" fill="#3b322b"/>
+    <ellipse cx="182.46" cy="65.21" rx="15.08" ry="14.44" fill="#3b322b"/>
+    <polygon points="128,64.01 142.66,75.24 128,86.48 113.34,75.24" fill="#f5b273" stroke="#3b322b" stroke-width="8.38" stroke-linejoin="round"/>
+    <path d="M 79.41,180.36 Q 97.87,223.69 128,189.99 Q 158.13,223.69 176.59,180.36" fill="none" stroke="#3b322b" stroke-width="8.38"/>
+  </g>
+</svg>

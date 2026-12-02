@@ -42,7 +42,6 @@
 .info-btn[aria-expanded=true]{background:var(--paper)!important;color:var(--ink)!important}
 .world-body{position:relative;flex:1;min-height:0;overflow:clip;transition:padding-top .4s var(--ease-out)}
 /* 한 줄 안내 띠가 떠 있는 동안 세계 첫 줄이 그 밑에 숨지 않게 (V3.1 항목 19) */
-.world:has(> .coach-intro:not(.out)) .world-body{padding-top:40px}
 /* overflow:clip은 스크롤 영역이 아니라서 scrollIntoView가 세계 전체를 밀어 올리지 못한다 */
 @supports not (overflow:clip){.world,.world-body,.vd,.vwin{overflow:hidden}}
 
@@ -144,10 +143,13 @@
 .coach-skip{border:0;background:none;color:var(--d-mute);font:inherit;font-size:12.5px;padding:6px 0 4px 12px;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .coach-skip:hover{color:var(--paper)}
 @keyframes coachBreath{50%{box-shadow:0 0 0 2px var(--signal),0 0 0 10px rgba(255,77,0,.08)}}
-.coach-intro{position:fixed;left:0;right:0;top:52px;z-index:65;display:flex;align-items:center;gap:10px;padding:0 20px;height:40px;background:var(--ink);color:var(--paper);font-size:14px;
-  border-top:1px solid var(--d-line);overflow:hidden;transition:height .4s var(--ease-out),opacity .4s;white-space:nowrap;text-overflow:ellipsis}
+/* 체험판 안내: 첫 창의 제목 표시줄을 가리지 않게 세계 아래 가운데(작업 표시줄 위)에 뜨는 칩 */
+.coach-intro{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));z-index:65;display:flex;align-items:center;gap:10px;max-width:min(640px,calc(100vw - 32px));padding:10px 18px;border-radius:999px;
+  background:rgba(12,12,13,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--paper);font-size:14px;line-height:1.4;box-shadow:0 14px 34px -12px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);
+  transform:translateX(-50%);transition:opacity .4s,transform .4s var(--ease-out);pointer-events:none;animation:ciIn .45s var(--ease-out)}
+@keyframes ciIn{from{opacity:0;transform:translate(-50%,10px)}}
 .coach-intro i{width:6px;height:6px;border-radius:50%;background:var(--signal);flex:0 0 6px}
-.coach-intro.out{height:0;opacity:0}
+.coach-intro.out{opacity:0;transform:translate(-50%,10px)}
 
 /* ---------- 토스트 ---------- */
 .toast{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);z-index:75;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 16px;
@@ -169,9 +171,7 @@
   .world-bar{grid-template-columns:auto 1fr auto;gap:4px}
   .world-name{justify-content:center;font-size:14px}
   .back-btn{padding:0 8px}
-  .coach-intro{white-space:normal;height:auto;padding:10px 16px;font-size:13.5px;line-height:1.45}
-  .coach-intro.out{height:0;padding-block:0}
-  .world:has(> .coach-intro:not(.out)) .world-body{padding-top:62px}
+  .coach-intro{padding:9px 14px;font-size:13px;border-radius:16px;bottom:calc(52px + env(safe-area-inset-bottom));width:max-content}
 }
 @media (max-width:420px){.wb-txt{padding:0 6px;font-size:12.5px!important}.info-btn{padding:0 10px!important;font-size:12.5px!important;margin-left:2px}.world-name{font-size:13px}.ev-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-m:nth-child(3){padding-left:0;border-left:0}.ev-m:nth-child(n+3){border-top:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){

@@ -1,115 +1,44 @@
-/* 메인 #skills: 폴더 하나 (BRIEF 29, refs/9). 서리 유리 앞판 뒤에 스킬 카드 36장이 삐죽 꽂혀 있고,
-   올리면(터치는 누르면) 부채처럼 펼쳐지고, 카드를 누르면 앞으로 꺼내 이름·한 줄·규모를 보여 준다.
-   카테고리는 폴더 위 탭과 카드 색으로 조용히 나눈다: 탭을 누르면 그 묶음만 남고 나머지는 폴더 안으로 가라앉는다.
-   데이터는 skills.html과 같은 js/skills-data.js(window.SKILLS.bundles, .cards, .total). */
+/* 메인 #skills (BRIEF 43·49, refs/44 = refs/9): 연회색 폴더 뒤판 → 스킬 타이포 카드 다섯 장이 부채꼴로 삐져나옴 →
+   맨 앞 서리 유리 앞판이 카드 아래를 덮고, 오른쪽 아래 검은 원형 ↗ 버튼 → 아래 큰 제목 SKILLS + 알약 배지(스킬 수).
+   올리면 카드가 더 솟으며 부채가 벌어지고 앞판이 살짝 내려간다. 누르면 skills.html.
+   스크롤로 들어올 때 카드가 폴더 안에서 솟아오른다(scrub). 숫자는 js/skills-data.js(window.SKILLS.total). */
 'use strict';
 (function () {
-  var box = document.getElementById('sklFolders');
-  var D = window.SKILLS;
-  if (!box || !D || !D.cards || !D.bundles) { if (box) box.hidden = true; return; }
-  var esc = W.esc, cards = D.cards, N = cards.length;
-  var nameOf = {}; D.bundles.forEach(function (b) { nameOf[b.id] = b.ko; });
-  var wb = function (s) { return esc(s).replace(/([_-])/g, '$1<wbr>'); };
-
-  /* 묶음을 번갈아 꽂는다(작업·디자인·대학봇·생활·작업…): 쉴 때 네 덩어리로 갈라져 폴더 네 개처럼 보이지 않게 */
-  var order = [], left = D.bundles.map(function (b) { return cards.filter(function (c) { return c.b === b.id; }); });
-  while (order.length < N) left.forEach(function (q) { if (q.length) order.push(q.shift()); });
+  var box = document.getElementById('sklFan');
+  if (!box) return;
+  var D = window.SKILLS, n = D && D.total ? D.total.skills : 36, reduce = W.reduce;
+  /* 카드에는 스킬 자체를 보여 준다(BRIEF 49): 스킬 이름 큰 타이포 + 한 줄 설명 + SKILL.md 첫 줄. 다른 프로젝트 캡처는 넣지 않는다 */
+  var PICK = ['끝까지', '자리비움-자율진행', '작업-위임', '보고만드는_발표덱', 'multi-session-team'];
+  var cards = (D && D.cards) || [];
+  var CARDS = PICK.map(function (nm) { return cards.filter(function (c) { return c.name === nm; })[0]; }).filter(Boolean);
+  /* 부채: 가운데 카드가 맨 앞, 바깥으로 갈수록 뒤·기울기 */
+  var FAN = [{ x: -128, y: 30, r: -20, z: 1 }, { x: -64, y: 12, r: -9, z: 2 }, { x: 0, y: 0, r: 0, z: 3 }, { x: 64, y: 12, r: 9, z: 2 }, { x: 128, y: 30, r: 20, z: 1 }];
+  var order = [2, 1, 3, 0, 4];   /* 끝까지가 가운데 */
   box.innerHTML =
-    '<div class="sf-tabs" role="group" aria-label="스킬 묶음 고르기">' +
-      '<button type="button" class="sf-tab on" data-b="" aria-pressed="true">전체 <small>' + N + '</small></button>' +
-      D.bundles.map(function (b) { return '<button type="button" class="sf-tab" data-b="' + esc(b.id) + '" aria-pressed="false"><i class="sw-' + esc(b.id) + '"></i>' + esc(b.ko) + ' <small>' + b.n + '</small></button>'; }).join('') +
-    '</div>' +
-    '<div class="sf" id="sf">' +
-      '<div class="sf-back" aria-hidden="true"><span class="sf-path">~/.claude/skills</span></div>' +
-      '<div class="sf-cards" role="list" aria-label="직접 쓴 스킬 ' + N + '개">' + order.map(function (c) {
-        var i = cards.indexOf(c);
-        return '<button class="sf-card b-' + esc(c.b) + '" type="button" role="listitem" data-id="' + esc(c.id) + '" data-i="' + i + '" aria-label="' + esc(c.name) + ' (' + esc(nameOf[c.b] || '') + '): ' + esc(c.one || '') + '">' +
-          '<b>' + wb(c.name) + '</b><span class="sc-one">' + esc(c.one || '') + '</span></button>';
-      }).join('') + '</div>' +
-      '<div class="sf-front"><b>' + N + '<small>개 스킬 · 직접 쓴 설명서</small></b>' +
-        '<span class="sf-meta">파일 ' + (D.total ? D.total.files : '') + '개 · SKILL.md ' + (D.total ? D.total.lines.toLocaleString('en-US') : '') + '줄</span></div>' +
-    '</div>';
+    '<a class="skf" id="skf" href="skills.html" aria-label="직접 쓴 스킬 ' + n + '개 전부 보기">' +
+      '<span class="skf-back" aria-hidden="true"></span>' +
+      '<span class="skf-cards" aria-hidden="true">' + CARDS.map(function (c, i) {
+        var f = FAN[order[i] != null ? order[i] : i] || FAN[2];
+        return '<i class="skf-c skf-t" style="--fx:' + f.x + '%;--fy:' + f.y + '%;--fr:' + f.r + 'deg;z-index:' + f.z + '">' +
+          '<span class="skt-md">---<br>name: ' + W.esc(c.name) + '<br>description: ' + W.esc(c.one) + '</span>' +
+          '<b class="skt-nm">' + W.esc(c.name).replace(/([_-])/g, '$1<wbr>') + '</b>' +
+          '<span class="skt-one">' + W.esc(c.one) + '</span>' +
+          '<span class="skt-f">SKILL.md</span></i>';
+      }).join('') + '</span>' +
+      '<span class="skf-front" aria-hidden="true"><span class="skf-go">↗</span></span>' +
+    '</a>' +
+    '<p class="skf-title" aria-hidden="true"><b>SKILLS</b><span class="skf-badge">' + n + '</span></p>';
+  var skf = box.querySelector('#skf');
 
-  var sf = box.querySelector('#sf'), els = [].slice.call(box.querySelectorAll('.sf-card'));
-  var filter = '';
-  /* 카드 자리: 쉼(꽂힌 자리)과 부채(펼친 자리)를 각각 CSS 변수로. 번호로 정해서 새로 고쳐도 같은 배치 */
-  function layout() {
-    var vis = els.filter(function (el) { return !filter || el.classList.contains('b-' + filter); });
-    var n = vis.length, wide = sf.clientWidth;
-    var spread = Math.min(118, 18 + n * 3.4);           /* 부채 전체 각도 */
-    /* 부채가 폴더 폭을 넘지 않게: 카드는 아래쪽(높이의 230%) 축으로 돈다 */
-    var cw = els[0].offsetWidth || 120, R = cw * 4 / 3 * 2.3;
-    spread = Math.min(spread, 2 * Math.asin(Math.max(0, Math.min(1, (wide / 2 - cw / 2 - 6) / R))) * 180 / Math.PI);
-    /* 쉴 때 기울기(최대 4도)만큼 카드 윗모서리가 옆으로 밀리는 거리 */
-    var tilt = R * Math.sin(4 * Math.PI / 180) + 4;
-    els.forEach(function (el) {
-      var k = vis.indexOf(el), i = +el.getAttribute('data-i');
-      if (k < 0) { el.classList.add('out'); el.tabIndex = -1; return; }
-      el.classList.remove('out'); el.tabIndex = 0;
-      var t = n > 1 ? k / (n - 1) - .5 : 0;
-      var jitter = ((i * 37) % 13) / 12 - .5;
-      /* 폴더 안쪽에만: 카드 폭과 여백을 뺀 너비에서 좌우로 */
-      el.style.setProperty('--x', (t * Math.max(0, wide - cw - 16 - 2 * tilt) + jitter * 6).toFixed(1) + 'px');
-      el.style.setProperty('--y', (-(((i * 53) % 9) * 6) - 18).toFixed(1) + 'px');
-      el.style.setProperty('--r', (t * 5 + jitter * 3).toFixed(2) + 'deg');
-      el.style.setProperty('--fr', (t * spread).toFixed(2) + 'deg');
-      el.style.setProperty('--z', k);
-    });
+  /* 스크롤: 폴더 안에 잠겨 있던 카드가 솟는다 */
+  function onScroll() {
+    if (reduce) { skf.style.setProperty('--rise', 1); return; }
+    var r = box.getBoundingClientRect();
+    skf.style.setProperty('--rise', Math.max(0, Math.min(1, (innerHeight * .95 - r.top) / (innerHeight * .5))).toFixed(3));
   }
-  layout();
-  var rT = 0; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(layout, 120); });
-
-  box.querySelector('.sf-tabs').addEventListener('click', function (e) {
-    var b = e.target.closest('.sf-tab'); if (!b) return;
-    filter = b.getAttribute('data-b');
-    [].forEach.call(box.querySelectorAll('.sf-tab'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-    sf.className = 'sf' + (filter ? ' f-' + filter : '') + (sf.classList.contains('fan') ? ' fan' : '');
-    layout();
-    /* 고르면 잠깐 펼쳐 보여 준다 */
-    sf.classList.add('peek'); clearTimeout(sf._pk); sf._pk = setTimeout(function () { sf.classList.remove('peek'); }, 1400);
-  });
-
-  /* 터치·키보드: 폴더를 누르면 펼치고 닫는다 */
-  sf.addEventListener('click', function (e) { if (!e.target.closest('.sf-card')) sf.classList.toggle('fan'); });
-  sf.addEventListener('focusin', function () { sf.classList.add('fan'); });
-  sf.addEventListener('focusout', function (e) { if (!sf.contains(e.relatedTarget)) sf.classList.remove('fan'); });
-
-  /* 카드를 누르면 앞으로 꺼낸다 */
-  var byId = {}; cards.forEach(function (c) { byId[c.id] = c; });
-  var dlg = W.h('dialog', { class: 'skc-dlg', 'aria-label': '스킬 카드' });
-  document.body.appendChild(dlg);
-  var back = null;
-  var bySk = {}; (D.skills || []).forEach(function (s) { bySk[s.id] = s; });
-  function quote(w) { return w.charAt(0) === '/' ? esc(w) : '“' + esc(w) + '”'; }
-  function open(c, from) {
-    back = from;
-    /* skills.html과 같은 데이터: 묶인 카드(대학봇·multi-session·YouTube)는 부모 항목의 말을 쓴다. 대학봇 하위는 각자 슬래시 이름 */
-    var p = bySk[String(c.href || '').split('#sk-')[1]] || {};
-    var whens = /^univ-/.test(c.id) ? ['/' + c.name] : (p.when || []);
-    var what = p.name === c.name && p.what && p.what !== c.one ? p.what : '';
-    var one = what && what.indexOf(c.one) >= 0 ? '' : c.one;  /* 설명 안에 한 줄이 그대로 들어 있으면 한 번만 */
-    var size = [c.steps ? '단계 ' + c.steps + '개' : '', c.files ? '파일 ' + c.files + '개' : ''].filter(Boolean).join(' · ');
-    dlg.innerHTML = '<div class="skc sf-glass b-' + esc(c.b) + '"><p class="skc-b"><i class="sc-dot"></i>' + esc(nameOf[c.b] || '') + (size ? '<span class="skc-size">' + size + '</span>' : '') + '</p><h3>' + wb(c.name) + '</h3>' +
-      (one ? '<p class="skc-one">' + esc(one) + '</p>' : '') + (what ? '<p class="skc-what">' + esc(what) + '</p>' : '') +
-      (whens.length ? '<div class="skc-when"><p>이렇게 말하면 켜져요</p><ul>' + whens.map(function (w) { return '<li>' + quote(w) + '</li>'; }).join('') + '</ul></div>' : '') +
-      '<p class="skc-acts"><a href="' + esc(c.href || 'skills.html') + '">skills 페이지에서 자세히 →</a><button type="button" class="skc-x">닫기</button></p></div>';
-    /* 누른 카드 자리에서 날아 나온다 */
-    if (from && !W.reduce) {
-      var r = from.getBoundingClientRect(), card = dlg.firstChild;
-      dlg.showModal();
-      var q = card.getBoundingClientRect();
-      card.animate([{ transform: 'translate(' + (r.left + r.width / 2 - q.left - q.width / 2) + 'px,' + (r.top + r.height / 2 - q.top - q.height / 2) + 'px) scale(' + (r.width / q.width).toFixed(3) + ') rotate(-6deg)', opacity: .6 },
-        { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
-    } else dlg.showModal();
-    if (W.lenis) W.lenis.stop();
-  }
-  dlg.addEventListener('close', function () { if (W.lenis) W.lenis.start(); if (back) try { back.focus({ preventScroll: true }); } catch (e) {} });
-  dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.skc-x')) dlg.close(); });
-  sf.addEventListener('click', function (e) {
-    var b = e.target.closest('.sf-card'); if (!b || b.classList.contains('out')) return;
-    /* 터치에서 접혀 있으면 먼저 펼친다 */
-    if (!matchMedia('(hover:hover)').matches && !sf.classList.contains('fan')) { sf.classList.add('fan'); return; }
-    var c = byId[b.getAttribute('data-id')];
-    if (c && dlg.showModal) open(c, b); else if (c) location.href = c.href || 'skills.html';
-  });
+  var tk = false;
+  window.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; onScroll(); }); } }, { passive: true });
+  onScroll();
+  /* 커서를 따라 폴더 전체가 살짝 기운다 */
+  if (W.tilt) W.tilt(box, skf, { max: 4 });
 })();

@@ -50,7 +50,7 @@
   }
 
   /* ---------- 화면 넘기기 ---------- */
-  var hit = $('screenHit'), heroT = $('heroEnterT');
+  var hit = $('screenHit');
   function setSlide() { slides.style.transform = 'translateX(' + (-100 * cur) + '%)'; }
   var started = false;
   function go(i, quiet, auto) {
@@ -71,7 +71,6 @@
     if (W.preview) W.preview.play(key);
     var title = w.title || key;
     hit.setAttribute('aria-label', title + ' 화면으로 들어가기');
-    if (heroT) heroT.textContent = shortName(w, key) + ' 직접 써 보기';
     if (!first && !quiet && !auto) W.sound.blip();
   }
   function goTo(i) {
@@ -88,9 +87,8 @@
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dragged = true; goTo(cur + (dx < 0 ? 1 : -1)); setTimeout(function () { dragged = false; }, 60); }
   });
   hit.addEventListener('click', function () { if (!dragged) enter(keys[cur]); });
-  /* 가운데 '눌러서 직접 써 보기'는 어느 장면이든(토크폴리오 칩 위라도) 바로 들어간다 */
-  var cta = $('screenCta'); if (cta) cta.addEventListener('click', function () { if (!dragged) enter(keys[cur]); });
-  $('heroEnter').addEventListener('click', function (e) { e.preventDefault(); enter(keys[cur]); });
+  /* 히어로 검은 버튼은 늘 딴짓개 체험판(가짜 디스코드)으로. 다른 도구는 화면을 눌러 들어간다 */
+  $('heroEnter').addEventListener('click', function (e) { e.preventDefault(); enter(W.worlds.dog ? 'dog' : keys[cur]); });
   /* 페이지 어디서든 data-enter 버튼으로 세계에 들어간다 (FOUNDER 등) */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-enter]');
@@ -119,7 +117,8 @@
   var mobile = matchMedia('(max-width:767px)');
   var pose = { ry: -12, rx: 3, sway: 0 };      /* CSS .rig 첫 자세와 같다(첫 화면에서 튀지 않게) */
   var tx = 0, ty = 0, rx = 0, ry = 0, zoom = 0, tz = 0, glare = screen.querySelector('.glare i'), onScreen = 0, onS = 0;
-  var running = false, stageVisible = true, idle = 0, lastY = 1e9, lastX = 1e9, lastZ = -1, lastG = 1e9;
+  var running = false, stageVisible = true, idle = 0, lastY = 1e9, lastX = 1e9, lastZ = -1, lastG = 1e9, lastP = 0;
+  window.addEventListener('scroll', function () { if (stageVisible) wake(); }, { passive: true });
   function wake() { idle = 0; if (!running) { running = true; requestAnimationFrame(frame); } }
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse') return;
@@ -134,7 +133,7 @@
       stageVisible = es[es.length - 1].isIntersecting;
       html.classList.toggle('stage-off', !stageVisible);
       if (stageVisible) wake();
-    }).observe(pin);
+    }).observe(document.getElementById('duo') || pin);   /* 고정 무대(히어로 + TOOLS) 전체가 보이는 동안 */
   }
   function frame(t) {
     if ((!stageVisible && tz === zoom) || (open && zoom > .99 && tz === 1)) { running = false; return; }
@@ -144,12 +143,16 @@
     if (Math.abs(tz - zoom) < .001) zoom = tz;
     var breath = still ? 0 : Math.sin(t / 955) * .3;
     var k = 1 - zoom;
-    var Y = (still ? -4 : pose.ry + pose.sway) * k + rx * 7 * k;
-    var X = (still ? 2 : pose.rx) * k - ry * 3.5 * k + breath * k;
+    /* 스크롤로 돌아간다 (V33 1.7): 히어로를 벗어나는 동안 옆면 두께가 드러나는 각도로 */
+    var p = reduce ? 0 : (W.heroP || 0), duo = html.classList.contains('duo-on');
+    /* 고정 무대에서는 모니터가 남아서 정면 쪽으로 돌아서고 조금 커진다. 아니면 옆면 두께가 드러나며 물러난다 */
+    var Y = ((still ? -4 : pose.ry + pose.sway) + (duo ? 7 : -16) * p) * k + rx * 7 * k;
+    var X = ((still ? 2 : pose.rx) + (duo ? -1.5 : 5) * p) * k - ry * 3.5 * k + breath * k;
     var G = Y * -1.4 + rx * onS * 10;
-    var moved = Math.abs(Y - lastY) > .001 || Math.abs(X - lastX) > .001 || zoom !== lastZ || Math.abs(G - lastG) > .05;
+    var moved = Math.abs(Y - lastY) > .001 || Math.abs(X - lastX) > .001 || zoom !== lastZ || Math.abs(G - lastG) > .05 || p !== lastP;
     if (moved) {
-      rig.style.transform = 'rotateY(' + Y.toFixed(2) + 'deg) rotateX(' + X.toFixed(2) + 'deg)';
+      lastP = p;
+      rig.style.transform = (p * k ? (duo ? 'scale(' + (1 + .06 * p * k).toFixed(4) + ') ' : 'translateY(' + (-6 * p * k).toFixed(2) + 'vh) scale(' + (1 - .08 * p * k).toFixed(4) + ') ') : '') + 'rotateY(' + Y.toFixed(2) + 'deg) rotateX(' + X.toFixed(2) + 'deg)';
       if (glare) glare.style.transform = 'translateX(' + G.toFixed(1) + '%)';
       lastY = Y; lastX = X; lastZ = zoom; lastG = G; idle = 0;
     } else if (!breath && ++idle > 20) { running = false; return; }
@@ -221,11 +224,11 @@
   }
   var via = null;   /* 'screen'이면 나올 때도 같은 길로 */
 
-  function enter(key, fromEl) {
+  function enter(key, fromEl, backEl) {
     if (open || busy || !W.worlds[key]) return;
     var w = W.worlds[key], idx = keys.indexOf(key);
     open = key; busy = true; nudged = false; backBtn.classList.remove('pulse');
-    returnFocus = fromEl || document.activeElement;
+    returnFocus = backEl || fromEl || document.activeElement;
     if (idx !== cur) go(idx, true);
     setName(key);
     closeInfo(true);

@@ -17,7 +17,7 @@
   var pad2 = function (n) { return String(n).padStart(2, '0'); };
 
   var st = null;            /* { key, w, home, steps, i, left, t0, timer, off } */
-  var hover = false, inView = true, mobileSeen = false, userPaused = false;
+  var hover = false, inView = true, mobileSeen = false, userPaused = false, holdOn = false;
 
   function isStill() { return W.reduce || !window.gsap; }
   function homeOf(key) {
@@ -73,11 +73,13 @@
 
   /* ---------- 단계 ---------- */
   function clearT() { if (st) { clearTimeout(st.timer); st.timer = 0; if (st.off) { try { st.off(); } catch (e) {} st.off = null; } } }
+  /* 히어로 캡션은 훅 문장을 되풀이하지 않는다: 딴짓개 첫 장면은 짧게 */
+  function capOf(key, i, s) { return key === 'dog' && i === 0 ? '세 사람 마이크가 한 번에 꺼집니다' : (s.cap || ''); }
   function show(i, quiet) {
     var s = st.steps[i];
     st.i = i;
     st.home.setAttribute('data-step', String(i));
-    setCap(s.cap || '', quiet);
+    setCap(capOf(st.key, i, s), quiet);
     if (st.w.preview.enter && !isStill()) {
       try { var r = st.w.preview.enter(st.home, i); if (typeof r === 'function') st.off = r; } catch (e) { console.error(e); }
     }
@@ -92,7 +94,8 @@
     if (!st) return;
     clearT();
     var nx = st.i + 1;
-    if (nx >= st.steps.length) {
+    if (nx >= st.steps.length && holdOn) nx = 0;   /* 고정 무대에서는 지금 도구를 되풀이한다 */
+    else if (nx >= st.steps.length) {
       /* 시나리오가 끝나면 다음 도구로 */
       var k = keys.indexOf(st.key);
       if (W.stage) return W.stage.go(k + 1, false, true);
@@ -117,7 +120,7 @@
     var i = Math.max(0, Math.min(p.steps.length - 1, p.still != null ? p.still : p.steps.length - 1));
     home.classList.add('pv-still');
     home.setAttribute('data-step', String(i));
-    setCap(p.steps[i].cap || '', true);
+    setCap(capOf(key, i, p.steps[i]), true);
   }
 
   function play(key) {
@@ -162,5 +165,5 @@
     new IntersectionObserver(function (es) { mobileSeen = es[es.length - 1].intersectionRatio >= .5; sync(); }, { threshold: [0, .5, 1] }).observe(sc);
   } else mobileSeen = true;
 
-  W.preview = { play: play, stop: stop, still: still, sync: sync, get state() { return st ? { key: st.key, i: st.i } : null; } };
+  W.preview = { play: play, stop: stop, still: still, sync: sync, hold: function (v) { holdOn = !!v; }, get state() { return st ? { key: st.key, i: st.i } : null; } };
 })();

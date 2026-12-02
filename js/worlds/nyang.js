@@ -24,6 +24,25 @@
   ];
   var PAL = { O: '#66505c', F: '#e8e1d7', S: '#d6cdc2', T: '#b9ada2', P: '#e88a9c', E: '#4a3f48', G: '#c8902f', R: '#d65a63', r: '#9c3442', B: '#7cc4ea', Q: '#ee8a35', V: '#e2584a' };
 
+  /* 탭을 닫는 앞발과 '!' : 고양이와 같은 팔레트로 찍은 도트. 오른쪽(고양이 쪽)에서 팔이 뻗어 나온다 */
+  function pix(rows, col) {
+    var w = rows[0].length, out = '<svg viewBox="0 0 ' + w + ' ' + rows.length + '" shape-rendering="crispEdges" aria-hidden="true">';
+    rows.forEach(function (r, y) { for (var x = 0; x < w; x++) { var c = col[r[x]]; if (c) out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + c + '"/>'; } });
+    return out + '</svg>';
+  }
+  var PAW = pix([
+    '..OO.OO.OO..............',
+    '.OPPOPPOPPO.............',
+    '.OPPOPPOPPOOOOOOOOOOOOOO',
+    'OFFFFFFFFFFFFFFFFFFFFFFF',
+    'OFFPPPPFFFFTFFTFFFFTFFTF',
+    'OFFPPPPFFFFFFFFFFFFFFFFF',
+    'OFFFPPFFFFFTFFTFFFFTFFTF',
+    '.OFFFFFFFFFFFFFFFFFFFFFF',
+    '..OOOOOOOOOOOOOOOOOOOOOO'
+  ], { O: PAL.O, F: PAL.F, P: PAL.P, T: PAL.T });
+  var BANG = pix(['.OOO.', 'ORRRO', 'ORRRO', 'ORRRO', '.ORO.', '..O..', '.OOO.', 'ORRRO', '.OOO.'], { O: PAL.O, R: PAL.V });
+
   /* ---------- 파비콘 글리프 ---------- */
   var FAV = {
     doc: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2" fill="#5F6368"/><path d="M4 5h8M4 8h8M4 11h5" stroke="#fff" stroke-width="1.4"/></svg>',
@@ -206,11 +225,17 @@
       timer.classList.toggle('calm', typing || busy || !!o.put);
       ttext.textContent = busy ? '기록이랑 맞춰 보는 중이다옹' : typing ? '쓰는 동안 기다린다옹' : o.put ? left + '초 뒤 이 팝업은 닫힌다옹' : left + '초 뒤 이 탭을 닫는다옹';
     }
-    function finish(text, mood, tabText, sub) {
-      done = true; clearInterval(tick); cat.set(mood); say(text, sub);
+    /* V33 3.2: 문장이 짧아져도 팝업 크기는 그대로. 끝나는 순간의 높이를 잡아 두고, 비는 자리에는 결과 도장을 찍는다 */
+    var card = q('.fg-card');
+    function finish(text, mood, tabText, sub, stamp) {
+      done = true; clearInterval(tick);
+      card.style.minHeight = getComputedStyle(card).height;  // 변형(기울기·축소) 전 레이아웃 높이 그대로
+      cat.set(mood); say(text, sub);
       if (tabText) tab.textContent = tabText;
       [timer, field, btns].forEach(function (x) { x.hidden = true; });
       root.classList.add('is-done');
+      var st = h('div', { class: 'fg-stamp', 'aria-hidden': 'true' }, [h('b', {}, stamp || tabText || '끝'), o.again ? h('small', {}, o.again) : null]);
+      card.appendChild(st);
     }
     function disable(on) { [send, bBack, bMore, bWrong, bRestore, box].forEach(function (x) { x.disabled = on; }); }
     tick = T.i(function () {
@@ -218,8 +243,8 @@
       if (box.value.trim()) { draw(); return; }  // 쓰는 동안은 시간이 멈춘다 (실제 앱은 90초까지)
       left--; draw();
       if (left <= 0) {
-        if (o.put) { finish('알았다옹.', 'watch'); o.on.timeout(); return; }
-        finish(o.on.timeout() || '탭 닫았다옹.', 'watch', '닫아 뒀다옹');
+        if (o.put) { finish('알았다옹.', 'watch', '', '', '확인'); o.on.timeout(); return; }
+        finish(o.on.timeout() || '탭 닫았다옹.', 'watch', '닫아 뒀다옹', '', 'Ctrl+W');
       }
     }, 1000);
     function submit() {
@@ -235,7 +260,7 @@
       T.t(function () {
         busy = false;
         if (r.ok) {
-          finish('알았다옹. ' + r.n + '분 봐준다옹.', 'happy', '알았다옹', '오늘 메모와 최근 기록을 보고 정했다옹');
+          finish('알았다옹. ' + r.n + '분 봐준다옹.', 'happy', '알았다옹', '오늘 메모와 최근 기록을 보고 정했다옹', r.n + '분 봐줌');
           W.sound.ding(); o.on.accept(r.n); return;
         }
         disable(false); box.value = ''; if (o.on.reject) o.on.reject();
@@ -252,10 +277,10 @@
     box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } });
     box.addEventListener('input', function () { draw(); if (o.on.typing) o.on.typing(); });
     [].forEach.call(root.querySelectorAll('.fg-egb'), function (b) { b.addEventListener('click', function () { box.value = b.textContent; draw(); try { box.focus({ preventScroll: true }); } catch (e) {} }); });
-    bWrong.addEventListener('click', function () { if (done || busy) return; finish(L('wrong_ok', {}), 'hmm', '알았다옹'); o.on.wrong(); });
-    bBack.addEventListener('click', function () { if (done || busy) return; finish(o.put ? '알았다옹.' : '좋다옹. 돌아가자옹.', 'happy', o.put ? '' : '알았다옹'); o.on.back(); });
-    bMore.addEventListener('click', function () { if (done || busy) return; finish(L('more', { n: 5 }), 'sleep', '쉬는 시간'); o.on.more(); });
-    bRestore.addEventListener('click', function () { if (done || busy) return; finish(L('restored', {}), 'hmm', '되살렸다옹'); o.on.restore(); });
+    bWrong.addEventListener('click', function () { if (done || busy) return; finish(L('wrong_ok', {}), 'hmm', '알았다옹', '', '오늘 안 잡음'); o.on.wrong(); });
+    bBack.addEventListener('click', function () { if (done || busy) return; finish(o.put ? '알았다옹.' : '좋다옹. 돌아가자옹.', 'happy', o.put ? '' : '알았다옹', '', '복귀'); o.on.back(); });
+    bMore.addEventListener('click', function () { if (done || busy) return; finish(L('more', { n: 5 }), 'sleep', '쉬는 시간', '', '5분 휴식'); o.on.more(); });
+    bRestore.addEventListener('click', function () { if (done || busy) return; finish(L('restored', {}), 'hmm', '되살렸다옹', '', '되살림'); o.on.restore(); });
     draw();
     return { cat: cat, say: say, isDone: function () { return done; }, stop: function () { done = true; clearInterval(tick); cat.stop(); } };
   }
@@ -391,6 +416,7 @@
   /* 1장: 실제 팝업을 케이스 안에서 살아 있게. 남은 시간은 진짜로 줄고, 끝나면 3.5초 뒤 처음으로 돌아간다. */
   var VIZ_CATCH =
     '<div class="viz ny-catch" role="group" aria-label="냥교수가 딴짓을 잡았을 때 띄우는 팝업을 실제 앱과 같은 모양으로 다시 그린 것. 남은 시간이 1초씩 줄고, 한 줄 설명을 보내거나 버튼을 누르면 고양이가 답합니다.">' +
+    '<p class="ny-hint" aria-hidden="true"><i></i>고양이를 톡 찔러 보세요 · 칸에 한 줄 쓰고 Enter</p>' +
     '<div class="ny-catch-host" data-base-w="460"></div>' +
     '<p class="ny-cap"><span class="ny-live">LIVE</span>실제 앱의 팝업을 같은 모양으로 다시 그렸습니다. 고양이 눈이 커서를 따라오고, 찌르면 웁니다. 칸에 아무 말이나 쓰고 Enter를 눌러 보세요.</p>' +
     '</div>';
@@ -399,13 +425,16 @@
     [].forEach.call(document.querySelectorAll('.case-nyang .ny-catch'), function (box) {
       if (box.dataset.wired) return; box.dataset.wired = '1';
       var host = box.querySelector('.ny-catch-host'), T = W.timers(), ctl = null, seen = !('IntersectionObserver' in window), n = 0;
+      // 처음 한 번 만지면 안내 알약은 물러난다
+      var hint = box.querySelector('.ny-hint'), gone = function () { hint.classList.add('off'); box.removeEventListener('pointerdown', gone); box.removeEventListener('keydown', gone); };
+      box.addEventListener('pointerdown', gone); box.addEventListener('keydown', gone);
       function start() {
         if (ctl) ctl.stop();
         T.clear();
         host.innerHTML = cardHTML({ uid: 'nyCaseBox' + (n++), say: L('popup_body', { what: '쇼츠', n: 3, focus: '통계 과제' }), why: '판정 이유: ' + TAB_DEFS.shorts.why, sec: 20, eyes: true, ph: '아무 말이나 쳐 보세요 · Enter로 보내기' });
         var again = function () { T.t(start, 3500); return '탭 닫았다옹. 지금은 통계 과제 시간이다옹.'; };
         ctl = catchCtl(host.firstChild, {
-          T: T, sec: 20,
+          T: T, sec: 20, again: '잠시 뒤 처음부터 다시',
           ctx: function () { return { goal: '통계 과제', dd: TAB_DEFS.shorts, recent: '공부 탭 22분 / 전체 30분', mostlyWork: true, mul: 1 }; },
           on: { timeout: again, back: again, more: again, wrong: again, restore: again, accept: function () { T.t(start, 4500); } }
         });
@@ -579,9 +608,9 @@
     '<div class="pv-page">' +
     '<div class="pv-doc"><div class="pv-paper"><b>3주차 과제: 회귀분석</b><u>오늘 할 일 · 통계 과제</u><i></i><i></i><s></s><i></i></div></div>' +
     '<div class="pv-short"><div class="pv-reel">' + ART_BOX + '</div></div>' +
-    '<div class="pv-scan"></div><span class="pv-ctrlw">Ctrl+W</span>' +
+    '<div class="pv-scan"></div><span class="pv-ctrlw">Ctrl+W</span><i class="pv-flash"></i>' +
     '</div></div>' +
-    '<span class="pv-cur">' + ICON.cursor + '</span>' +
+    '<span class="pv-cur">' + ICON.cursor + '</span><span class="pv-paw">' + PAW + '</span>' +
     '<div class="pv-pop"><div class="pv-pop-tab">딱 걸렸다옹</div>' +
     '<div class="pv-pop-scene"><img src="' + SPR('stern') + '" alt=""><p>지금 쇼츠 화면이다옹. 통계 과제하고 상관없지 않냐옹?</p></div>' +
     '<div class="pv-pop-timer"><span class="pv-pop-n"><span><em>3</em><em>2</em><em>1</em><em>0</em></span></span><span class="pv-pop-bar"><i></i><b>곧 이 탭을 닫는다옹</b></span></div>' +
@@ -589,10 +618,45 @@
     '<div class="pv-pet">' +
     '<div class="pv-say b0">오늘도 감시한다옹.</div><div class="pv-say b2">Claude한테 화면 보여 주는 중이다옹.</div><div class="pv-say b3">탭 닫았다옹. 지금은 통계 과제 시간이다옹.</div>' +
     '<span class="pv-chip c1">Claude가 판단 중</span><span class="pv-chip c2">딴짓</span>' +
-    '<div class="pv-cat">' + ['watch', 'hmm', 'think', 'stern', 'blink'].map(function (f) { return '<img class="f-' + f + '" src="' + SPR(f) + '" alt="">'; }).join('') + '</div>' +
+    '<div class="pv-cat"><span class="pv-bang">' + BANG + '</span>' + ['watch', 'hmm', 'think', 'stern', 'blink'].map(function (f) { return '<img class="f-' + f + '" src="' + SPR(f) + '" alt="">'; }).join('') + '</div>' +
     '</div>' +
     '<div class="pv-bar"><i></i><i></i><i></i><span class="clock"></span></div>' +
     '</div></div>';
+
+  /* ================= 셸이 부르는 캐릭터 훅 (V33 2.2) =================
+     W.nyangParts.peek(el, {size, say, mood}) — el 맨 아래 가장자리에서 도트 고양이가 계단식으로 빼꼼 올라와 깜빡이고,
+     잠시 뒤 작은 도트 말풍선을 띄운다. el은 셸이 자리(글자 영역 안)를 정해 둔 상자. 같은 el에 다시 부르면 다시 올라온다.
+     돌려주는 것: { el, hide(), destroy() }. hide는 내려간 뒤 지운다. 커서가 오면 고양이가 그쪽을 본다. */
+  function peek(host, o) {
+    o = o || {};
+    var size = Math.max(40, Math.round((o.size || 160) / 40) * 40);
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var old = host.querySelector(':scope > .ny-peek'); if (old) old.remove();
+    var img = h('img', { src: SPR(o.mood || 'watch'), alt: '', width: 40, height: 22, draggable: 'false' });
+    var say = h('span', { class: 'ny-peek-say' }, o.say == null ? '흠, 보고 있다옹.' : o.say);
+    var box = h('span', { class: 'ny-peek', 'aria-hidden': 'true', style: '--ny-pk:' + size + 'px' }, [o.say === '' ? null : say, h('span', { class: 'ny-peek-clip' }, img)]);
+    host.appendChild(box);
+    var T = W.timers(), dead = false;
+    function blink() { img.src = SPR('blink'); T.t(function () { if (!dead) img.src = SPR(o.mood || 'watch'); }, 150); }
+    function look(e) {
+      var r = img.getBoundingClientRect(); if (!r.width) return;
+      img.style.transform = e.clientX > r.left + r.width * .7 ? 'scaleX(-1)' : '';
+    }
+    if (W.reduce) box.classList.add('up', 'talk');
+    else {
+      requestAnimationFrame(function () { box.classList.add('up'); });
+      T.t(blink, 700); T.t(function () { box.classList.add('talk'); }, 900);
+      T.i(blink, 2600);
+      document.addEventListener('pointermove', look, { passive: true });
+    }
+    function destroy() { dead = true; T.clear(); document.removeEventListener('pointermove', look); box.remove(); }
+    return {
+      el: box,
+      hide: function () { if (dead) return; box.classList.remove('up', 'talk'); T.clear(); T.t(destroy, W.reduce ? 0 : 420); },
+      destroy: destroy
+    };
+  }
+  W.nyangParts = { peek: peek, sprite: SPR, paw: PAW };
 
   W.worlds.nyang = {
     no: '02',
@@ -744,6 +808,15 @@
       }
       function face(m, s, sub) { cat.set(m); if (s) speak(s, sub); }
       function setChip(text, kind) { chip.textContent = text; chip.className = 'ny-chip fg ' + (kind || ''); }
+      /* 잡는 순간: 고양이 머리 위 '!' 와 브라우저 가장자리가 한 번 붉게 번쩍 */
+      var bang = h('span', { class: 'ny-bang', html: BANG, 'aria-hidden': 'true' });
+      catBtn.appendChild(bang);
+      function alarm() {
+        if (reduce) return;
+        bang.classList.remove('on'); void bang.offsetWidth; bang.classList.add('on');
+        var bw = root.querySelector('.ny-browser');
+        if (bw) { bw.classList.remove('ny-alarm'); void bw.offsetWidth; bw.classList.add('ny-alarm'); }
+      }
 
       /* ----- 탭 ----- */
       function makeTab(id) {
@@ -775,8 +848,25 @@
         if (!spare) { W.sound.blip(); return; }
         tabs.push(spare); tabsEl.appendChild(makeTab(spare)); open(spare); refreshInfobar();
       }
+      /* 냥교수가 닫을 때는 도트 앞발이 창 오른쪽 가장자리(고양이 쪽)에서 들어와 탭을 친다. 친 다음에 닫힌다.
+         앞발은 브라우저 창 안에서만 보인다(창이 잘라 준다) */
+      function swat(el, then) {
+        if (reduce || d.el.classList.contains('compact')) { then(); return; }
+        var a = browserBody.getBoundingClientRect(), r = el.getBoundingClientRect();
+        var paw = h('span', { class: 'ny-paw', html: PAW });
+        var x = Math.round(r.left - a.left + r.width * .28);
+        paw.style.left = x + 'px';
+        paw.style.top = Math.round(r.top - a.top + r.height * .55) + 'px';
+        var far = Math.round(a.width - x + 8);
+        browserBody.appendChild(paw);
+        paw.animate([{ transform: 'translate(' + far + 'px,-50%)' }, { transform: 'translate(0,-50%)', offset: .4 }, { transform: 'translate(-8px,-46%) rotate(-5deg)', offset: .5 }, { transform: 'translate(0,-50%)', offset: .62 }, { transform: 'translate(' + far + 'px,-50%)' }],
+          { duration: 1100, easing: 'steps(16,end)' }).onfinish = function () { paw.remove(); };
+        T.t(function () { el.classList.add('swatted'); W.sound.pop(); }, 440);
+        T.t(then, 640);
+      }
       function closeTab(id, byUser) {
         var el = tabEl[id]; if (!el || tabs.indexOf(id) < 0) return;
+        if (!byUser && !el.dataset.swat) { el.dataset.swat = '1'; lastAuto = id; swat(el, function () { closeTab(id, false); }); return; }
         tabs = tabs.filter(function (t) { return t !== id; });
         if (active === id) open(tabs.filter(function (t) { return TAB_DEFS[t].kind === 'work'; })[0] || tabs[0] || restoreDoc());
         el.style.maxWidth = el.offsetWidth + 'px'; void el.offsetWidth;
@@ -869,10 +959,10 @@
           if (active !== id) { setChip('감시 중'); return; }
           st.caught++; renderPanel();
           var dd = TAB_DEFS[id], m = st.mode;
-          setChip('딴짓', 'bad');
+          setChip('딴짓', 'bad'); alarm();
           if (m === 'gentle') { face('hmm', L('catch_loose', { what: dd.what }), '온순 모드라 말풍선까지만 한다옹'); st.excused[id] = 5; fire('caught'); return; }
           if (m === 'strict') {
-            closeTab(id, false); W.sound.pop(); W.toast(root, 'Ctrl+W · ' + dd.title + ' 탭을 바로 닫았습니다');
+            closeTab(id, false); W.toast(root, 'Ctrl+W · ' + dd.title + ' 탭을 바로 닫았습니다');
             face('stern', L('put_tab', { what: dd.what, focus: goal }));
             openPopup(id, true); return;
           }
@@ -907,7 +997,7 @@
           on: {
             timeout: function () {
               end(); if (put) return;
-              closeTab(id, false); W.sound.pop(); W.toast(root, 'Ctrl+W · ' + dd.title + ' 탭을 닫았습니다');
+              closeTab(id, false); W.toast(root, 'Ctrl+W · ' + dd.title + ' 탭을 닫았습니다');
               face('watch', L('enforce_tab', { focus: goal })); setChip('감시 중'); fire('submit');
               return L('enforce_tab', { focus: goal });
             },

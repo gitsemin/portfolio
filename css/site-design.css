@@ -1,8 +1,8 @@
 /* 디자인 섹션 (#design). 이미지는 모두 원본 비율: width:100%+height:auto 또는 height 고정+width:auto. 잘라 채우지 않는다. */
 .design{padding:clamp(64px,9vh,112px) 0;background:var(--paper);border-top:1px solid var(--line)}
 /* 스케치 책상이 끝이면 창업 구역과 바로 맞닿는다(사이 빈 띠 없이) */
-.design:has(.sk-pile){padding-bottom:0}
-.design:has(.sk-pile) .sk-pile{border-radius:6px 6px 0 0}
+/* 스케치는 바탕 위에 바로 흩어진다(BRIEF 40): 책상 판 없이, 위아래 섹션과 이어지게 */
+.design:has(.sk-pile){padding-bottom:clamp(40px,8vh,96px)}
 .dz-lead{margin:14px 0 clamp(36px,6vh,64px);color:var(--ink-2)}
 .dz-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px var(--gutter);align-items:start;margin-bottom:clamp(48px,7vh,88px)}
 /* 묶음 띠: 묶음마다 한 줄 */
@@ -48,14 +48,10 @@
 .sk-btn:hover:not(:disabled){background:var(--signal);border-color:var(--signal);color:var(--ink)}
 .sk-btn+.sk-btn{background:var(--paper);color:var(--ink)}
 .sk-btn:disabled{background:var(--paper-3);border-color:var(--paper-3);color:var(--ink-2);cursor:default}
-.sk-pile{position:relative;height:clamp(520px,70vh,760px);margin:0 calc(var(--margin) * -1);overflow:hidden;border-radius:6px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
-    radial-gradient(120% 90% at 50% 38%,#ECE7DC,#DED8CA 62%,#CEC6B5);
-  box-shadow:inset 0 0 0 1px var(--line),inset 0 0 120px 10px rgba(70,56,30,.22),inset 0 40px 60px -40px rgba(12,12,13,.28)}
+.sk-pile{position:relative;height:clamp(680px,118vh,1180px);margin:0 calc(var(--margin) * -1);overflow:visible;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:none}
 .sk-pile.grabbing{cursor:grabbing}
 .sk-p{position:absolute;left:0;top:0;display:block;padding:5px;border:0;background:#fffdf8;cursor:inherit;transform-origin:50% 50%;will-change:transform;
-  box-shadow:0 1px 1px rgba(40,30,10,.1),0 3px 6px -2px rgba(40,30,10,.14),0 14px 24px -12px rgba(40,30,10,.32);transition:box-shadow .3s}
+  box-shadow:0 1px 1px rgba(40,30,10,.08),0 10px 22px -12px rgba(40,30,10,.26);transition:box-shadow .3s}
 .sk-p img:not([src]){visibility:hidden}
 /* 책상 안 안내: 처음 들어오면 떠 있고, 처음 누르면 사라진다 */
 .sk-hint{position:absolute;left:50%;top:18px;z-index:10001;margin:0;transform:translate(-50%,-8px);opacity:0;pointer-events:none;

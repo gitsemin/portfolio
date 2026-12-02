@@ -61,6 +61,21 @@ W.tilt = function (host, target, o) {
   window.addEventListener('scroll', function () { rect = null; }, { passive: true });
 };
 
+/* ---------- 스포트라이트 (BRIEF 28 시그니처): host 위 커서 자리만 lit 층이 켜진다 ----------
+   W.spot(host, lit) — lit에 --mx --my(lit 기준 px)를 쓴다. CSS가 mask-image: radial-gradient(… at var(--mx) var(--my))로 그린다.
+   터치에서는 아무것도 하지 않는다(외곽선 글자만 보인다). */
+W.spot = function (host, lit) {
+  if (!host || !lit || !W.fine) return;
+  var ev = null, raf = 0;
+  function apply() {
+    raf = 0; if (!ev) return;
+    var r = lit.getBoundingClientRect();
+    lit.style.setProperty('--mx', (ev.clientX - r.left).toFixed(0) + 'px'); lit.style.setProperty('--my', (ev.clientY - r.top).toFixed(0) + 'px');
+  }
+  host.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; ev = e; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
+  host.addEventListener('pointerleave', function () { ev = null; lit.style.setProperty('--mx', '-999px'); });
+};
+
 W.h = function (tag, attrs, kids) {
   var e = document.createElement(tag);
   for (var k in (attrs || {})) {
@@ -279,10 +294,9 @@ W.coach = (function () {
     var total = steps.length;
 
     if (o.intro) {
-      var bar = host.querySelector('.world-bar');
+      /* 위치는 CSS(.coach-intro): 세계 아래 가운데 칩. 첫 창의 제목 표시줄을 가리지 않는다 */
       introEl = W.h('div', { class: 'coach-intro', role: 'status' }, [W.h('i', { 'aria-hidden': 'true' }), o.intro]);
       host.appendChild(introEl);
-      if (bar) introEl.style.top = bar.getBoundingClientRect().bottom + 'px';
       introT = setTimeout(function () { introEl && introEl.classList.add('out'); }, 4000);
     }
 

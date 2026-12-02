@@ -9,10 +9,13 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@700&display=swap">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/skills.css">
-<link rel="icon" type="image/svg+xml" href="assets/brand/semin-logo.svg">
+<link rel="icon" type="image/svg+xml" href="assets/brand/semin-logo-orange.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/semin-logo-256.png">
+<link rel="preload" as="image" href="assets/skills/ring.webp">
 <script src="versions.js" defer></script>
 <script src="js/skills-data.js" defer></script>
 <script src="js/skills.js" defer></script>
@@ -22,15 +25,13 @@
 <div class="sk-grain" aria-hidden="true"></div>
 
 <header class="skh" id="skh">
-  <a class="skh-id" href="index.html" aria-label="홍세민, 처음 화면으로"><img src="assets/brand/semin-logo.svg" alt="" width="26" height="24"><span>Skills</span></a>
+  <a class="skh-id" href="index.html" aria-label="홍세민, 처음 화면으로"><img src="assets/brand/semin-logo-ink.svg" alt="" width="28" height="26"><span>Skills</span></a>
   <nav class="skh-nav" aria-label="이 페이지 안에서 이동">
     <i class="skh-pill" aria-hidden="true"></i>
+    <a href="#top" data-sec="top">Skills</a>
     <a href="#featured" data-sec="featured">Featured</a>
-    <a href="#drawer" data-sec="drawer">Folder</a>
-    <a href="#b-work" data-sec="b-work">Work</a>
-    <a href="#b-design" data-sec="b-design">Design</a>
-    <a href="#b-univ" data-sec="b-univ">Univ</a>
-    <a href="#b-life" data-sec="b-life">Life</a>
+    <a href="#say" data-sec="say">Say it</a>
+    <a href="#all" data-sec="all">All 36</a>
   </nav>
   <div class="skh-r">
     <a class="skh-back" href="index.html"><span aria-hidden="true">←</span> 처음 화면</a>
@@ -48,8 +49,15 @@
 <main>
 <section class="skx-hero" id="top" aria-labelledby="skH">
   <div class="skx-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <!-- 3D 오브제(3d-final): 링 크게 · 아치 중간 · 계단 작게. 글자 뒤에 깔린다. 마우스 패럴랙스 + 스크롤 회전 -->
+  <div class="toys" aria-hidden="true">
+    <i class="toy t-spark" data-d="1.1" data-r="-8"><img src="assets/skills/ring.webp" alt="" width="392" height="411" decoding="async"></i>
+    <i class="toy t-cmd" data-d=".8" data-r="12"><img src="assets/skills/arch.webp" alt="" width="427" height="340" decoding="async"></i>
+    <i class="toy t-cur" data-d=".5" data-r="0"><img src="assets/skills/steps.webp" alt="" width="344" height="321" decoding="async"></i>
+  </div>
   <p class="skx-kick"><span>Claude Code skills</span><i></i><span>직접 쓴 스킬 <b id="skCount">36</b>개</span></p>
-  <h1 class="skx-title" id="skH" lang="en">Skills I wrote<span class="dot">.</span></h1>
+  <p class="skx-names">이를테면 <b>끝까지</b> · <b>핀터레스트-보드</b> · <b>multi-session-team</b> 외 33개</p>
+  <h1 class="skx-title" id="skH" lang="en" aria-label="Skills I wrote."><span class="w">Skills</span> <span class="w">I</span> <span class="w">wrote<span class="dot">.</span></span></h1>
   <p class="skx-lede">스킬은 Claude Code에게 주는 작업 설명서입니다. 같은 일을 매번 설명하지 않게 써 둡니다.</p>
   <div class="fan" id="fan" aria-label="스킬 카드">
     <!-- 카드는 js/skills.js가 그린다 -->
@@ -57,8 +65,8 @@
   <div class="skx-copy">
     <p class="skx-ko">카드 아래 따옴표 속 문장을 Claude에게 그대로 말하면 그 스킬이 켜집니다. 여기에는 제가 직접 쓴 것만 모았습니다.</p>
     <div class="skx-acts">
-      <a class="btn" href="#featured" data-mag>대표 스킬 보기 <span class="arr dn" aria-hidden="true">↓</span></a>
-      <a class="btn ghost" href="#drawer" data-mag>폴더 뒤져 보기 <span class="arr dn" aria-hidden="true">↓</span></a>
+      <a class="btn" href="#say" data-mag>말 걸어 보기 <span class="arr dn" aria-hidden="true">↓</span></a>
+      <a class="btn ghost" href="#all" data-mag>36장 전부 보기 <span class="arr dn" aria-hidden="true">↓</span></a>
     </div>
   </div>
   <dl class="skx-stats" id="skStats">
@@ -90,39 +98,53 @@
   </div>
 </section>
 
-<section class="rm-sec" id="drawer" aria-labelledby="rH">
+<!-- 말 걸기: 스킬은 버튼이 없다. 말하면 켜진다 -->
+<section class="say" id="say" aria-labelledby="sayH">
   <div class="sk-wrap">
-    <div class="rh"><span class="mono">[02]</span><span class="mono">FOLDER</span><i></i><span>36장 전부</span></div>
-    <div class="rm-head">
-      <h2 class="h-l" id="rH">폴더째로 뒤져 보세요</h2>
-      <p class="rm-hint" id="rmHint">커서로 훑으면 카드가 갈라지며 올라옵니다. 누르면 꺼내 읽고, 끌어서 책상에 던져 둘 수 있습니다.</p>
-    </div>
-  </div>
-  <div class="rm" id="rm">
-    <div class="rm-stage" id="rmStage">
-      <div class="rm-back" aria-hidden="true"></div>
-      <div class="rm-cards" id="rmCards"></div>
-      <div class="rm-front">
-        <div class="rm-front-l">
-          <p class="rm-n"><b id="rmN">36</b><span>장</span></p>
-          <div class="rm-tabs" id="rmTabs" role="group" aria-label="묶음 고르기"></div>
+    <div class="rh"><span class="mono">[02]</span><span class="mono">SAY IT</span><i></i><span>말하면 켜집니다</span></div>
+    <div class="say-grid">
+      <div class="say-l">
+        <h2 class="say-t" id="sayH" lang="en">Say it<span class="dot">.</span></h2>
+        <p class="say-p">스킬에는 누르는 버튼이 없습니다. 평소처럼 Claude에게 말하면, 그 말에 맞는 스킬을 Claude가 골라 꺼내 씁니다. 아래 칸에 말을 걸어 보세요.</p>
+        <p class="say-note">여기서는 카드에 적힌 문장과 얼마나 비슷한지로 흉내만 냅니다.</p>
+      </div>
+      <div class="say-r">
+        <i class="toy t-bub" data-d=".7" data-r="-6" aria-hidden="true"><img src="assets/skills/dome.webp" alt="" width="363" height="244" loading="lazy" decoding="async"></i>
+        <div class="term" id="term">
+          <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>claude</span></div>
+          <form class="term-in" id="sayForm" autocomplete="off">
+            <label class="sr-only" for="sayIn">Claude에게 할 말</label>
+            <span class="term-pr" aria-hidden="true">&gt;</span>
+            <input id="sayIn" type="text" maxlength="60" enterkeyhint="send" spellcheck="false">
+            <button type="submit" aria-label="보내기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8a3 3 0 0 1-3 3H5m0 0l5-5m-5 5l5 5"/></svg></button>
+          </form>
+          <div class="term-out" id="sayOut" aria-live="polite"></div>
         </div>
-        <div class="rm-acts">
-          <button type="button" class="rm-btn" id="rmShuffle" data-mag>섞기</button>
-          <button type="button" class="rm-btn" id="rmBack" data-mag disabled>다시 넣기</button>
-          <a class="rm-go" href="#b-work" aria-label="묶음별 설명으로" data-cursor="아래로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-        </div>
+        <div class="say-chips" id="sayChips" role="group" aria-label="이렇게 말해 보기"></div>
       </div>
     </div>
   </div>
+  <div class="tick" aria-hidden="true">
+    <div class="tick-row" id="tickA"></div>
+    <div class="tick-row r" id="tickB"></div>
+  </div>
 </section>
 
-<section class="fold-sec" id="folders" aria-labelledby="gH">
+<section class="all" id="all" aria-labelledby="allH">
   <div class="sk-wrap">
-    <div class="rh"><span class="mono">[03]</span><span class="mono">BUNDLES</span><i></i><span>묶음 4개 · 스킬 36개</span></div>
-    <h2 class="h-l" id="gH">네 묶음으로 나눠 두었습니다</h2>
+    <div class="rh"><span class="mono">[03]</span><span class="mono">ALL SKILLS</span><i></i><span>묶음 4개 · 스킬 36개</span></div>
+    <div class="all-head">
+      <button type="button" class="fold" id="fold" aria-label="카드 섞기" data-cursor="눌러서 섞기">
+        <img src="assets/skills/cylinder.webp" alt="" width="264" height="373" loading="lazy" decoding="async">
+      </button>
+      <div class="all-copy">
+        <h2 class="all-t" id="allH" lang="en"><b id="allN">36</b> <span id="allEn">skills</span><span class="dot">.</span></h2>
+        <p class="all-lead" id="allLead">폴더 하나에 다 들어 있습니다. 카드를 누르면 뒤집혀서 무엇을 하는지, 어떤 말에 켜지는지 보여 줍니다.</p>
+        <div class="pills" id="pills" role="group" aria-label="묶음 고르기"></div>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
   </div>
-  <div id="bundles"></div>
 </section>
 </main>
 

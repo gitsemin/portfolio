@@ -7,7 +7,7 @@
   var V = window.VERSIONS || [];
   var snd = window.W && W.sound;
   pop.innerHTML = '<h2>지난 버전 보기</h2><ul>' + (V.length ? V.map(function (v) {
-    return '<li><a href="' + esc(v.href) + '"' + (v.current ? ' aria-current="page"' : '') + '><b>' + esc(v.label || v.id) + '</b><span>' + esc(v.date || '') + '</span></a></li>';
+    return '<li><a href="' + esc(v.href) + '"' + (v.current ? ' aria-current="page"' : '') + '><b>' + esc(v.label || v.id) + '</b><span>' + esc(v.date || '') + '</span>' + (v.note ? '<em>' + esc(v.note) + '</em>' : '') + '</a></li>';
   }).join('') : '<li><a>버전 목록을 불러오지 못했습니다</a></li>') + '</ul>' +
     (snd ? '<button class="vp-sound" type="button" aria-pressed="false">화면을 넘길 때 효과음 <i aria-hidden="true"></i></button>' : '');
   var sb = pop.querySelector('.vp-sound');

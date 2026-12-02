@@ -47,17 +47,28 @@
   function scatter(toss) {
     var order = P.slice();
     if (toss) order.sort(function () { return rnd() - .5; });
-    /* 책상 폭 90%를 칸으로 나눠 한 칸에 한 장씩(칸 순서는 씨앗 난수) + 칸 안 흔들림: 가운데에 뭉치지 않게 */
-    var n = order.length, slots = order.map(function (_, j) { return j; });
-    for (var j = n - 1; j > 0; j--) { var q = Math.floor(rnd() * (j + 1)), t = slots[j]; slots[j] = slots[q]; slots[q] = t; }
+    /* 처음부터 넓게 흩뿌린다 (V33 4.3): 책상 가운데 타원(폭 80%·높이 60%) 안 균등 분포, 기울기 ±14°.
+       한 장이 다른 장을 80% 넘게 덮으면 자리를 다시 뽑는다(최대 20번) */
+    var placed = [];
     order.forEach(function (p, k) {
       p.z = k; p.ts = 1; p.hov = false;
-      var gx = cw * (.05 + .9 * (slots[k] + .2 + rnd() * .6) / n), gy = ch / 2 + gauss() * ch * .3, gr = gauss() * 26;
-      /* 섞은 자리는 책상 안쪽: 종이 반 폭·반 높이(+기울기 여유)만큼 띄운다 */
-      var hw = p.w / 2 + 14, hh = p.h / 2 + 14;
-      gx = Math.max(hw, Math.min(cw - hw, gx)); gy = Math.max(hh, Math.min(ch - hh, gy));
+      var hw = p.w / 2 + 14, hh = p.h / 2 + 14, gx = cw / 2, gy = ch / 2;
+      for (var tries = 0; tries < 20; tries++) {
+        var a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd());
+        gx = Math.max(hw, Math.min(cw - hw, cw / 2 + Math.cos(a) * rr * cw * .4));
+        gy = Math.max(hh, Math.min(ch - hh, ch / 2 + Math.sin(a) * rr * ch * .42));
+        var bad = placed.some(function (q) {
+          var ox = Math.max(0, Math.min(gx + p.w / 2, q.x + q.w / 2) - Math.max(gx - p.w / 2, q.x - q.w / 2));
+          var oy = Math.max(0, Math.min(gy + p.h / 2, q.y + q.h / 2) - Math.max(gy - p.h / 2, q.y - q.h / 2));
+          return ox * oy > .8 * Math.min(p.w * p.h, q.w * q.h);
+        });
+        if (!bad) break;
+      }
+      placed.push({ x: gx, y: gy, w: p.w, h: p.h });
+      var gr = (rnd() * 2 - 1) * 14;
       if (toss && !reduce) { p.gx = gx; p.gy = gy; p.gr = gr; p.vx += gauss() * 18; p.vy -= 10 + rnd() * 12; p.vr += gauss() * 14; p.delay = k * 1.2; }
       else { p.x = gx; p.y = gy; p.r = gr; p.gx = p.gy = p.gr = null; }
+      p.hx = gx; p.hy = gy; p.tx = p.ty = 0;
     });
     zTop = P.length; unpick();
   }
@@ -75,7 +86,9 @@
 
   /* ---------- 그리기 ---------- */
   function draw(p) {
-    p.el.style.transform = 'translate(' + (p.x - p.w / 2).toFixed(1) + 'px,' + (p.y - p.h / 2).toFixed(1) + 'px) rotate(' + p.r.toFixed(2) + 'deg) scale(' + p.s.toFixed(3) + ')';
+    /* 바람에 들리는 종이: 움직이는 동안 rotateX/Y로 기운다 */
+    var tl = (p.tx || p.ty) && !deck ? ' perspective(900px) rotateX(' + (p.tx || 0).toFixed(2) + 'deg) rotateY(' + (p.ty || 0).toFixed(2) + 'deg)' : '';
+    p.el.style.transform = 'translate(' + (p.x - p.w / 2).toFixed(1) + 'px,' + (p.y - p.h / 2).toFixed(1) + 'px)' + tl + ' rotate(' + p.r.toFixed(2) + 'deg) scale(' + p.s.toFixed(3) + ')';
     p.el.style.zIndex = p === picked ? 9999 : p.z + 1;
   }
   function wake() { if (!running) { running = true; requestAnimationFrame(step); } }
@@ -89,8 +102,25 @@
           p.vx += (p.gx - p.x) * .07; p.vy += (p.gy - p.y) * .07; p.vr += (p.gr - p.r) * .06;
           p.vx *= .72; p.vy *= .72; p.vr *= .7;
           if (Math.abs(p.gx - p.x) + Math.abs(p.gy - p.y) + Math.abs(p.gr - p.r) < .4 && Math.abs(p.vx) + Math.abs(p.vy) < .2) { p.x = p.gx; p.y = p.gy; p.r = p.gr; p.vx = p.vy = p.vr = 0; if (!deck && p !== picked) p.gx = p.gy = p.gr = null; }
-        } else { p.vx *= .87; p.vy *= .87; p.vr *= .85; }
+        } else {
+          /* 쓸려 간 종이는 관성으로 미끄러지다가 천천히 제자리 근처로 돌아온다 */
+          if (p.hx != null && !deck && p !== picked) {
+            var hdx = p.hx - p.x, hdy = p.hy - p.y, hd = Math.hypot(hdx, hdy);
+            if (hd > 60) { var hk = .0016 * (hd - 60) / hd; p.vx += hdx * hk; p.vy += hdy * hk; }   /* 제자리 '근처'(60px 안)까지만 */
+          }
+          p.vx *= .9; p.vy *= .9; p.vr *= .88;
+        }
         p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        /* 나풀나풀: 속도만큼 들리고, 펄럭이며 가라앉는다 */
+        if (!deck && !reduce) {
+          var spd = Math.hypot(p.vx, p.vy), ft = performance.now() / 160 + p.i;
+          var wx = Math.max(-38, Math.min(38, p.vy * 5 + Math.sin(ft) * Math.min(1, spd / 3) * 10));
+          var wy = Math.max(-38, Math.min(38, -p.vx * 5 + Math.cos(ft * 1.3) * Math.min(1, spd / 3) * 10));
+          p.tx = (p.tx || 0) + (wx - (p.tx || 0)) * .16; p.ty = (p.ty || 0) + (wy - (p.ty || 0)) * .16;
+          if (Math.abs(p.tx) + Math.abs(p.ty) < .05) p.tx = p.ty = 0; else busy = true;
+          if (p.hx != null && Math.hypot(p.hx - p.x, p.hy - p.y) > 61 && spd > .02) busy = true;
+          if (p.hx == null && !(drag && drag.p === p) && spd < .05) { p.hx = p.x; p.hy = p.y; }   /* 던진 종이는 멈춘 자리가 새 제자리 */
+        }
         if (!deck) {
           var b = bounds(p);
           if (p.x < b.x0) { p.x = b.x0; p.vx = Math.abs(p.vx) * .5; } else if (p.x > b.x1) { p.x = b.x1; p.vx = -Math.abs(p.vx) * .5; }
@@ -161,18 +191,21 @@
     if (lastPt && !reduce) {
       var mvx = pt.x - lastPt.x, mvy = pt.y - lastPt.y, sp = Math.hypot(mvx, mvy);
       if (sp > 1.5) {
-        /* 반경 140px 안만, 가까울수록 제곱으로 세게. 한 번에 더하는 속도는 3px로 묶어 한 번 휘저어도 더미 전체가 쓸려 가지 않는다 */
-        var R = 140, n = P.length, cap = 3, k2 = Math.min(1, 14 / sp);
+        /* 손바닥으로 쓸어 헤치는 느낌 (V33 4.3): 반경 300px, 가우시안 감쇠, 빠르게 휘저을수록 1.4배까지.
+           한 프레임에 더하는 속도는 3px, 속도 상한 4px라 튕겨 나가지 않는다. 밀린 쪽으로 조금 돌고(±25° 안) */
+        var R = 320, sig = R * .45, n = P.length, cap = 4.5, k2 = Math.min(1, 14 / sp), boost = Math.min(1.4, 1 + sp / 60);
         P.forEach(function (p) {
           if (p === picked) return;
           var dx = p.x - pt.x, dy = p.y - pt.y, d = Math.hypot(dx, dy);
           if (d > R) return;
-          var f = (1 - d / R) * (1 - d / R), wgt = .3 + .7 * (p.z / Math.max(zTop, n));
+          var f = 1.05 * Math.exp(-(d * d) / (2 * sig * sig)) * boost, wgt = .3 + .7 * (p.z / Math.max(zTop, n));
           var ax = (mvx * k2 * .18 + dx / (d || 1) * .6) * f * wgt, ay = (mvy * k2 * .18 + dy / (d || 1) * .6) * f * wgt;
           var m = Math.hypot(ax, ay); if (m > cap) { ax *= cap / m; ay *= cap / m; }
           p.vx += ax; p.vy += ay;
-          var v = Math.hypot(p.vx, p.vy); if (v > 4) { p.vx *= 4 / v; p.vy *= 4 / v; }   /* 휘저어서는 한 프레임 4px 넘게 못 간다 */
-          p.vr += Math.max(-1.2, Math.min(1.2, ((dx * mvy - dy * mvx) / (R * 8)) * f * wgt));
+          var v = Math.hypot(p.vx, p.vy); if (v > 7) { p.vx *= 7 / v; p.vy *= 7 / v; }
+          var tq = Math.max(-.08, Math.min(.08, (dx * mvy - dy * mvx) / (R * 8))) * 57.3 * f * wgt;
+          p.vr += Math.max(-1.2, Math.min(1.2, tq));
+          if (p.r > 25 && p.vr > 0 || p.r < -25 && p.vr < 0) p.vr = 0;
         });
       }
     }
@@ -187,6 +220,7 @@
     e.preventDefault();
     if (p !== picked) toTop(p);
     p.gx = p.gy = p.gr = null; p.vx = p.vy = p.vr = 0;
+    p.hx = p.hy = null;
     drag = { p: p, ox: pt.x - p.x, oy: pt.y - p.y, sx: pt.x, sy: pt.y, t: pt.t, vx: 0, vy: 0, moved: false };
     try { pile.setPointerCapture(e.pointerId); } catch (er) {}
     wake();

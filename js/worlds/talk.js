@@ -10,7 +10,8 @@
   var APP_W = 1040, APP_H = 650;  /* 앱이 넓은 화면 배치(961px 이상, 높이 640 이상이면 한 화면에 맞춤)로 보이게 이 크기 이상으로 그리고 창에 맞게 줄인다 */
   var MIN_SCALE = .8;            /* 이보다 작게 줄이면 글자가 읽히지 않는다. 그때는 높이 맞춤을 포기하고 앱 안에서 스크롤 */
   var SAMPLE_IMG = 'assets/talk/dongle-box-720.webp';
-  var WALL = 'linear-gradient(160deg,#E9E6DF,#CFC9BE)';
+  var WALL = 'radial-gradient(55% 70% at 88% 0%,rgba(255,160,74,.34),transparent 70%),radial-gradient(45% 60% at 0% 100%,rgba(255,74,54,.14),transparent 70%),linear-gradient(160deg,#F4F1EC,#E2DBD1)';
+  var OBJ_3D = 'assets/talk/arch.webp';   /* 3d-final 아치 사본, 427x340 41KB */
 
   /* 케이스 viz용 데이터. 실제 앱(demo/talkfolio/app.js)의 규칙 모드 순서와 같다. */
   var SHORT = { role: '역할', constraint: '힘든 점', why: '고른 이유', iterate: '갈아엎기', change: '뿌듯한 데', again: '다시 한다면' };
@@ -29,7 +30,7 @@
 
   /* ---------- 케이스 viz (BRIEF 사실 목록 안에서만) ---------- */
   var VIZ_EXAMPLE =
-    '<div class="tk-vz-wrap"><div class="viz tk-vz-ex" role="img" aria-label="예시. 작업 사진을 올리면 앱이 우와 이거 뭐야 하고 묻고, 블루투스 스피커 패키지야라고 답하면 그 말이 무슨 문제였나 칸에 들어갑니다.">' +
+    '<div class="tk-vz-wrap"><img class="tk-vz-3d" src="' + OBJ_3D + '" alt="" width="427" height="340" loading="lazy" decoding="async" aria-hidden="true"><div class="viz tk-vz-ex" role="img" aria-label="예시. 작업 사진을 올리면 앱이 우와 이거 뭐야 하고 묻고, 블루투스 스피커 패키지야라고 답하면 그 말이 무슨 문제였나 칸에 들어갑니다.">' +
       '<span class="tk-vz-l tk-vz-tag">EXAMPLE · 규칙 모드 · 샘플 작업</span>' +
       '<div class="tk-vz-col tk-vz-shot"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" loading="lazy" decoding="async">' +
         '<div class="tk-vz-call"><span class="tk-vz-react">오 새 작업이다</span><p class="tk-vz-q">우와, 이거 뭐야?</p><p class="tk-vz-a">블루투스 스피커 패키지야</p></div></div>' +
@@ -59,27 +60,46 @@
     { chip: '뭐가 힘들었어?', react: '', q: '만들면서 뭐가 제일 힘들었어?', a: '시간이 너무 없었어', s: 1 },
     { chip: '뭐가 좋아졌어?', react: '', q: '끝나고 나서 뭐가 제일 좋아졌어?', a: '손에 잡기 편해졌어', s: 2 }
   ];
+  var CUR = '<svg class="tkp-cur" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1.5v18.2l4.9-4.6 3.1 7 3.3-1.5-3.1-6.8 6.6-.3z" fill="#17161A" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   var HOME =
     '<div class="home talk">' +
       '<div class="pv-cam">' +
-        '<div class="tkp-top"><i class="tkp-mk"></i><b>Talkfolio</b><span class="tkp-sp"></span><span class="tkp-pill">규칙 기반</span></div>' +
-        '<div class="tkp-stage">' +
-          '<div class="tkp-drop"><b>자랑할 결과물을 툭 던져 줘</b><span>사진, 캡처, PDF 다 돼</span></div>' +
-          '<figure class="tkp-photo"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" decoding="async"></figure>' +
-          '<div class="tkp-call">' +
-            '<span class="tkp-react">오 새 작업이다</span>' +
-            '<p class="tkp-q">우와, 이거 뭐야?</p>' +
-            '<div class="tkp-ta"><span class="tkp-ph">자랑하듯 막 말해</span><span class="tkp-type">블루투스 스피커 패키지야</span></div>' +
-            '<div class="tkp-btns"><span class="tkp-next">다음</span><span class="tkp-skip">건너뛰기</span></div>' +
-            '<div class="tkp-chips"><span class="tkp-cue">눌러서 말해 보기</span>' + HOME_EX.map(function (e, i) {
-              return '<span class="tkp-chip' + (i ? '' : ' on') + '" data-ex="' + i + '">' + e.chip + '</span>';
-            }).join('') + '</div>' +
+        '<i class="tkp-amb" aria-hidden="true"></i>' +
+        '<div class="tkp-top"><i class="tkp-mk"></i><b>Talkfolio</b><span class="tkp-nav">목록</span>' +
+          '<span class="tkp-seg"><span>대화형</span><span class="on">사진에 짚기</span></span>' +
+          '<span class="tkp-sp"></span><span class="tkp-pill">규칙 기반</span></div>' +
+        /* 첫 화면: 실제 앱의 올리기 화면 (사진 칸 + "뭘 자랑할 거야?" 카드) */
+        '<div class="tkp-up">' +
+          '<div class="tkp-drop"><b>더 있으면 더 던져 줘</b><span>사진, 캡처, PDF 다 돼</span></div>' +
+          '<figure class="tkp-thumb"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" decoding="async"><i class="tkp-x"></i></figure>' +
+          '<div class="tkp-form">' +
+            '<b class="tkp-fh">뭘 자랑할 거야?</b>' +
+            '<span class="tkp-lb">제목</span>' +
+            '<div class="tkp-in"><span class="tkp-title">블루투스 스피커 Dongle 패키지</span></div>' +
+            '<span class="tkp-lb">어떤 작업이야?</span>' +
+            '<div class="tkp-opts"><span class="tkp-opt on"><b>완성작</b><small>끝까지 만든 것</small></span><span class="tkp-opt"><b>중단작</b><small>엎은 것도 자랑거리야</small></span></div>' +
+            '<div class="tkp-acts"><span class="tkp-go">자랑 시작' + CUR + '</span><span class="tkp-cancel">취소</span></div>' +
           '</div>' +
         '</div>' +
-        '<div class="tkp-slots">' + CELLS.map(function (c, i) {
-          var e = HOME_EX.filter(function (x) { return x.s === i; })[0];
-          return '<div class="tkp-slot s' + i + '"><b>' + c + '</b>' + (e ? '<p>' + e.a + '</p>' : '<p class="tkp-hint">하나만 꼽자면</p>') + '</div>';
-        }).join('') + '</div>' +
+        /* 둘째 화면: 사진에 짚기 (사진 + 되묻는 카드 + 포트폴리오 네 칸) */
+        '<div class="tkp-iv">' +
+          '<div class="tkp-stage">' +
+            '<figure class="tkp-photo"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" decoding="async"></figure>' +
+            '<div class="tkp-call">' +
+              '<div class="tkp-who"><i class="tkp-mk"></i><span class="tkp-react">오 새 작업이다</span></div>' +
+              '<p class="tkp-q"><span class="tkp-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tkp-qt">우와, 이거 뭐야?</span></p>' +
+              '<div class="tkp-ta"><span class="tkp-ph">자랑하듯 막 말해</span><span class="tkp-type">블루투스 스피커 패키지야</span></div>' +
+              '<div class="tkp-btns"><span class="tkp-next">다음' + CUR + '</span><span class="tkp-skip">건너뛰기</span></div>' +
+              '<div class="tkp-chips"><span class="tkp-cue">눌러서 말해 보기</span>' + HOME_EX.map(function (e, i) {
+                return '<span class="tkp-chip' + (i ? '' : ' on') + '" data-ex="' + i + '">' + e.chip + '</span>';
+              }).join('') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tkp-slots">' + CELLS.map(function (c, i) {
+            var e = HOME_EX.filter(function (x) { return x.s === i; })[0];
+            return '<div class="tkp-slot s' + i + '"><b>' + c + '</b>' + (e ? '<p>' + e.a + '</p>' : '<p class="tkp-hint">하나만 꼽자면</p>') + '</div>';
+          }).join('') + '</div>' +
+        '</div>' +
       '</div>' +
       '<span class="home-strip">04 · 토크폴리오 · CLICK TO ENTER</span>' +
     '</div>';
@@ -100,7 +120,7 @@
       return null;
     }
     function say(hm, i) {
-      var e = HOME_EX[i], q = hm.querySelector('.tkp-q'), r = hm.querySelector('.tkp-react'), t = hm.querySelector('.tkp-type');
+      var e = HOME_EX[i], q = hm.querySelector('.tkp-qt'), r = hm.querySelector('.tkp-react'), t = hm.querySelector('.tkp-type');
       clearInterval(timer); cur = i;
       hm.classList.add('tk-live'); hm.classList.remove('tk-done');
       q.textContent = e.q; r.textContent = e.react; r.hidden = !e.react;
@@ -179,6 +199,35 @@
     document.addEventListener('click', function (e) { var ex = hit(e); if (ex) { if (finish && ex.classList.contains('tk-vz-typing')) finish(); else play(ex); } });
   })();
 
+  /* TOOLS 무대(V33 2.2)의 토크폴리오 행 캐릭터: 주황 그라데이션 말풍선이 앱 얼굴과 함께 튀어나와
+     "…" 뒤에 실제 앱의 첫 질문을 하고, 머무는 동안 앱의 다음 질문들로 바뀐다.
+     W.talkParts.peek(el) → 그만두는 함수. el 안에 붙는다(위치는 .tk-peek을 부른 쪽이 정해도 된다). */
+  W.talkParts = {
+    peek: function (el) {
+      var t = W.h('span', { class: 'tk-peek-t' }, HOME_EX[0].q);
+      var node = W.h('div', { class: 'tk-peek', 'aria-hidden': 'true' }, [
+        W.h('i', { class: 'tk-peek-mk' }),
+        W.h('span', { class: 'tk-peek-b' }, [W.h('span', { class: 'tk-peek-dots' }, [W.h('i'), W.h('i'), W.h('i')]), t])
+      ]);
+      el.appendChild(node);
+      var ids = [], k = 0;
+      function later(f, ms) { ids.push(setTimeout(f, ms)); }
+      if (W.reduce) node.classList.add('on', 'said');
+      else {
+        requestAnimationFrame(function () { node.classList.add('on'); });
+        later(function () { node.classList.add('said'); }, 650);
+        (function next() {
+          later(function () {
+            node.classList.remove('said');
+            later(function () { k = (k + 1) % HOME_EX.length; t.textContent = HOME_EX[k].q; node.classList.add('said'); }, 450);
+            next();
+          }, 2800);
+        })();
+      }
+      return function () { ids.forEach(clearTimeout); node.classList.remove('on'); setTimeout(function () { node.remove(); }, W.reduce ? 0 : 250); };
+    }
+  };
+
   W.worlds.talk = {
     no: '04',
     title: '토크폴리오',
@@ -190,10 +239,10 @@
     preview: {
       still: 3,
       steps: [
-        { dur: 1500, cap: '작업 사진 한 장을 올리면', focus: '.tkp-photo', zoom: 1.2 },
-        { dur: 1700, cap: '친구처럼 되묻고', focus: '.tkp-call', zoom: 1.6 },
-        { dur: 1900, cap: '편하게 답하면', focus: '.tkp-call', zoom: 1.6 },
-        { dur: 2200, cap: '포트폴리오 네 칸이 하나씩 채워집니다', focus: '.tkp-slots', zoom: 1.3 }
+        { dur: 2600, cap: '작업 사진 한 장을 올리면' },
+        { dur: 1900, cap: '친구처럼 되묻고' },
+        { dur: 2100, cap: '편하게 답하면' },
+        { dur: 2600, cap: '포트폴리오 네 칸이 하나씩 채워집니다' }
       ]
     },
 
@@ -219,7 +268,7 @@
         },
         {
           id: 'founder', label: '쉐어폴리오', crit: ['PUBLISH', 'VALIDATE'],
-          body: '<p>토크폴리오는 창업 아이템 쉐어폴리오에 붙일 앱입니다. 쉐어폴리오는 합격한 선배의 실제 포트폴리오를 선배의 해설과 함께 보여 주는 서비스이고, 랜딩 sharefolio.kr을 운영하고 있습니다. 학생 설문 74명, 현직자 19명 연락, KU AI 창업경진대회 비즈니스모델 1라운드 통과까지의 이야기는 <a class="tk-fd-link" href="#founder">Founder</a>에 따로 적었습니다.</p>'
+          body: '<p>토크폴리오는 창업 아이템 쉐어폴리오에 붙일 앱입니다. 쉐어폴리오는 합격한 선배의 실제 포트폴리오를 선배의 해설과 함께 보여 주는 서비스이고, 랜딩 sharefolio.kr을 운영하고 있습니다. 학생 설문 74명, 현직자 19명 연락, 모두의창업 1라운드 진출까지의 이야기는 <a class="tk-fd-link" href="#founder">Founder</a>에 따로 적었습니다.</p>'
         }
       ],
       metrics: [
@@ -246,6 +295,18 @@
 
       var d = W.desk(root, { os: 'mac', wallpaper: WALL });
       d.el.classList.add('tk-desk');
+      /* 바탕화면 구석의 3D 아치(창 뒤). 커서 쪽으로 살짝 기울고, 누르면 말랑하게 눌리고, 답을 하나 할 때마다 한 번 뛴다 */
+      var toy = h('img', { class: 'tk-toy', src: OBJ_3D, alt: '', width: 427, height: 340, decoding: 'async', draggable: 'false', 'aria-hidden': 'true' });
+      d.area.appendChild(toy);
+      function hop(cls) { if (reduce) return; toy.classList.remove(cls); void toy.offsetWidth; toy.classList.add(cls); }
+      toy.addEventListener('click', function () { hop('squish'); try { W.sound.pop(); } catch (e) {} });
+      function tilt(e) {
+        if (reduce || d.el.classList.contains('compact')) return;
+        var r = d.el.getBoundingClientRect();
+        toy.style.setProperty('--tx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+        toy.style.setProperty('--ty', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+      }
+      d.el.addEventListener('pointermove', tilt);
       if (d.bar) d.bar.insertBefore(h('span', { class: 'tk-menu', 'aria-hidden': 'true' }, [h('b', {}, 'Talkfolio'), h('span', {}, '파일'), h('span', {}, '편집'), h('span', {}, '보기'), h('span', {}, '창')]), d.bar.children[1] || null);
 
       /* ---------- 실제 앱 창 (브라우저) ---------- */
@@ -289,8 +350,10 @@
           if (!vis) { s.left = '0'; s.top = '0'; s.width = '100%'; s.height = '2px'; px[k].classList.remove('on'); return; }
           /* 자랑 시작은 좌우로 조금 넓혀 가리킨다. 왼쪽에 붙는 말풍선이 카드 가장자리를 덮지 않게 */
           var gx = k === 'start' ? 18 : 0;
+          /* 네 칸 줄은 첫 칸(방금 답이 들어간 칸)만 가리킨다. 줄 가운데를 가리키면 말풍선이 앱의 다음 버튼을 덮는다 */
+          var rw = k === 'slots' ? r[2] / 4 : r[2];
           s.left = (r[0] - gx) * scale + 'px'; s.top = Math.max(0, r[1] * scale) + 'px';
-          s.width = (r[2] + gx * 2) * scale + 'px'; s.height = Math.min(r[3] * scale, wrap.clientHeight - Math.max(0, r[1] * scale)) + 'px';
+          s.width = (rw + gx * 2) * scale + 'px'; s.height = Math.min(r[3] * scale, wrap.clientHeight - Math.max(0, r[1] * scale)) + 'px';
           px[k].classList.add('on');
         });
       }
@@ -374,7 +437,7 @@
         cellN.textContent = st.filled + ' / 4';
         setStep(st.screen === 'result' ? 3 : st.screen === 'interview' ? (st.filled >= 4 ? 2 : 1) : 0);
         if (st.screen === 'interview' || st.screen === 'result') fire('started');
-        if (st.answered > prevA && prevS) fire('answered');
+        if (st.answered > prevA && prevS) { fire('answered'); hop('hop'); }
         place();
         if (first && want) reveal(want);
         if (!started && (st.rects.start || st.screen !== 'upload')) { started = 1; T.t(function () { started = false; startCoach(); }, 300); }

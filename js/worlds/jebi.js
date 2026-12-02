@@ -192,6 +192,20 @@
         bird.feed(Math.min(1 - m, Math.max(m, (e.clientX - r.left) / r.width))); emit('feed');
       });
     }
+    /* 놀이 창: 빈 곳을 누르면 그 자리로 간다. 220px 안이면 걸어서, 더 멀면 날아서(V33 3.1). 누른 자리에 물결 하나 */
+    if (o.clickMove) {
+      var dn = null;
+      cv.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY }; });
+      cv.addEventListener('click', function (e) {
+        if (!bird || !dn || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 6 || bird.hit(e)) return;
+        var r = cv.getBoundingClientRect(), p = bird.pos(), k = p.s, m = Math.min(p.w * 0.3, 60);
+        var x = Math.max(m, Math.min(p.w - m, (e.clientX - r.left) / k));
+        var ping = h('i', { class: 'jb-ping', 'aria-hidden': 'true', style: 'left:' + (e.clientX - r.left) + 'px;top:' + (e.clientY - r.top) + 'px' });
+        host.appendChild(ping); T.t(function () { ping.remove(); }, 800);
+        var far = Math.abs(x - p.x) * k >= 220;
+        if (far ? bird.visit(x, p.floor, true) : bird.walkTo(x)) emit(far ? 'fly' : 'walk');
+      });
+    }
     return {
       cv: cv, use: use, on: function (f) { listeners.push(f); },
       /* 간식은 매번 다른 자리에 떨어지고(양 끝은 새 몸 너비만큼 비워 옆에 선 새가 캔버스 밖으로 안 나가게), 새는 위젯 코드 그대로 날아가 먹는다 */
@@ -251,10 +265,20 @@
     node(180, 228, 160, '바탕화면 새', '할 일 · 마감 · 쪽지', 48) +
     '<circle r="4" fill="var(--signal)" data-orbit data-orbit-path="jb-flow-path-m" cx="170" cy="48"/>', '0 0 340 277');
 
-  var VIZ_LAB = '<figure class="jb-lab">' +
-    '<div class="jb-lab-stage" data-jb-live="lab"></div>' +
+  /* 놀이 창(V33 3.1): 밝은 바탕화면이 담긴 맥 플로팅 창. 창 밖 장난감 둘(링, 돔)은 3d-final 세트 */
+  function toy(n, w, hh) { return '<img class="jb-toy jb-toy-' + n + '" src="assets/3d-final/' + n + '.webp" alt="" aria-hidden="true" width="' + w + '" height="' + hh + '" loading="lazy" decoding="async">'; }
+  var VIZ_LAB = '<figure class="jb-lab jb-mac">' +
+    '<div class="jb-mac-stage">' + toy('ring', 392, 411) + toy('dome', 363, 244) +
+    '<div class="jb-macwin">' +
+      '<div class="jb-mac-bar"><span class="jb-tl">' +
+        '<button type="button" class="jb-r" aria-label="창 닫기 (제비가 말립니다)"></button>' +
+        '<button type="button" class="jb-y" aria-label="창 내리기"></button>' +
+        '<button type="button" class="jb-g" aria-label="창 크게 보기" aria-pressed="false"></button></span>' +
+        '<span class="jb-mac-t">제비 · 바탕화면</span></div>' +
+      '<div class="jb-lab-stage jb-mac-desk" data-jb-live="lab"></div>' +
+    '</div></div>' +
     '<div class="jb-swatch" aria-label="새의 색"><span style="--c:#3b322b">선 #3B322B</span><span style="--c:#f8f5ef">몸 #F8F5EF</span><span style="--c:#f5b273">부리·발 #F5B273</span></div>' +
-    '<figcaption><span>실제 위젯의 그림·동작 코드로 그린 새입니다</span><span>빈 곳을 누르면 간식, 새는 톡 누르거나 문질러 보세요</span></figcaption></figure>';
+    '<figcaption><span>실제 위젯의 그림·동작 코드로 그린 새입니다. 새는 톡 누르거나 문질러 보세요</span></figcaption></figure>';
 
   /* 동작 디렉션: 제비-비하인드.md 1-부록 '표정·모션'·'캐릭터' 원문(날짜는 기록 기준), 고친 기록은 1장 (b) */
   var DIRECT = [
@@ -326,6 +350,9 @@
     '<blockquote>(다음 날) …최종v7이라고 붙어 있는 걸 보고 나는 속으로 웃음이 났어예.</blockquote></figure>' +
     '</div>';
 
+  /* 바탕화면 벽지: 밝고 따뜻한 바탕(FB32, 케이스 놀이 창과 같은 결) */
+  var WALL = 'radial-gradient(60% 55% at 78% 16%,rgba(255,251,244,.95),rgba(255,251,244,0) 70%),linear-gradient(160deg,#FBF3E6 0%,#F6E3CF 55%,#EFD5BC 100%)';
+
   /* ================= 홈 미리보기 (V3): 장면 넷, 카메라는 SHELL이 움직인다 ================= */
   var HOME =
     '<div class="home jebi"><div class="pv-cam">' +
@@ -350,6 +377,134 @@
   /* 홈 새: 미리보기 장면마다 말을 하거나 춤을 춘다 */
   var homeBird = null;
 
+  /* ================= 놀이 창: 맥 플로팅 창 안의 밝은 바탕화면 (V33 3.1) =================
+     바탕화면에는 폴더(제비 일기)와 시계 위젯, 아래에는 독. 새는 6–10초마다 걷거나, 폴더·시계 위로 날아가 앉았다 오거나, 통 뛴다.
+     창은 살짝 기운 채 떠 있다가 커서 쪽으로 ±3° 기운다. 창 밖 장난감은 커서 반대로 밀리고 스크롤에 따라 돈다 */
+  function macDesk(el, T) {
+    var fig = el.closest('.jb-mac'), win = fig.querySelector('.jb-macwin'), stageBox = fig.querySelector('.jb-mac-stage');
+    var st = makeStage(T, el, { t: 0.32, facing: 1, chatter: true, blush: false, floorFrac: 0.2, clickMove: true,
+      label: '제비. 빈 곳을 누르면 그리로 걸어가거나 날아가고, 새를 톡 누르거나 문지를 수 있습니다',
+      scale: function (cv) { return Math.max(1, Math.min(2, cv.clientHeight / 175, cv.clientWidth / 330)); } });
+
+    /* 바탕화면 물건 */
+    var folderImg = h('img', { src: 'assets/jebi/folder-diary.svg', alt: '', width: 120, height: 96, decoding: 'async' });
+    var folder = h('button', { type: 'button', class: 'jb-ico', onclick: function () { toggle('diary'); } }, [folderImg, h('span', {}, '제비 일기')]);
+    var clockT, clockD, clock = h('div', { class: 'jb-clockw', 'aria-hidden': 'true' }, [clockT = h('b'), clockD = h('span')]);
+    function tick() { var n = new Date(); clockT.textContent = W.fmtTime(n.getHours(), n.getMinutes()); clockD.textContent = W.fmtDate(n); }
+    tick(); T.i(tick, 20000);
+
+    /* 독: 아이콘 + 라벨, 누르면 통 튄다. 커서가 지나가면 맥처럼 부풀어 오른다 */
+    function dk(kind, label, fn) {
+      var b = h('button', { type: 'button', class: 'jb-dk jb-dk-' + kind, html: '<span class="jb-dk-i">' + ACT_IC[kind] + '</span><span class="jb-dk-l">' + label + '</span>' });
+      b.addEventListener('click', function () { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); fn(); });
+      return b;
+    }
+    var dock = h('div', { class: 'jb-dock', role: 'toolbar', 'aria-label': '제비와 놀기' }, [
+      dk('feed', '밥', function () { st.feed(); }), dk('dance', '춤', function () { st.dance(8000); }), dk('pet', '쓰다듬기', function () { st.pet(); }),
+      h('i', { class: 'jb-dk-sep', 'aria-hidden': 'true' }),
+      dk('fortune', '운세', function () { toggle('fortune'); }), dk('diary', '일기', function () { toggle('diary'); })
+    ]);
+    var icons = [].slice.call(dock.querySelectorAll('.jb-dk'));
+    if (W.fine && !W.reduce) {
+      dock.addEventListener('pointermove', function (e) {
+        icons.forEach(function (b) { var r = b.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); b.style.setProperty('--dk-s', (1 + 0.32 * Math.max(0, 1 - d / 120)).toFixed(3)); });
+      });
+      dock.addEventListener('pointerleave', function () { icons.forEach(function (b) { b.style.removeProperty('--dk-s'); }); });
+    }
+    el.appendChild(h('div', { class: 'jb-mac-glow', 'aria-hidden': 'true' }));
+    /* 처음 한 번 알려 주는 알약. 창을 한 번 누르면 사라진다 */
+    var hint = h('p', { class: 'jb-hint', 'aria-hidden': 'true' }, '빈 곳을 누르면 그리로 걸어가요');
+    el.appendChild(folder); el.appendChild(clock); el.appendChild(dock); el.appendChild(hint);
+    el.addEventListener('pointerdown', function () { hint.classList.add('gone'); T.t(function () { hint.remove(); }, 500); }, { once: true });
+
+    /* 쪽지·일기는 창 안 시트로 */
+    var sheet = null, sheetKind = '';
+    function closeSheet() {
+      if (!sheet) return;
+      sheet.remove(); sheet = null; sheetKind = '';
+      icons.forEach(function (b) { b.classList.remove('on'); b.removeAttribute('aria-pressed'); });
+    }
+    function toggle(kind) {
+      var was = sheetKind; closeSheet();
+      if (was === kind) return;
+      sheet = h('div', { class: 'jb-sheet jb-sheet-' + kind }, kind === 'fortune' ? slipEl(closeSheet) : diaryBook(closeSheet));
+      el.appendChild(sheet); sheetKind = kind;
+      var b = dock.querySelector('.jb-dk-' + kind); b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+      /* 새가 시트 옆 바닥으로 와서(가리지 않게) 말한다 */
+      st.use(function (b) {
+        var p = b.pos(), k = p.s, r = st.cv.getBoundingClientRect(), q = sheet.getBoundingClientRect();
+        var L = (q.left - r.left) / k - 70, R = (q.right - r.left) / k + 70, m = Math.min(p.w * 0.3, 60);
+        if (p.x > L - 60 && p.x < R + 60) {
+          var x = L > m ? L : R < p.w - m ? R : null;
+          if (x != null) { if (Math.abs(x - p.x) * k < 220) b.walkTo(x); else b.visit(x, p.floor, true); }
+        }
+      });
+      T.t(function () { st.say(kind === 'fortune' ? '오늘 운세 쪽지 물어 왔십니더' : '어제 일기 썼십니더', null, 2400); }, 500);
+    }
+
+    /* 신호등: 빨강은 창이 도리질하고 새가 말린다, 노랑은 내려갔다 올라온다, 초록은 창을 크게 */
+    var bar = fig.querySelector('.jb-tl');
+    function bump(cls, ms) { win.classList.remove(cls); void win.offsetWidth; win.classList.add(cls); T.t(function () { win.classList.remove(cls); }, ms); }
+    bar.querySelector(".jb-r").addEventListener('click', function () { bump('jb-shake', 520); st.say(W.pick(['문 닫지 마이소', '어데 가십니꺼', '여가 내 자리']), 'pill', 1800); });
+    bar.querySelector(".jb-y").addEventListener('click', function () { bump('jb-dip', 900); st.say('(휘잉)', 'sfx', 1200); });
+    bar.querySelector(".jb-g").addEventListener('click', function () {
+      var on = fig.classList.toggle('jb-zoomed'); this.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    /* 돌아다니기 */
+    /* 처음 두 번은 정해 둔다: 먼 쪽 물건 위로 날아가 앉았다 오기, 그다음 위를 가로질러 반대편 바닥으로. 그 뒤로는 무작위.
+       사용자가 창을 누르면 8초 동안은 스스로 돌아다니지 않는다 */
+    var vis = false, began = false, plan = ['perch', 'across'], userAt = 0;
+    el.addEventListener('pointerdown', function () { userAt = Date.now(); });
+    function begin() { if (began) return; began = true; T.t(function () { wander(plan.shift()); T.t(roam, 6500); }, 1400); }
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) begin(); }, { rootMargin: '80px' }).observe(el);
+    else { vis = true; begin(); }
+    function perches(b) {
+      var p = b.pos(), k = p.s, r = st.cv.getBoundingClientRect(), out = [];
+      [[folderImg, 0.14], [clock, 0]].forEach(function (o) {
+        var q = o[0].getBoundingClientRect(); if (!q.width) return;
+        out.push({ x: (q.left + q.width / 2 - r.left) / k, y: (q.top + q.height * o[1] - r.top) / k });
+      });
+      return out.filter(function (s) { return s.y > 30 && s.x > 40 && s.x < p.w - 40 && Math.abs(s.x - p.x) > 80; });
+    }
+    function wander(kind) {
+      if (document.hidden || !vis || W.reduce || sheet || Date.now() - userAt < 8000) return;
+      st.use(function (b) {
+        var p = b.pos(), m = Math.min(p.w * 0.3, 70), r = kind === 'perch' ? 0 : kind === 'across' ? 0.45 : Math.random();
+        var other = function () { var lo = p.x < p.w / 2 ? Math.max(p.w * 0.55, m) : m, hi = p.x < p.w / 2 ? p.w - m : Math.min(p.w * 0.45, p.w - m); return lo + Math.random() * Math.max(0, hi - lo); };
+        if (r < 0.3) { var sp = perches(b); if (sp.length) { var s = kind ? sp.sort(function (a, c) { return Math.abs(c.x - p.x) - Math.abs(a.x - p.x); })[0] : W.pick(sp); return b.visit(s.x, s.y); } }
+        if (r < 0.6) return b.visit(other(), p.floor, true);   // 위쪽을 가로질러 반대편 바닥에 내린다
+        if (r < 0.9) return b.walkTo(Math.max(m, Math.min(p.w - m, p.x + (Math.random() < 0.5 ? -1 : 1) * p.w * (0.15 + Math.random() * 0.2))));
+        b.poke();
+      });
+    }
+    function roam() { T.t(roam, 6000 + Math.random() * 4000); wander(plan.shift()); }
+
+    /* 창 기울기와 장난감: 커서 쪽 ±3°, 장난감은 반대로 밀림. 스크롤 진행도(--jb-sp)로 장난감이 돈다 */
+    if (!W.reduce) {
+      var raf = 0, ev = null;
+      if (W.fine) {
+        fig.addEventListener('pointermove', function (e) {
+          ev = e; if (raf) return;
+          raf = requestAnimationFrame(function () {
+            raf = 0; var r = stageBox.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+            x = Math.max(-0.6, Math.min(0.6, x)); y = Math.max(-0.6, Math.min(0.6, y));
+            fig.style.setProperty('--jb-px', x.toFixed(3)); fig.style.setProperty('--jb-py', y.toFixed(3));
+            fig.classList.add('jb-hover');
+          });
+        }, { passive: true });
+        fig.addEventListener('pointerleave', function () { fig.classList.remove('jb-hover'); fig.style.setProperty('--jb-px', 0); fig.style.setProperty('--jb-py', 0); });
+      }
+      var onScroll = function () {
+        if (!vis) return;
+        var r = fig.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height);
+        fig.style.setProperty('--jb-sp', Math.max(0, Math.min(1, p)).toFixed(3));
+      };
+      window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    }
+    return st;
+  }
+
   /* ================= 살아 있는 조각 채우기 ================= */
   function hydrate(el) {
     el.setAttribute('data-on', '');
@@ -364,16 +519,14 @@
       });
     } else if (kind === 'slip') {
       el.appendChild(slipEl(null));
-    } else if (kind === 'lab' || kind === 'direct') {
+    } else if (kind === 'lab') {
+      macDesk(el, T);
+    } else if (kind === 'direct') {
       /* 놀이 캔버스: 바닥선은 캔버스 높이 80%, 간식 자리(폭 22–78%)에서도 새가 캔버스 밖으로 나가지 않는 크기, 볼 홍조는 그리지 않는다 */
-      var st = makeStage(T, el, { t: 0.5, facing: -1, chatter: kind === 'lab', blush: false, floorFrac: 0.2, clickFeed: true,
+      var st = makeStage(T, el, { t: 0.5, facing: -1, chatter: false, blush: false, floorFrac: 0.2, clickFeed: true,
         label: '제비. 커서를 따라 고개를 돌리고, 빈 곳을 누르면 그 자리에 간식이 떨어집니다',
         scale: function (cv) { return Math.max(1, Math.min(2.2, cv.clientHeight / 150, cv.clientWidth / 340)); } });
-      if (kind === 'lab') {
-        el.appendChild(h('div', { class: 'jb-lab-acts' }, [
-          actBtn('feed', '간식 던지기', st.feed), actBtn('dance', '노래 틀기', function () { st.dance(8000); }), actBtn('pet', '쓰다듬기', st.pet)
-        ]));
-      } else {
+      {
         var ch = el.closest('.chapter') || el.parentNode, loafT = 0;
         var play = function (mv) {
           if (mv === 'dance') return st.dance(6000);
@@ -394,7 +547,7 @@
       var sp = makeStage(T, el, { t: 0.5, facing: -1, walk: false, chatter: false, rare: false, label: '철 소품을 쓴 제비' });
       var qbox = el.parentNode.querySelector('[data-jb-props-q]');
       var put = function (s) { sp.scene(s.scene); if (qbox) qbox.innerHTML = PROP_QUOTES[s.id] || ''; };
-      el.appendChild(sceneRow(put));
+      el.appendChild(sceneRow(put, 'light'));
       put(SCENES[1]);
       var b1 = el.querySelector('[data-sc="halloween"]'); if (b1) b1.click();
     }
@@ -414,7 +567,7 @@
     status: '2026년 9월부터 매일 씀',
     live: true,
     name: '제비서 <small>개인 비서 봇 + 바탕화면 새</small>',
-    wall: 'radial-gradient(120% 90% at 85% 100%,#4A5460 0%,#2B3138 55%,#1F2428 100%)',
+    wall: WALL,
     home: HOME,
     preview: {
       still: 2,
@@ -490,7 +643,7 @@
 
       var d = W.desk(root, {
         os: 'win',
-        wallpaper: 'radial-gradient(120% 90% at 85% 100%,#4A5460 0%,#2B3138 55%,#1F2428 100%)',
+        wallpaper: WALL,
         task: [{ id: 'discord', label: 'Discord', icon: IC.discord }, { id: 'cal', label: 'Calendar', icon: IC.cal }]
       });
       d.el.classList.add('jb-desk');
@@ -896,4 +1049,28 @@
     }
   };
   W.order.push('jebi');
+  /* TOOLS 무대(V33 2.1·2.2)에 주는 것: 한 줄 정의(line 첫 문장)와 캐릭터 훅.
+     W.jebiParts.peek(el): el 안에 캔버스 제비를 깔고, 아래에서 깡총 올라와 앉은 뒤 통 튄다. 반환값 { poke(), destroy() }.
+     el 크기와 자리는 SHELL이 정한다(글자 영역 안, 정의 문장과 겹치지 않게). 새 발은 el 바닥에서 4% 위에 닿는다 */
+  W.worlds.jebi.def = '디스코드에 "내일 3시 회의"처럼 쓰면 구글 캘린더에 넣어 주고, 밤마다 다음 날 일정을 알려 주는 비서입니다.';
+  W.jebiParts = {
+    peek: function (host) {
+      var cv = h('canvas', { class: 'jb-peek-cv', 'aria-hidden': 'true' }), bird = null, dead = false, t1 = 0;
+      host.classList.add('jb-peek'); host.appendChild(cv);
+      whenBird(function (B) {
+        var go = function () {
+          if (dead) return;
+          if (!cv.clientHeight) { t1 = setTimeout(go, 80); return; }
+          bird = B.create(cv, { scale: Math.max(0.7, Math.min(2.4, cv.clientHeight / 110)), t: 0.5, facing: -1, walk: false, rare: false, chatter: false, blush: false, input: false, floorFrac: 0.04 });
+          requestAnimationFrame(function () { if (!dead) host.classList.add('jb-peek-in'); });
+          t1 = setTimeout(function () { if (bird && !dead && !W.reduce) bird.poke(); }, 560);
+        };
+        go();
+      });
+      return {
+        poke: function () { if (bird) bird.poke(); },
+        destroy: function () { dead = true; clearTimeout(t1); if (bird) bird.destroy(); cv.remove(); host.classList.remove('jb-peek', 'jb-peek-in'); }
+      };
+    }
+  };
 })();
