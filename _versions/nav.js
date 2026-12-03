@@ -1,7 +1,8 @@
 /* 보관 버전 페이지 공용 ⚙ 버전 목록. 각 _vX/index.html 끝에서 ../_versions/nav.js 로 불러온다. file:// 에서도 동작. */
 (function () {
   var V = [
-    ['현재 (v3.5)', '../index.html'],
+    ['현재', '../index.html'],
+    ['v3.5', '../_v3.5/index.html'],
     ['v3.4', '../_v3.4/index.html'],
     ['v3.3', '../_v3.3/index.html'],
     ['v3.2 (중간 사본)', '../_v3.2-wip/index.html'],
