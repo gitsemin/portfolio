@@ -253,8 +253,8 @@
      화면 높이의 3%→16%를 내려가는 동안 옅어지고, 그 전에라도 받침 발에 닿으면 사라진다. 움직임 줄이기에서도 같다 */
   function tickFade(y, duoOn, small) {
     if (!tkEl) return;
-    var tkO = 1;
-    if (duoOn && !small && y > 0) {
+    var tkO = 1;   /* v3.9: 스크롤해도 티커는 사라지지 않는다(사용자 요청). 아래 옅어지기는 꺼 둔다 */
+    if (false && duoOn && !small && y > 0) {
       tkO = 1 - sstep(innerHeight * .03, innerHeight * .16, y);
       if (standEl && tkO > 0) tkO = Math.min(tkO, Math.max(0, Math.min(1, (tkEl.getBoundingClientRect().top - standEl.getBoundingClientRect().bottom) / 40)));
     }

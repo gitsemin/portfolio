@@ -36,5 +36,5 @@ html.mon3d .mon-tap{bottom:calc(100% - 2px)}
 html.mon3d .m3-back .mon-tap{opacity:0;pointer-events:none}
 @media (max-width:767px){html.mon3d .mon-tap{bottom:auto;top:calc(100% + 10px)}}
 
-/* 3D 모니터가 4:3에 가깝게 키가 커졌으니 받침 아래 캡션도 그만큼 내린다(넓은 화면) */
-@media (min-width:768px){html.mon3d .stage-cap{top:calc(var(--mw) * .76 + var(--mw) * .27 + 14px + var(--chin))}}
+/* v3.9: 캡션은 받침 바로 아래 가운데(넓은 화면). 바코드와 떨어지게 */
+@media (min-width:768px){html.mon3d .stage-cap{top:calc(var(--mw) * 1.01 + 10px);text-align:center}html.mon3d .stage-cap .cap-line{justify-content:center;text-align:center}}
