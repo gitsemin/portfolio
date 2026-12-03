@@ -23,7 +23,7 @@
       line: '리브 컷팅 유리와 금속 베이스로 만든 칵테일 바 무드조명입니다. 컨셉, 치수, 분해도, 소재를 한 장에 정리했습니다.',
       note: '메인 이미지의 캐스틱 라이팅과 스케일 이미지의 손은 AI의 도움을 받았습니다.' },
     /* v3.7 58-3: 포스터 줄 넷째(라이트박스 순서도 화면 순서대로) */
-    { id: 'sophie', main: im('sophie-poster', 1131, 1600, 'SOPHIE ENGLISH 포스터'), meta: '영어학원 디자인',
+    { id: 'sophie', main: im('sophie-poster', 1131, 1600, '강사용 포스터'), meta: '영어학원 디자인',
       line: '영어학원 포스터입니다.' },
     /* v3.6 53-11: Figma 슬라이드에서 세 장만(학기 중이라 조금만). 팀원·작성자 이름 줄은 이미지에서 가렸다 */
     { id: 'binjari', main: im('binjari-slide-cover', 1428, 803, '오늘의 빈자리'), meta: '팀 프로젝트 · CDO',
@@ -170,7 +170,7 @@
     return '<figure class="dz-work dz-w dz-kite" id="dz-' + w.id + '" style="--ar:' + (m.w / m.h).toFixed(4) + '">' +
       '<p class="dz-k-lab"><span>디자인 시스템</span><em>처음부터 끝까지 직접 설계</em></p>' +
       '<button class="dz-img" type="button" data-li="' + m.i + '" data-cursor="크게 보기" aria-label="' + esc(m.title) + ' 크게 보기">' +
-      '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="' + m.src + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" fetchpriority="low" decoding="async"></button>' +
+      '<img src="' + m.thumb + '" data-src="' + m.src + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" fetchpriority="low" decoding="async"></button>' +
       '<figcaption class="dz-cap"><b>Kite Labs 디자인 시스템</b><span class="dz-l">' + esc(w.line) + '</span>' +
       chips(w.meta) + '<span class="dz-n">' + esc(w.note) + '</span>' +
       '<span class="dz-k-lab dz-k-lab2"><span>발표 장표</span><em>팀원들과 함께 디자인</em></span>' +
@@ -190,7 +190,7 @@
     var m = w.main, n = (w.more || []).length;
     return '<figure class="dz-work dz-' + size + '" id="dz-' + w.id + '" style="--ar:' + (m.w / m.h).toFixed(4) + '">' +
       '<button class="dz-img" type="button" data-li="' + m.i + '" data-cursor="크게 보기" aria-label="' + esc(m.title) + ' 크게 보기">' +
-      '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="' + (size === 'm' ? m.thumb : m.src) + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" fetchpriority="low" decoding="async"></button>' +
+      '<img src="' + m.thumb + '" data-src="' + (size === 'm' ? m.thumb : m.src) + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" fetchpriority="low" decoding="async"></button>' +
       (w.roster ? roster() : '') +
       (n ? '<div class="dz-more" style="--n:' + n + '">' + w.more.map(function (x) {
         return '<button class="dz-th" type="button" data-li="' + x.i + '" data-cursor="크게 보기" aria-label="' + esc(x.title) + ' 크게 보기"><img src="' + x.thumb + '" alt="' + esc(x.title) + '" width="' + x.w + '" height="' + x.h + '" loading="lazy" decoding="async"></button>';

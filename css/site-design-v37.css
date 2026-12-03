@@ -18,9 +18,11 @@
   .dz-cap .dz-k-sl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 }
 
-/* v3.9: 게임 화면 갤러리 — 설명 없이 같은 높이로 가로로 쭉. 넘치면 옆으로 민다 */
-.dz-strip{display:flex;gap:clamp(8px,.9vw,14px);margin:0 calc(var(--margin) * -1);padding:4px var(--margin) 14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain}
-.dz-sh{flex:none;height:clamp(150px,17vw,260px);aspect-ratio:var(--ar);padding:0;border:0;border-radius:6px;overflow:hidden;background:#111;cursor:zoom-in;scroll-snap-align:start;box-shadow:0 0 0 1px var(--line);transition:transform .35s var(--ease-out),box-shadow .35s}
+/* v3.9: 게임 화면 갤러리 — 설명 없이, 줄마다 폭을 꽉 채우는 사진첩 배치(비율 그대로, 스크롤바 없음) */
+.dz-strip{display:flex;flex-wrap:wrap;gap:clamp(8px,.9vw,14px)}
+.dz-strip:after{content:"";flex:999 1 0}   /* 마지막 줄이 억지로 늘어나지 않게(넓은 화면) */
+@media (max-width:767px){.dz-strip:after{display:none}}
+.dz-sh{flex:var(--ar) 1 calc(var(--ar) * clamp(150px,15vw,240px));aspect-ratio:var(--ar);padding:0;border:0;border-radius:6px;overflow:hidden;background:#111;cursor:zoom-in;box-shadow:0 0 0 1px var(--line);transition:transform .35s var(--ease-out),box-shadow .35s}
 .dz-sh img{display:block;width:100%;height:100%;object-fit:cover}
 .dz-sh:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--line),0 18px 28px -16px rgba(12,12,13,.45)}
 .dz-sh:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
