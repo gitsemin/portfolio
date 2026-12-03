@@ -1,0 +1,73 @@
+/* v3.7 디자인 섹션 (BRIEF 57-2, 58-1~58-5). v3.6 규칙(site-design.css, site-v36-design.css) 위에 덮는다 */
+
+/* 58-3: 포스터 줄은 네 장(ADOT, Dongle, GLARE, SOPHIE ENGLISH). 넷 다 세로 비율이 거의 같다 */
+.dz-r1>.dz-work{grid-column:span 3}
+
+/* 58-1 → v3.9: Kite Labs — 왼쪽 큰 컬러 시트, 오른쪽 글 아래에 같이 만든 장표 */
+.dz-kite>.dz-k-lab,.dz-kite>.dz-img{grid-column:1/9}
+.dz-kite>.dz-cap{grid-row:1/span 2}
+.dz-k-lab{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:14px;font-weight:680;color:var(--ink)}
+.dz-k-lab em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--signal)}
+.dz-cap .dz-k-lab2{margin:26px 0 0}
+.dz-k-lab2 em{color:var(--ink-2)}
+.dz-cap .dz-k-sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.dz-k-sl .dz-th{padding:0;overflow:hidden}
+.dz-k-sl .dz-th img{object-fit:cover}
+@media (max-width:899px){
+  .dz-kite>*{grid-column:1/-1!important;grid-row:auto!important}
+  .dz-cap .dz-k-sl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+}
+
+/* v3.9: 게임 화면 갤러리 — 설명 없이 같은 높이로 가로로 쭉. 넘치면 옆으로 민다 */
+.dz-strip{display:flex;gap:clamp(8px,.9vw,14px);margin:0 calc(var(--margin) * -1);padding:4px var(--margin) 14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain}
+.dz-sh{flex:none;height:clamp(150px,17vw,260px);aspect-ratio:var(--ar);padding:0;border:0;border-radius:6px;overflow:hidden;background:#111;cursor:zoom-in;scroll-snap-align:start;box-shadow:0 0 0 1px var(--line);transition:transform .35s var(--ease-out),box-shadow .35s}
+.dz-sh img{display:block;width:100%;height:100%;object-fit:cover}
+.dz-sh:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--line),0 18px 28px -16px rgba(12,12,13,.45)}
+.dz-sh:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+
+/* 57-2: Beyond The Rift 무대 — 들어올 때 통통 걸어 들어오고, 누르면 이름표 카드 */
+.dz-stage.in .dz-u-b{animation:dzWalk .32s ease-in-out var(--in,0s) 4,dzBob 2.6s ease-in-out calc(var(--in,0s) + 1.3s + var(--d,0s)) infinite}
+.dz-stage.in .dz-unit:hover .dz-u-b{animation:dzHop .6s cubic-bezier(.3,.7,.4,1) infinite}
+.dz-stage.in .dz-unit.atk .dz-u-b{animation:dzAtk .9s cubic-bezier(.3,.7,.4,1) 1}
+@keyframes dzWalk{0%,100%{transform:none}50%{transform:translateY(-9%) rotate(calc(var(--dir) * -4deg))}}
+.dz-unit.sel img{filter:drop-shadow(0 0 9px rgba(255,200,130,.75))}
+.dz-unit.sel:before{background:radial-gradient(closest-side,rgba(255,170,90,.75),rgba(255,120,40,.25) 60%,transparent);transform:scale(1.5)}
+.dz-card{position:absolute;left:50%;top:12px;z-index:210;display:flex;align-items:center;gap:12px;padding:9px 44px 9px 9px;border-radius:14px;
+  background:rgba(18,16,34,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);color:#fff;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.8);translate:-50% -8px;opacity:0;transition:opacity .25s,translate .3s cubic-bezier(.3,.7,.4,1)}
+.dz-card[hidden]{display:none}
+.dz-card.on{opacity:1;translate:-50% 0}
+.dz-card-p{display:grid;place-items:end center;width:72px;height:72px;flex:none;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 80%,rgba(255,200,130,.4),rgba(255,255,255,.05) 70%)}
+.dz-card-p img{display:block;max-width:86%;max-height:90%;transform-origin:50% 100%}
+.dz-card.pop .dz-card-p img{animation:dzHop .6s cubic-bezier(.3,.7,.4,1) 1}
+.dz-card-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.dz-card-f{font-style:normal;padding:2px 8px;border-radius:999px;background:var(--signal);color:#15132a;font-size:11px;font-weight:700}
+.dz-card.m .dz-card-f{background:#b9a8ff}
+.dz-card-n{font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.dz-card-x{font-size:11.5px;color:rgba(255,255,255,.66);white-space:nowrap}
+.dz-card-c{position:absolute;right:7px;top:7px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.dz-card-c:hover{background:rgba(255,255,255,.24)}
+.dz-card-c:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+@media (max-width:767px){
+  .dz-card{top:auto;bottom:8px;gap:9px;padding:6px 38px 6px 6px}
+  .dz-card-p{width:48px;height:48px}
+  .dz-card-n{font-size:15px}
+  .dz-card-x{white-space:normal;max-width:52vw}
+}
+
+/* 58-2 → v3.9: 팬아트 — v3.6 인화지 콜라주로 되돌림. 콜라주 왼쪽, 글은 오른쪽 */
+.dz-r5>.dz-col.dz-work{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start}
+.dz-col>.dz-collage{grid-column:1/9}
+.dz-col>.dz-cap{grid-column:9/-1;margin-top:0;position:sticky;top:calc(var(--hdr) + 24px)}
+@media (max-width:899px){
+  .dz-col>.dz-collage,.dz-col>.dz-cap{grid-column:1/-1}
+  .dz-col>.dz-cap{position:static;margin-top:22px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .dz-stage.in .dz-u-b,.dz-stage.in .dz-unit:hover .dz-u-b,.dz-stage.in .dz-unit.atk .dz-u-b,.dz-card.pop .dz-card-p img{animation:none}
+  .dz-card{transition:none}
+}
+
+/* v3.7 58-4: 흩뿌린 더미에는 안내 알약이 없다(넘기기 더미의 종이 위 안내만) */
+.sk-pile:not(.deck) .sk-hint{display:none}

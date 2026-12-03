@@ -1,0 +1,95 @@
+/* ============================================================
+   v3.6 셸 (BRIEF 추가 피드백 53). 앞 규칙들보다 뒤에서 덮는다. 언급된 것만 고친다
+   ============================================================ */
+
+/* 53-3 모니터 하나: 티커 띠는 모니터(5)와 앞 조각(7) 밑, 뒤 조각(2) 위로 지나간다 */
+html.duo-on .stage-pin .hero-foot{z-index:4}
+
+/* 53-4 Tools 무대: 큰 회색 유령 제목은 뺀다(행 제목과 겹쳐 같은 말이 두 번). 01 / 04만 */
+html.duo-on .tl-wm-t{display:none}
+
+/* 53-1 딴짓개 설명 = 히어로에서 옮겨 온 훅 문장 + 마이크 끔 시계 */
+.tl-hook .sc{color:var(--signal)}
+.tl-def .hk-clock{font-size:.86em;margin-left:.4em;vertical-align:.04em;padding:.12em .45em .12em .34em;background:rgba(238,236,231,.1);box-shadow:inset 0 0 0 1px rgba(238,236,231,.14)}
+
+/* 53-1 히어로 = 제목 + 소개글. 훅 줄이 빠진 자리만큼 제목과 소개 사이를 띄운다(선택 상자의 Semin 라벨이 소개글에 닿지 않게) */
+.hero .lead-wrap{margin-top:clamp(44px,6vh,60px)}
+@media (max-width:767px){.hero .lead-wrap{margin-top:30px}}
+
+/* 53-2 히어로 오브제 조정 모드(?edit 또는 Shift+E): 고른 조각 테두리 + 왼쪽 아래 패널 */
+html.hero-edit .toy{cursor:move;outline:1px dashed rgba(255,77,0,.55);outline-offset:2px}
+html.hero-edit .toy.he-sel{outline:2px solid var(--signal)}
+html.hero-edit .toy.off{display:none!important}
+html.hero-edit .toys .toy{transition:none}
+html.hero-edit .hero,html.hero-edit .hero *,html.hero-edit .hero-foot,html.hero-edit .hero-foot *{pointer-events:none!important}
+.he-panel{position:fixed;left:16px;bottom:56px;z-index:200;width:min(360px,calc(100vw - 32px));padding:14px;border-radius:14px;background:rgba(12,12,13,.94);color:#EEECE7;font:500 12.5px/1.45 var(--f-ui,system-ui),sans-serif;box-shadow:0 20px 50px -16px rgba(0,0,0,.6)}
+.he-panel[hidden]{display:none}
+.he-top{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.he-top b{font-size:14px;font-weight:800}
+.he-b{flex:1;font-family:var(--f-mono);font-size:11px;color:rgba(238,236,231,.6)}
+.he-x{border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.he-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.he-list button,.he-acts button{border:0;border-radius:8px;padding:6px 9px;background:rgba(238,236,231,.1);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.he-list button small{display:block;font-weight:500;font-size:10.5px;color:rgba(238,236,231,.6)}
+.he-list button.on{background:var(--signal);color:#0C0C0D}
+.he-list button.on small{color:rgba(12,12,13,.7)}
+.he-list button.off{opacity:.5}
+.he-help{margin:0 0 10px;color:rgba(238,236,231,.7)}
+.he-acts{display:flex;flex-wrap:wrap;gap:6px}
+.he-acts .he-copy{background:#EEECE7;color:#0C0C0D}
+.he-msg{margin:10px 0 0;color:rgba(238,236,231,.75)}
+.he-panel textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;border-radius:8px;border:0;padding:8px;background:#000;color:#EEECE7;font:11px/1.4 var(--f-mono),monospace}
+.he-panel textarea[hidden]{display:none}
+
+/* 53-7 명함: 조금 더 오른쪽 아래. 뒷면 로고 무늬 없음. 앞면 = 영문 학교·전공 + 이메일 */
+@media (min-width:1024px){.bcard-stage{translate:-12px 44px}}
+@media (min-width:900px) and (max-width:1023px){.bcard-stage{translate:0 32px}}
+.bc-back:before{content:none}
+.bc-org{display:flex;flex-direction:column;gap:.45em;letter-spacing:0}
+.bc-mail{font-family:var(--f-mono);font-size:.92em;font-weight:500;letter-spacing:.01em;color:#17161a}
+
+/* 53-8 도트 제목이 읽히게: 점을 굵게(900)·네모(ROND 0) 채우고 글자·낱말 사이를 조인다. "Up close."는 조금 줄인다 */
+.h-en.doto,.tl-en,.fd-title.doto{font-weight:900;font-variation-settings:"ROND" 0;letter-spacing:-.05em;word-spacing:-.3em}
+.cs-bridge .h-en{font-size:clamp(52px,7.4vw,124px)}
+@media (max-width:767px){.cs-bridge .h-en{font-size:clamp(44px,12.4vw,58px)}}
+
+/* 53-13 쉐어폴리오 미리보기: 확대를 풀어 첫 화면 전체(제목·버튼·해설 카드)가 여백과 함께 보이게 */
+/* 쉐어폴리오 자체 상단 메뉴(그림 위 1.5~6.5%)는 반쯤 잘려 보이지 않게 가짜 브라우저 바 밑으로 통째로 숨긴다. 내려가는 끝(-2.5%)에서도 그림 아래가 비지 않는다 */
+.fd-img{left:-5%;top:-8%;width:111%}
+@media (hover:hover){.fd-browser:hover .fd-img,.fd-browser:focus-visible .fd-img{transform:translateY(-2.5%)}}
+@media (hover:none) and (prefers-reduced-motion:no-preference){.fd-img{animation-name:fdpan36}}
+@keyframes fdpan36{0%,18%{transform:none}50%,68%{transform:translateY(-2.5%)}100%{transform:none}}
+
+/* 53-14 How I build 도식: 리더 아래 갈래 = 역할 이름(한글이라 산세리프) */
+.mt-roles text{font-family:var(--f-sans);font-size:13px;font-weight:650;letter-spacing:-.01em}
+
+/* 53-16 Also built 숫자는 한 줄: 칸 폭(3등분 - 안쪽 여백)에 6글자(약 3.9em)가 들어가는 데서 멈춘다 */
+.ab-stats b{white-space:nowrap;font-size:clamp(44px,min(7vw,calc(((min(100vw,var(--maxw)) - var(--margin) * 2) / 3 - 44px) / 3.9)),124px)}
+@media (max-width:767px){.ab-stats b{font-size:clamp(52px,16vw,96px)}}
+
+/* 53-18 피날레 "짜잔."은 조금 작게(26vw → 20vw) */
+.fin-tada{font-size:clamp(130px,20vw,330px)}
+@media (max-width:767px){.fin-tada{font-size:clamp(96px,28vw,140px)}}
+
+/* 53-20 맨 아래 인사 한 줄: 넓은 화면에서는 줄바꿈 없이 */
+@media (min-width:1024px){.end-hi{max-width:none;white-space:nowrap;font-size:clamp(15px,min(1.4vw,calc((min(100vw,var(--maxw)) - var(--margin) * 2) / 54)),20px)}}
+
+/* 53-15 홈 스킬 폴더: v3.4 크기로(카드 간격 .8, 카드 높이 = 폭 × 1.34, 앞판 = 카드의 28% + 26px, 옆 카드 이름 19px).
+   files 줄은 카드 맨 윗줄(SKILL.md 맞은편)로 올려 앞판에 가리지 않는다 */
+@media (min-width:768px){
+  .skf.skf4{--st:calc(var(--cw4) * .8);--ch4:calc(var(--cw4) * 1.34);--fh:calc(var(--ch4) * .28 + 26px);height:calc(var(--ch4) + 86px)}
+  .skf4 .skf-front{height:var(--fh)}
+  .skf4 .skc-f{position:absolute;top:14px;right:16px;margin:0}
+  .skf4 .skc-r .skc-f{right:auto;left:16px}
+}
+@media (min-width:900px){
+  .skf4 .skc-l .skc-nm,.skf4 .skc-r .skc-nm,.skf4 .skc-r:last-child .skc-nm{font-size:19px;max-width:calc(var(--st) - 14px);word-break:keep-all;overflow-wrap:normal}
+  .skf4 .skc-m .skc-nm{font-size:28px}
+}
+
+/* 53-2 조정 모드: 페이지 스크롤 잠금(조각이 모니터에 대해 밀리지 않게) */
+html.hero-edit,html.hero-edit body{overflow:hidden}
+
+/* 55-1 모니터가 Tools 무대로 옮겨 앉는 동안의 회전·기울기(site-hero.js monApply)는 화면 중심을 축으로. 도구 안에 들어가 있을 땐 풀어 둔다 */
+html.duo-on .duo-grid{transform-origin:72% 45%}
+html.in-world .duo-grid{transform:none!important}

@@ -1,0 +1,58 @@
+/* ============================================================
+   v3.7 셸 (BRIEF 추가 피드백 54·55·56·57). 앞 규칙들보다 뒤에서 덮는다. 언급된 것만 고친다
+   ============================================================ */
+
+/* 54-3 헤더 왼쪽 위 = 세민 워드마크(이 자리에만). 어두운 섹션 위에서는 종이색으로 뒤집는다 */
+.hdr-id .hdr-wm{display:block;width:auto;height:23px;transition:filter .35s,opacity .2s}
+html[data-hdr=light] .hdr-id .hdr-wm{filter:invert(1) brightness(.97)}
+.hdr-id:hover .hdr-wm{opacity:.72}
+@media (max-width:767px){.hdr-id .hdr-wm{height:20px}}
+
+/* 54-4 알약 메뉴 = 진행 원 + 다섯 링크만. 섹션 밖(인트로 등)에서 쉬던 주황 점은 감춘다(지금 섹션 위 주황 알약은 그대로) */
+.pill:not(.has-on) .hp-ind{opacity:0}
+.pill .hp-ind{transition:transform .45s cubic-bezier(.16,1,.3,1),width .45s cubic-bezier(.16,1,.3,1),height .45s cubic-bezier(.16,1,.3,1),top .45s cubic-bezier(.16,1,.3,1),opacity .25s}
+
+/* 55-3 Tools 목록 설명: 네 줄 같은 형식 = 핵심 구절 하나만 주황 + 끝에 같은 크기·같은 모양의 작은 칩 하나 */
+.tl-def .sc{color:var(--signal);white-space:nowrap}
+.tl-def .tl-chip{display:inline-flex;align-items:center;gap:.34em;margin-left:.1em;padding:0 .5em 0 .4em;height:1.62em;border-radius:.42em;vertical-align:.08em;
+  background:rgba(238,236,231,.1);box-shadow:inset 0 0 0 1px rgba(238,236,231,.14);color:var(--signal);
+  font-family:inherit;font-size:.8em;font-weight:700;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-chip svg{width:1.05em;height:1.05em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.tl-chip b{font-weight:inherit}
+.tl-chip i{font-style:normal;display:inline-block;margin:0 .1em}
+.tl-chip.ch-cal .lv{fill:currentColor;stroke:none}
+/* 접힌(지금 아닌) 줄: 글만 말줄임, 칩은 늘 끝에 보인다 */
+@media (min-width:900px){
+  html.duo-on .tl-row:not(.on) .tl-def{display:flex;align-items:center;gap:.3em;text-overflow:clip}
+  html.duo-on .tl-row:not(.on) .tl-dt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.duo-on .tl-row:not(.on) .tl-chip{flex:0 0 auto}
+}
+/* 살아 있는 한 동작씩: 캘린더 알림 점 깜빡, 고양이 눈 깜빡, 마이크 시계(숫자가 줄어든다), 말 → 문장 화살표 */
+@media (prefers-reduced-motion:no-preference){
+  .tl-chip.ch-cal .lv{animation:chPing 1.6s ease-in-out infinite}
+  .tl-chip.ch-eye .lv{transform-box:fill-box;transform-origin:50% 50%;animation:chBlink 3.4s ease-in-out infinite}
+  .tl-chip.ch-talk .lv{animation:chNudge 1.5s cubic-bezier(.5,0,.3,1) infinite}
+}
+@keyframes chPing{50%{opacity:.15}}
+@keyframes chBlink{0%,86%,100%{transform:none}90%{transform:scaleY(.12)}}
+@keyframes chNudge{0%,100%{transform:none}50%{transform:translateX(.12em)}}
+
+/* 55-3 말풍선: 목록이 한 칸으로 펼쳐지는 폭(768~899px, 커서를 올릴 때)에서 딴짓개 말풍선이 오른쪽 끝에서 잘렸다 → 개의 왼쪽으로 */
+html:not(.duo-on) .tl-char.c-dog .say{left:auto;right:78%;border-radius:16px 16px 4px 16px}
+
+/* 56-1 About 이름: 조금 작게. 명함이 '민'과 살짝 겹치는 깊이는 같은 비율로 따라 줄인다(45: 여백·홍-세 간격은 그대로) */
+.about-name{font-size:clamp(104px,20.5vw,324px)}
+@media (min-width:900px){.bcard-stage{margin-top:calc(-1 * (clamp(28px,4vh,48px) + min(24vw,380px) * .13 + (min(24vw,380px) - min(20.5vw,324px)) * .14))}}
+
+/* 56-2 명함 앞면 이메일·학교 줄: 서체 하나, 가는 굵기 */
+.bc-org,.bc-org .bc-mail{font-family:var(--f-sans);font-weight:300;letter-spacing:0}
+.bc-org .bc-mail{font-size:1em;color:#17161a}
+/* 이름 오른쪽 끝이 줄어든 만큼(글자 폭 ≈ 2.45em) 명함도 왼쪽으로 따라가 '민'과 겹치는 정도를 v3.6과 같게 둔다 */
+@media (min-width:1024px){.bcard-stage{translate:calc(-12px - (min(24vw,380px) - min(20.5vw,324px)) * 2.45) 44px}}
+@media (min-width:900px) and (max-width:1023px){.bcard-stage{translate:calc((min(24vw,380px) - min(20.5vw,324px)) * -2.45) 32px}}
+
+/* v3.9: About 덩어리(이름·소개·명함)를 넓은 화면에서 가운데 쪽으로 함께 옮긴다. 배치는 그대로 */
+@media (min-width:1280px){.about-name,.about-row{translate:clamp(0px,(100vw - 1280px) * .25,140px) 0}}
+/* v3.9: 토크폴리오 케이스 제목 아래 설명 몇 줄(넓은 화면). 좁은 화면은 기존 case-def-m이 말한다 */
+.case-lede{margin:12px 0 0;max-width:27em;font-size:clamp(15px,1.1vw,17px);line-height:1.65;letter-spacing:-.01em;color:var(--ink-2)}
+@media (max-width:767px){.case-lede{display:none}}
