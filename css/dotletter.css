@@ -1,0 +1,8 @@
+/* v3.8 59: 영문 섹션 레터링 = 시안 B. Instrument Serif(정체 + 주황 강조는 이탤릭)를 둥근 점으로 찍는다(js/dotletter.js).
+   글자는 DOM에 그대로 두고(스크린리더·검색) 채움만 투명하게, 그 위에 점 캔버스를 얹는다. 캔버스를 못 그리면 그냥 세리프 글자가 보인다 */
+.dl{position:relative;font-family:"Instrument Serif",Georgia,serif!important;font-weight:400!important;font-variation-settings:normal!important;letter-spacing:-.01em!important;word-spacing:normal!important}
+.dl .ch{font-variation-settings:normal!important}
+.dl .acc,.dl .dot,.all-t.dl b{font-style:italic!important;font-weight:400!important}
+.dl.dl-on{-webkit-text-fill-color:transparent}
+.dl.dl-on .skl-count{-webkit-text-fill-color:currentColor}
+.dl-c{position:absolute;pointer-events:none;display:block}
