@@ -1,0 +1,8 @@
+냥교수(focus-guard) 앱이 쓰는 도트 폰트 사본. 원본: D:\claude code\focus-guard\ui\fonts
+
+- Galmuri11.woff2, Galmuri11-Bold.woff2: Galmuri by Lee Minseo (quiple), SIL Open Font License 1.1.
+  https://github.com/quiple/galmuri (npm galmuri@2.39.3)
+- DungGeunMo-sub.woff2: 둥근모꼴, SIL Open Font License 1.1. https://noonnu.cc (projectnoonnu/noonfonts_six@1.2)
+  KS X 1001 한글 2350자 + ASCII + js/worlds/nyang.js에 나오는 글자만 남긴 서브셋(fontTools).
+
+cat-*.png, classic-*.png, layer-*.png: focus-guard ui/pixelcat.js의 격자(40x22, 30x16)를 1배 크기 PNG로 구운 것.

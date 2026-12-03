@@ -1,0 +1,124 @@
+@import url("https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap");
+/* v3.7 디자인 섹션 (BRIEF 57-2, 58-1~58-5). v3.6 규칙(site-design.css, site-v36-design.css) 위에 덮는다 */
+
+/* 58-3: 포스터 줄은 네 장(ADOT, Dongle, GLARE, SOPHIE ENGLISH). 넷 다 세로 비율이 거의 같다 */
+.dz-r1>.dz-work{grid-column:span 3}
+
+/* 58-1: Kite Labs — 디자인 시스템(크게) / 같이 만든 장표(작게) */
+.dz-kite>.dz-k-lab,.dz-kite>.dz-img,.dz-kite>.dz-k-ds,.dz-kite>.dz-k-sub,.dz-kite>.dz-k-sl{grid-column:1/9}
+.dz-kite>.dz-cap{grid-row:1/span 7}
+.dz-k-lab{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:14px;font-weight:680;color:var(--ink)}
+.dz-k-lab em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--signal)}
+.dz-k-lab2{margin-top:30px}
+.dz-k-lab2 em{color:var(--ink-2)}
+.dz-k-ds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.dz-k-v,.dz-k-pc{display:block;padding:0;border:0;border-radius:5px;overflow:hidden;background:#f3f4f8;cursor:zoom-in;box-shadow:0 0 0 1px var(--line);transition:transform .35s var(--ease-out),box-shadow .35s}
+.dz-k-v img{display:block;width:100%;height:auto}
+.dz-k-pc{grid-column:4;grid-row:1/span 2;padding:8px}
+.dz-k-pc img{display:block;width:100%;height:100%;object-fit:contain}
+.dz-k-v:hover,.dz-k-pc:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--line),0 18px 28px -16px rgba(12,12,13,.45)}
+.dz-k-v:focus-visible,.dz-k-pc:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.dz-k-sub{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.dz-k-sl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dz-k-sl .dz-th{padding:3px}
+@media (max-width:899px){
+  .dz-kite>*{grid-column:1/-1!important;grid-row:auto!important}
+  .dz-k-ds{gap:6px}
+  .dz-k-pc{padding:4px}
+  .dz-k-sl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+}
+
+/* 57-2: Beyond The Rift 무대 — 들어올 때 통통 걸어 들어오고, 누르면 이름표 카드 */
+.dz-stage.in .dz-u-b{animation:dzWalk .32s ease-in-out var(--in,0s) 4,dzBob 2.6s ease-in-out calc(var(--in,0s) + 1.3s + var(--d,0s)) infinite}
+.dz-stage.in .dz-unit:hover .dz-u-b{animation:dzHop .6s cubic-bezier(.3,.7,.4,1) infinite}
+.dz-stage.in .dz-unit.atk .dz-u-b{animation:dzAtk .9s cubic-bezier(.3,.7,.4,1) 1}
+@keyframes dzWalk{0%,100%{transform:none}50%{transform:translateY(-9%) rotate(calc(var(--dir) * -4deg))}}
+.dz-unit.sel img{filter:drop-shadow(0 0 9px rgba(255,200,130,.75))}
+.dz-unit.sel:before{background:radial-gradient(closest-side,rgba(255,170,90,.75),rgba(255,120,40,.25) 60%,transparent);transform:scale(1.5)}
+.dz-card{position:absolute;left:50%;top:12px;z-index:210;display:flex;align-items:center;gap:12px;padding:9px 44px 9px 9px;border-radius:14px;
+  background:rgba(18,16,34,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);color:#fff;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.8);translate:-50% -8px;opacity:0;transition:opacity .25s,translate .3s cubic-bezier(.3,.7,.4,1)}
+.dz-card[hidden]{display:none}
+.dz-card.on{opacity:1;translate:-50% 0}
+.dz-card-p{display:grid;place-items:end center;width:72px;height:72px;flex:none;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 80%,rgba(255,200,130,.4),rgba(255,255,255,.05) 70%)}
+.dz-card-p img{display:block;max-width:86%;max-height:90%;transform-origin:50% 100%}
+.dz-card.pop .dz-card-p img{animation:dzHop .6s cubic-bezier(.3,.7,.4,1) 1}
+.dz-card-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.dz-card-f{font-style:normal;padding:2px 8px;border-radius:999px;background:var(--signal);color:#15132a;font-size:11px;font-weight:700}
+.dz-card.m .dz-card-f{background:#b9a8ff}
+.dz-card-n{font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.dz-card-x{font-size:11.5px;color:rgba(255,255,255,.66);white-space:nowrap}
+.dz-card-c{position:absolute;right:7px;top:7px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.dz-card-c:hover{background:rgba(255,255,255,.24)}
+.dz-card-c:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+@media (max-width:767px){
+  .dz-card{top:auto;bottom:8px;gap:9px;padding:6px 38px 6px 6px}
+  .dz-card-p{width:48px;height:48px}
+  .dz-card-n{font-size:15px}
+  .dz-card-x{white-space:normal;max-width:52vw}
+}
+
+/* 58-2: 팬아트 — 찢은 종이 콜라주(찢긴 가장자리, 겹침, 마스킹테이프, 스티커, 손글씨) */
+.dz-r5>.dz-col.dz-work{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start}
+.dz-col>.dz-collage{grid-column:1/9}
+.dz-col>.dz-cap{grid-column:9/-1;margin-top:0;position:sticky;top:calc(var(--hdr) + 24px)}
+.dz-collage{aspect-ratio:1.2}
+.dz-print{padding:0;background:none;box-shadow:none;filter:drop-shadow(0 1px 1px rgba(40,30,10,.2)) drop-shadow(0 10px 12px rgba(40,30,10,.2));transition:rotate .45s var(--ease-out),scale .45s var(--ease-out),filter .45s}
+.dz-print:hover,.dz-print:focus-visible{box-shadow:none;filter:drop-shadow(0 2px 2px rgba(40,30,10,.2)) drop-shadow(0 26px 26px rgba(40,30,10,.3))}
+.dz-paper{display:block;padding:clamp(6px,.7vw,11px) clamp(6px,.7vw,11px) clamp(26px,2.5vw,40px);
+  background:radial-gradient(circle at 20% 30%,rgba(120,100,60,.05),transparent 40%),radial-gradient(circle at 80% 70%,rgba(120,100,60,.05),transparent 45%),#fffcf4}
+.dz-paper img{display:block;width:100%;height:auto}
+.dz-print.p0{left:30%;top:1%;width:38%;--r:-3deg}
+.dz-print.p1{left:3%;top:3%;width:24%;--r:-6deg}
+.dz-print.p2{left:65%;top:6%;width:33%;--r:4deg}
+.dz-print.p3{left:9%;top:52%;width:35%;--r:3deg}
+.dz-print.p4{left:55%;top:46%;width:29%;--r:-5deg}
+/* 마스킹테이프: 반투명 줄무늬, 끝은 톱니로 뜯김 */
+.dz-tape{position:absolute;left:50%;top:-11px;width:36%;height:clamp(16px,1.6vw,24px);translate:-50% 0;rotate:-5deg;pointer-events:none;mix-blend-mode:multiply;
+  clip-path:polygon(0 8%,4% 0,8% 10%,92% 0,96% 12%,100% 4%,98% 50%,100% 94%,96% 100%,92% 90%,8% 100%,4% 88%,0 96%,2% 50%)}
+.dz-tape.t1{background:repeating-linear-gradient(-45deg,rgba(255,168,110,.72) 0 6px,rgba(255,196,150,.72) 6px 12px)}
+.dz-tape.t2{background:rgba(150,212,196,.75);background-image:radial-gradient(rgba(255,255,255,.65) 1.4px,transparent 1.6px);background-size:8px 8px}
+.dz-tape.t3{background:repeating-linear-gradient(90deg,rgba(196,180,242,.78) 0 9px,rgba(222,212,250,.78) 9px 18px)}
+.dz-tape.b{left:auto;right:-6%;top:auto;bottom:6%;width:26%;translate:0 0;rotate:-52deg}
+/* 스티커: 흰 테두리로 오려 붙인 별·하트·스마일 */
+.dz-stk{position:absolute;right:-5%;top:10%;width:clamp(30px,3.3vw,48px);rotate:14deg;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,30,10,.25))}
+.dz-stk svg{display:block;width:100%;height:auto;overflow:visible;stroke:#fff;stroke-width:3.5;stroke-linejoin:round;paint-order:stroke}
+.dz-stk.s-star svg{fill:#ffc23d}
+.dz-stk.s-heart svg{fill:#ff7488}
+.dz-stk.s-heart{right:-4%;top:-7%;rotate:-12deg}
+.dz-stk.s-smile svg{fill:#ffd94a}
+.dz-stk.s-smile .k{fill:#3a2a10;stroke:none}
+.dz-stk.s-smile .l{fill:none;stroke:#3a2a10;stroke-width:2.6;stroke-linecap:round;paint-order:normal}
+.dz-stk.s-smile{top:auto;bottom:14%;right:-4%;rotate:-10deg}
+/* 손글씨 이름: 종이 아래 여백에 */
+.dz-hand{position:absolute;isolation:isolate;left:9%;bottom:clamp(2px,.35vw,6px);font-family:"Gaegu","Nanum Pen Script",cursive;font-size:clamp(17px,1.6vw,25px);font-weight:700;line-height:1.2;color:#34302a;rotate:-3deg;pointer-events:none}
+.p2 .dz-hand{left:auto;right:12%}
+.dz-hand:after{content:"";position:absolute;left:-4%;right:-10%;bottom:.05em;height:.32em;background:rgba(255,120,50,.28);border-radius:3px;rotate:1.5deg;z-index:-1}
+/* 연필 낙서 */
+.dz-doodle{position:absolute;z-index:8;fill:none;stroke:#3d3934;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.72;pointer-events:none}
+.dz-doodle.d1{left:44%;top:70%;width:11%;rotate:-14deg}
+.dz-doodle.d2{left:24%;top:-1%;width:5.5%;stroke:var(--signal);opacity:.9;rotate:12deg}
+.dz-doodle.d3{right:1%;bottom:4%;width:10%;stroke:var(--signal);opacity:.85}
+@media (max-width:899px){
+  .dz-col>.dz-collage,.dz-col>.dz-cap{grid-column:1/-1}
+  .dz-col>.dz-cap{position:static}
+  .dz-col>.dz-cap{margin-top:22px}
+  .dz-collage{aspect-ratio:.75}
+  .dz-print.p0{left:31%;top:1%;width:50%}
+  .dz-print.p1{left:1%;top:4%;width:30%}
+  .dz-print.p2{left:57%;top:33%;width:41%}
+  .dz-print.p3{left:3%;top:46%;width:45%}
+  .dz-print.p4{left:52%;top:60%;width:35%}
+  .dz-tape{top:-8px}
+  .dz-doodle.d1{left:38%;top:39%;width:16%}
+  .dz-doodle.d2{left:22%;top:-2%;width:8%}
+  .dz-doodle.d3{right:2%;bottom:1%;width:15%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .dz-stage.in .dz-u-b,.dz-stage.in .dz-unit:hover .dz-u-b,.dz-stage.in .dz-unit.atk .dz-u-b,.dz-card.pop .dz-card-p img{animation:none}
+  .dz-card{transition:none}
+}
+
+/* v3.7 58-4: 흩뿌린 더미에는 안내 알약이 없다(넘기기 더미의 종이 위 안내만) */
+.sk-pile:not(.deck) .sk-hint{display:none}

@@ -2,6 +2,7 @@
 (function () {
   var V = [
     ['현재', '../index.html'],
+    ['v3.8', '../_v3.8/index.html'],
     ['v3.7', '../_v3.7/index.html'],
     ['v3.6', '../_v3.6/index.html'],
     ['v3.5', '../_v3.5/index.html'],
