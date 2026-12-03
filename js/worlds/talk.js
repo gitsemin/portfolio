@@ -28,18 +28,43 @@
   var LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="5.5" width="7" height="5" rx="1" fill="none" stroke="currentColor"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor"/></svg>';
   var GUIDE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#FAFAF7" stroke="#0C0C0D" stroke-width="1.2"/><path d="M8 12.5l2.6 2.6L16 9.5" fill="none" stroke="#FF4D00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  /* 질문은 실제 앱(demo/talkfolio/app.js)의 질문 그대로, 답은 앱이 보기로 내미는 예시 답(quick, hint)이다.
+     칸 4개 중 마지막(배운 것)은 앱에 예시 답이 없어서 앱의 회색 안내 글씨를 그대로 둔다.
+     p는 케이스 예시 그림에만 쓰는 다듬어진 문장(아래 VIZ_EXAMPLE 설명 참고). */
+  var HOME_EX = [
+    { chip: '이거 뭐야?', react: '오 새 작업이다', q: '우와, 이거 뭐야?', a: '블루투스 스피커 패키지야', s: 0, p: '블루투스 스피커 Dongle의 패키지 디자인 작업이다.' },
+    { chip: '뭐가 힘들었어?', react: '', q: '만들면서 뭐가 제일 힘들었어?', a: '시간이 너무 없었어', s: 1, p: '작업 기간이 짧다는 점이 가장 큰 제약이었다.' },
+    { chip: '뭐가 좋아졌어?', react: '', q: '끝나고 나서 뭐가 제일 좋아졌어?', a: '손에 잡기 편해졌어', s: 2, p: '손에 쥐기 편한 형태가 되었다.' }
+  ];
   /* ---------- 케이스 viz (BRIEF 사실 목록 안에서만) ---------- */
-  var VIZ_EXAMPLE =
-    '<div class="tk-vz-wrap"><img class="tk-vz-3d" src="' + OBJ_3D + '" alt="" width="427" height="340" loading="lazy" decoding="async" aria-hidden="true"><div class="viz tk-vz-ex" role="img" aria-label="예시. 작업 사진을 올리면 앱이 우와 이거 뭐야 하고 묻고, 블루투스 스피커 패키지야라고 답하면 그 말이 무슨 문제였나 칸에 들어갑니다.">' +
-      '<span class="tk-vz-l tk-vz-tag">EXAMPLE · 규칙 모드 · 샘플 작업</span>' +
+  /* 예시는 "막 한 말 → 다듬어진 문장"이 보이게 그린다(BRIEF 53-10). 문장 다듬기는 AI를 연결했을 때의 일이라 태그도 그렇게 단다.
+     다듬어진 문장(HOME_EX[].p)은 앱의 정리 규칙(답에 없는 내용은 보태지 않는다, 평서체)을 따라 말한 내용만 옮긴 예시다.
+     처음 모습은 "시간이 너무 없었어"(VZ_START)를 막 다듬은 순간이다. 그 전 질문(이거 뭐야?)은 이미 문장으로 들어가 있다. */
+  var VZ_START = 1;
+  function vzCell(k, e, on) {
+    var l = '<span class="tk-vz-l">0' + (k + 1) + ' ' + CELLS[k] + '</span>';
+    if (!e) return l + '<i class="tk-vz-sk"></i><i class="tk-vz-sk s"></i>';
+    if (!on) return l + '<p class="tk-vz-done">' + e.p + '</p>';
+    return l + '<div class="tk-vz-tr"><span class="tk-vz-k">말</span><p class="tk-vz-raw">' + e.a + '</p>' +
+      '<span class="tk-vz-k on">문장</span><p class="tk-vz-s"><span class="tk-vz-hl">' + e.p + '</span></p></div>';
+  }
+  function vzCells(filled, on) {
+    return CELLS.map(function (c, k) {
+      return '<div class="tk-vz-cell' + (k === on ? ' on' : '') + '">' + vzCell(k, filled[k] != null ? HOME_EX[filled[k]] : null, k === on) + '</div>';
+    }).join('');
+  }
+  function vzStartFill() { var f = {}; f[HOME_EX[0].s] = 0; return f; }
+  var VIZ_EXAMPLE = (function () {
+    var e = HOME_EX[VZ_START], f = vzStartFill(); f[e.s] = VZ_START;
+    return '<div class="tk-vz-wrap"><img class="tk-vz-3d" src="' + OBJ_3D + '" alt="" width="427" height="340" loading="lazy" decoding="async" aria-hidden="true"><div class="viz tk-vz-ex" data-i="' + VZ_START + '" role="img" aria-label="예시. 만들면서 뭐가 제일 힘들었어라는 질문에 시간이 너무 없었어라고 막 답하면, 그 말이 어떤 제약과 결정 칸에 작업 기간이 짧다는 점이 가장 큰 제약이었다라는 문장으로 다듬어져 들어갑니다.">' +
+      '<span class="tk-vz-l tk-vz-tag">EXAMPLE · 말 → 문장 · AI 연결 모드</span>' +
       '<div class="tk-vz-col tk-vz-shot"><img src="' + SAMPLE_IMG + '" alt="" width="720" height="497" loading="lazy" decoding="async">' +
-        '<div class="tk-vz-call"><span class="tk-vz-react">오 새 작업이다</span><p class="tk-vz-q">우와, 이거 뭐야?</p><p class="tk-vz-a">블루투스 스피커 패키지야</p></div></div>' +
+        '<div class="tk-vz-call"><span class="tk-vz-react">' + (e.react || ' ') + '</span><p class="tk-vz-q">' + e.q + '</p><p class="tk-vz-a">' + e.a + '</p></div></div>' +
       '<svg class="tk-vz-arrow" viewBox="0 0 96 24" aria-hidden="true"><path d="M2 12H88" fill="none" stroke="var(--ink)" stroke-width="1.2"/><path d="M80 5l8 7-8 7" fill="none" stroke="var(--ink)" stroke-width="1.2"/></svg>' +
-      '<div class="tk-vz-col tk-vz-doc">' + CELLS.map(function (c, i) {
-        return '<div class="tk-vz-cell' + (i ? '' : ' on') + '"><span class="tk-vz-l">0' + (i + 1) + ' ' + c + '</span>' +
-          (i ? '<i class="tk-vz-sk"></i><i class="tk-vz-sk s"></i>' : '<p class="tk-vz-s">블루투스 스피커 패키지야</p>') + '</div>';
-      }).join('') + '</div>' +
+      '<div class="tk-vz-col tk-vz-doc">' + vzCells(f, e.s) + '</div>' +
+      '<p class="tk-vz-cap">막 한 말도 자소서와 포트폴리오에 옮길 문장으로 다듬어 적어 줍니다. 말에 없는 내용은 보태지 않습니다.</p>' +
     '</div></div>';
+  })();
   var VIZ_RULES = (function () {
     var rows = SIGNALS.map(function (s) { return [s.tag, s.words, s.order]; }).concat([['DEFAULT', '신호 없음', DEFAULT_ORDER]]);
     return '<div class="viz tk-vz-rules" role="img" aria-label="첫 답에 들어 있는 말에 따라 다음 질문 순서가 바뀝니다. 팀 작업이면 역할부터, 수업 과제면 힘든 점부터, 혼자 만든 거면 고른 이유부터 묻습니다.">' +
@@ -53,13 +78,6 @@
   })();
 
   /* ---------- 모니터 미리보기 (실제 앱의 "사진에 짚기" 화면을 따라 그린 축소판) ---------- */
-  /* 질문은 실제 앱(demo/talkfolio/app.js)의 질문 그대로, 답은 앱이 보기로 내미는 예시 답(quick, hint)이다.
-     칸 4개 중 마지막(배운 것)은 앱에 예시 답이 없어서 앱의 회색 안내 글씨를 그대로 둔다. */
-  var HOME_EX = [
-    { chip: '이거 뭐야?', react: '오 새 작업이다', q: '우와, 이거 뭐야?', a: '블루투스 스피커 패키지야', s: 0 },
-    { chip: '뭐가 힘들었어?', react: '', q: '만들면서 뭐가 제일 힘들었어?', a: '시간이 너무 없었어', s: 1 },
-    { chip: '뭐가 좋아졌어?', react: '', q: '끝나고 나서 뭐가 제일 좋아졌어?', a: '손에 잡기 편해졌어', s: 2 }
-  ];
   var CUR = '<svg class="tkp-cur" viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1.5v18.2l4.9-4.6 3.1 7 3.3-1.5-3.1-6.8 6.6-.3z" fill="#17161A" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   var HOME =
     '<div class="home talk">' +
@@ -165,26 +183,24 @@
   })();
 
   /* 케이스 예시 그림(VIZ_EXAMPLE)도 손에 반응한다: 마우스를 올리거나 누를 때마다 다음 예시 질문으로 넘어가
-     답이 한 글자씩 쳐지고 그 답이 오른쪽 칸에 들어간다. 세 예시를 다 돌면 처음 모습으로 돌아간다. */
+     답이 한 글자씩 쳐지고, 오른쪽 칸에 그 말과 다듬어진 문장이 함께 들어간다. 세 예시를 다 돌면 처음 모습으로 돌아간다. */
   (function () {
     var timer = 0, finish = null;
     function play(ex) {
       if (finish) finish();   /* 치던 답은 마저 채우고 넘어간다 */
       var i = ((+ex.getAttribute('data-i') || 0) + 1) % HOME_EX.length, e = HOME_EX[i];
-      var cells = ex.querySelectorAll('.tk-vz-cell'), q = ex.querySelector('.tk-vz-q'), a = ex.querySelector('.tk-vz-a'), r = ex.querySelector('.tk-vz-react');
-      if (!ex._orig) ex._orig = [].map.call(cells, function (c) { return c.innerHTML; });
+      var doc = ex.querySelector('.tk-vz-doc'), q = ex.querySelector('.tk-vz-q'), a = ex.querySelector('.tk-vz-a'), r = ex.querySelector('.tk-vz-react');
+      if (!ex._f) { ex._f = vzStartFill(); ex._f[HOME_EX[VZ_START].s] = VZ_START; }
+      if (i === VZ_START) ex._f = vzStartFill();   /* 한 바퀴 돌면 처음 모습으로 */
       ex.setAttribute('data-i', i);
       clearInterval(timer);
-      [].forEach.call(cells, function (c, k) {
-        if (!i) c.innerHTML = ex._orig[k];
-        c.classList.toggle('on', k === e.s);
-      });
-      q.textContent = e.q; r.textContent = e.react || ' ';
+      doc.innerHTML = vzCells(ex._f, e.s);
+      q.textContent = e.q; r.textContent = e.react || ' ';
       ex.classList.remove('tk-vz-pop'); void ex.offsetWidth; ex.classList.add('tk-vz-pop', 'tk-vz-typing');
       function done() {
         clearInterval(timer); finish = null;
         a.textContent = e.a; ex.classList.remove('tk-vz-typing');
-        var c = cells[e.s]; if (c) c.innerHTML = '<span class="tk-vz-l">' + c.querySelector('.tk-vz-l').textContent + '</span><p class="tk-vz-s">' + e.a + '</p>';
+        ex._f[e.s] = i; doc.innerHTML = vzCells(ex._f, e.s);   /* 막 한 말과 다듬어진 문장이 함께 들어간다 */
       }
       if (W.reduce) return done();
       var n = 0; a.textContent = ''; finish = done;
@@ -257,7 +273,8 @@
       chapters: [
         {
           id: 'what', label: '무엇을 하나', crit: ['AI-NATIVE', 'BUILD'],
-          body: '<p>작업 사진을 올리고 이야기를 편하게 하면 앱이 친구처럼 반말로 되묻고, 답은 문제, 결정, 결과, 배운 것 네 칸에 나뉘어 쌓입니다. 없는 성과를 부추기는 질문은 하지 않도록 규칙으로 막아 두었습니다.</p>' +
+          body: '<p>작업 사진을 올리고 이야기를 편하게 하면 앱이 친구처럼 반말로 되묻고, 답은 문제, 결정, 결과, 배운 것 네 칸에 나뉘어 쌓입니다. 좋은 점은 말을 다듬어 준다는 데 있습니다. “시간이 너무 없었어”처럼 막 말해도 AI를 연결하면 “작업 기간이 짧다는 점이 가장 큰 제약이었다.”처럼 자소서와 포트폴리오에 그대로 옮길 문장으로 바꿔 적어 줍니다.</p>' +
+            '<p>답에 없는 내용은 보태지 않고, 없는 성과를 부추기는 질문도 하지 않도록 규칙으로 막아 두었습니다.</p>' +
             '<p>AI 키가 없을 때는 규칙 기반 질문으로 끝까지 동작합니다. 위 컴퓨터 속 토크폴리오 화면에 들어가면 이 실제 앱을 그 모드로, 제 제품디자인 작업 사진 한 장을 샘플로 바로 써 볼 수 있습니다.</p>',
           viz: VIZ_EXAMPLE
         },

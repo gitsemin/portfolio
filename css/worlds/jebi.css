@@ -28,7 +28,7 @@
 .home.jebi .pv-ev{position:absolute;width:12.6%;height:18%;margin-left:.8%;background:rgba(26,115,232,.14);border-left:calc(var(--u)*.4) solid #1A73E8;border-radius:2px}
 .home.jebi .pv-new{position:absolute;left:71.43%;top:8%;width:27%;margin-left:.6%;height:calc(var(--u)*4.4);display:flex;align-items:center;padding:0 calc(var(--u)*.9);border-radius:calc(var(--u)*.5);background:#1A73E8;color:#fff;font-size:var(--fs2);font-weight:650;white-space:nowrap;overflow:hidden;transform-origin:50% 0;transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .3s,box-shadow .6s}
 .home.jebi .pv-bird{position:absolute;right:2%;bottom:calc(var(--u)*3.6 + var(--strip));width:40%;height:41%;transition:opacity .4s var(--ease-out)}
-.home.jebi .pv-cv{position:absolute;inset:0;width:100%;height:100%}
+.home.jebi .pv-cv{position:absolute;left:0;right:0;bottom:0;top:-70%;width:100%;height:170%;pointer-events:none}/* 53-6: 말풍선이 머리 위에서 잘리지 않게 캔버스를 위로만 늘린다(새 크기·바닥은 .pv-bird 기준 그대로) */
 .home.jebi .pv-task{position:absolute;left:0;right:0;bottom:var(--strip);height:calc(var(--u)*3.6);background:rgba(24,24,26,.92);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.9)}
 .home.jebi .pv-task i{width:calc(var(--u)*1.9);height:calc(var(--u)*1.9);border-radius:3px;background:#5865F2}
 .home.jebi .pv-task i+i{background:#fff;box-shadow:inset 0 calc(var(--u)*.5) 0 #1A73E8}
@@ -298,6 +298,7 @@
 .jb-sky{position:absolute;inset:0;z-index:5000;pointer-events:none;overflow:hidden}
 .jb-sky .jb-cv{pointer-events:none}
 .vd-area.jb-on-bird,.vd-area.jb-on-bird *{cursor:grab!important}
+.vd-area.jb-grabbing,.vd-area.jb-grabbing *,.jb-mac.jb-grab,.jb-mac.jb-grab *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}/* 53-9 새를 들고 있는 동안 */
 .jb-desk.compact .jb-sky{display:none}
 
 /* ---------- 케이스 스터디 ---------- */

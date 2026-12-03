@@ -1,0 +1,58 @@
+/* v3.6 53-11: 디자인 섹션 새 작업(게임, 일러스트와 그래픽). 기존 규칙은 site-design.css 그대로 */
+.dz-r4>.dz-work:first-child{grid-column:span 7}
+.dz-r4>.dz-work:last-child{grid-column:span 5}
+.dz-r5>.dz-work:first-child{grid-column:span 4}
+.dz-r5>.dz-col{grid-column:span 8}
+@media (min-width:900px){
+  .dz-flip .dz-w>.dz-img,.dz-flip .dz-w>.dz-more{grid-column:5/-1}
+  .dz-flip .dz-w>.dz-cap{grid-column:1/5;grid-row:1}
+}
+
+/* v3.6 57-2: Beyond The Rift 무대. 던전/숲 배경 위에 캐릭터(왼쪽)와 몬스터(오른쪽)가 걸어 들어와 선다 */
+.dz-stage{position:relative;margin-top:10px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;isolation:isolate;background:#15132a;box-shadow:0 0 0 1px var(--line),0 18px 36px -26px rgba(12,12,13,.45);touch-action:manipulation}
+.dz-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.dz-bg.on{opacity:1}
+.dz-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(5,4,14,.55) 100%)}
+.dz-stage-h{position:absolute;left:12px;top:10px;z-index:200;margin:0;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.75);pointer-events:none}
+.dz-stage-bg{position:absolute;right:10px;top:8px;z-index:200;margin:0;display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dz-stage-bg button{padding:5px 11px;border:0;border-radius:999px;background:none;color:rgba(255,255,255,.72);font-size:12px;font-weight:600;line-height:1;cursor:pointer}
+.dz-stage-bg button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#15132a}
+.dz-stage-bg button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+.dz-unit{position:absolute;display:block;padding:0;border:0;background:none;cursor:pointer;translate:-50% -100%;--dir:1;
+  transition:transform 1.2s cubic-bezier(.2,.7,.25,1) var(--in,0s),opacity .5s var(--in,0s)}
+.dz-unit.m{--dir:-1}
+.dz-stage:not(.in) .dz-unit.h{transform:translateX(-60vw);opacity:0}
+.dz-stage:not(.in) .dz-unit.m{transform:translateX(60vw);opacity:0}
+.dz-unit:hover,.dz-unit:focus-visible,.dz-unit.atk{z-index:150 !important}
+.dz-unit:before{content:"";position:absolute;left:16%;right:16%;bottom:-4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);transform:scale(calc(1 + var(--near,0) * .3))}
+.dz-u-b{display:block;height:100%;transform-origin:50% 100%;animation:dzBob 2.6s ease-in-out var(--d,0s) infinite}
+.dz-unit img{display:block;height:100%;width:auto;transform-origin:50% 100%;-webkit-user-drag:none;user-select:none;
+  transform:translateY(calc(var(--near,0) * -7%)) scale(calc(var(--face,1) * (1 + var(--near,0) * .24)),calc(1 + var(--near,0) * .24));
+  filter:drop-shadow(0 0 calc(var(--near,0) * 8px) rgba(255,214,150,.45));transition:transform .28s cubic-bezier(.3,.7,.4,1),filter .28s}
+.dz-unit:hover .dz-u-b{animation:dzHop .6s cubic-bezier(.3,.7,.4,1) infinite}
+.dz-unit.atk .dz-u-b{animation:dzAtk .9s cubic-bezier(.3,.7,.4,1) 1}
+.dz-unit-n{position:absolute;left:50%;bottom:100%;margin-bottom:6px;transform:translate(-50%,4px);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:#15132a;font-size:12px;font-weight:650;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.dz-unit:hover .dz-unit-n,.dz-unit:focus-visible .dz-unit-n,.dz-unit.atk .dz-unit-n{opacity:1;transform:translate(-50%,0)}
+.dz-unit:focus-visible{outline:2px solid var(--signal);outline-offset:2px;border-radius:4px}
+@keyframes dzBob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3%) scaleY(1.03)}}
+@keyframes dzHop{0%,100%{transform:none}38%{transform:translateY(-16%) scale(.96,1.06)}70%{transform:translateY(0) scale(1.06,.93)}}
+@keyframes dzAtk{0%{transform:none}22%{transform:translateX(calc(var(--dir) * -10%)) scale(1.04,.94)}48%{transform:translate(calc(var(--dir) * 55%),-12%) rotate(calc(var(--dir) * 8deg))}66%{transform:translateX(calc(var(--dir) * 40%)) scale(1.05,.95)}100%{transform:none}}
+@media (max-width:767px){.dz-stage{aspect-ratio:4/3}.dz-stage-h{font-size:11.5px}}
+
+/* 팬아트 콜라주: 인화지 다섯 장을 겹쳐 놓는다. 원본 비율 그대로 */
+.dz-collage{position:relative;aspect-ratio:1.4}
+.dz-print{position:absolute;display:block;padding:clamp(4px,.55vw,8px);border:0;background:#fffdf8;cursor:zoom-in;rotate:var(--r);
+  box-shadow:0 1px 2px rgba(40,30,10,.12),0 16px 30px -16px rgba(40,30,10,.42);transition:rotate .45s var(--ease-out),scale .45s var(--ease-out),box-shadow .45s}
+.dz-print img{display:block;width:100%;height:auto}
+.dz-print:hover,.dz-print:focus-visible{z-index:10;rotate:0deg;scale:1.04;box-shadow:0 2px 4px rgba(40,30,10,.14),0 36px 60px -26px rgba(40,30,10,.55)}
+.dz-print:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.dz-print.p0{left:31%;top:3%;width:39%;--r:-3deg;z-index:2}
+.dz-print.p1{left:2%;top:5%;width:29%;--r:-5deg;z-index:1}
+.dz-print.p2{left:63%;top:10%;width:35%;--r:4deg;z-index:1}
+.dz-print.p3{left:9%;top:50%;width:37%;--r:3deg;z-index:3}
+.dz-print.p4{left:55%;top:43%;width:30%;--r:-4deg;z-index:4}
+
+@media (prefers-reduced-motion:reduce){.dz-u-b,.dz-unit:hover .dz-u-b,.dz-unit.atk .dz-u-b{animation:none}.dz-stage .dz-unit{transform:none!important;opacity:1!important;transition:none}.dz-print{transition:none}}
+.dz-w>.dz-stage{grid-column:1/9}
+@media (min-width:900px){.dz-flip .dz-w>.dz-stage{grid-column:5/-1}}
+@media (max-width:899px){.dz-w>.dz-stage{grid-column:1/-1}}

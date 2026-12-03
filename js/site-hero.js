@@ -168,6 +168,8 @@
       ox: 0, oy: 0, vx: 0, vy: 0, px: 0, py: 0, rot: 0, rv: 0, aim: 0, ph: n * 1.7, drag: null, blur: -1 };
   }) : [];
   var byK = {}; T.forEach(function (t) { byK[t.k] = t; });
+  /* 53-2 조정 모드(site-hero-edit.js)가 쓰는 손잡이 */
+  W.heroToys = { T: T, byK: byK, box: toysBox, m: null, relayout: function () { layout(); wake(); }, wake: function () { wake(); } };
   if (toysBox) requestAnimationFrame(function () { toysBox.classList.add('ready'); });
   if (toysBox) setTimeout(function () { toysBox.classList.add('placed'); }, 2600);   /* 폰트가 끝내 안 와도 보이게 */
 
@@ -232,7 +234,7 @@
   });
 
   /* ---------- 루프 ---------- */
-  var track = $('tickerTrack'), half = 0, tkX = 0, tkDir = 1;
+  var track = $('tickerTrack'), half = 0, tkX = 0, tkDir = 1, tkEl = pin && pin.querySelector('.ticker'), standEl = document.querySelector('#scene .stand'), toolsEl = $('tools');
   function measureTicker() { if (track) half = track.scrollWidth / 2; }
   var mx = -9999, my = -9999, mnx = 0, mny = 0, A = 0;
   if (fine) window.addEventListener('pointermove', function (e) {
@@ -292,6 +294,9 @@
       if (cur && shown) cur.style.translate = (mnx * 16).toFixed(1) + 'px ' + (mny * 6).toFixed(1) + 'px';   /* 아주 조금만: 글자에 닿지 않게 */
     }
 
+    /* v3.6 53-3/55: 넓은 화면에서 모니터와 함께 머무는 조각들은 올라오는 검은 Tools 시트가 제 가운데에 닿기 전에 작아지며 사라진다(시트에 반쪽만 잘려 걸리지 않게).
+       조각마다: 시트 윗변 ~ 조각 가운데 거리가 처음 거리(≈ 지금 거리 + 스크롤)의 90%→20%로 줄어드는 동안 */
+    var fadeOn = duoOn && !small && !W.heroEdit && toolsEl, shTop = fadeOn ? toolsEl.getBoundingClientRect().top : 0;
     /* 장난감 */
     for (var n = 0; n < T.length; n++) {
       var t = T[n];
@@ -309,6 +314,8 @@
       /* v3.5 1: 흐려지지 않는다. 아래 조각(링·계단)은 페이지보다 느리게 올라가 티커 띠 뒤로 먹히고, 위 조각(원기둥·아치·반구)은 더 빨리 위로 날아 나간다. 모바일은 페이지와 같이 움직인다 */
       var yy = small ? 0 : Math.min(y, stageH), low = t.k === 'ring' || t.k === 'steps';
       var spx = t.k === 'dome' ? yy * .3 : 0, spy = low ? yy * .35 : -yy * t.d * .9;
+      /* v3.6 53-3: 넓은 화면에서는 조각들이 모니터와 한 덩어리로 머문다(모니터가 옮겨 앉는 만큼만 같이). 올라오는 Tools 검은 시트가 히어로 끝에서 조각을 덮는다 */
+      if (duoOn && !small) { spx = 0; spy = Math.min(y, stageH + innerHeight) - (mon.sh - mon.cur); }
       if (t.k === 'ring') { t.rot += (20 + t.rv + Math.abs(vel) * .6) * dt; sx = spx; sy = spy; }
       else if (t.k === 'steps') {
         /* 계단은 커서 쪽으로 살짝(±8°) 돈다 */
@@ -320,9 +327,21 @@
       else if (t.k === 'dome') {
         t.rot = Math.sin(tt * .5) * 6 + t.rv * .05 + 180 * p; sx = spx; sy = spy;
       }
-      t.el.style.transform = 'translate3d(' + (t.px + t.ox + sx).toFixed(1) + 'px,' + (t.py + t.oy + sy + fl).toFixed(1) + 'px,0) rotate(' + t.rot.toFixed(2) + 'deg)' + (sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : '');
+      /* 53-2 조정 모드: 손으로 놓은 자리 그대로 보이게 흔들림·시차·스크롤 움직임을 멈춘다(회전은 정한 각도만) */
+      var tOp = 1;
+      if (fadeOn) { var tr0 = t.el.getBoundingClientRect(), dist = shTop - (tr0.top + tr0.bottom) / 2; tOp = sstep(.2, .9, dist / Math.max(60, dist + y)); }
+      if (tOp < 1) { sc = .8 + .2 * tOp; t.el.style.transition = 'none'; t.el.style.opacity = tOp.toFixed(3); t.el.style.visibility = tOp < .01 ? 'hidden' : ''; }
+      else if (t.el.style.opacity) { t.el.style.opacity = t.el.style.visibility = t.el.style.transition = ''; }
+      if (W.heroEdit) { t.el.style.transform = 'rotate(' + (t.r0 || 0).toFixed(1) + 'deg)'; continue; }
+      t.el.style.transform = 'translate3d(' + (t.px + t.ox + sx).toFixed(1) + 'px,' + (t.py + t.oy + sy + fl).toFixed(1) + 'px,0) rotate(' + (t.rot + (t.r0 || 0)).toFixed(2) + 'deg)' + (sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : '');
     }
 
+    /* v3.6 55: 티커 띠는 모니터(받침 발) 밑으로 들어가기 직전에 사라진다. 모니터 뒤로 걸리거나 Tools 시트 위에 붙지 않게 */
+    if (tkEl) {
+      var tkO = 1;
+      if (duoOn && !small && standEl && y > 0) tkO = Math.max(0, Math.min(1, (tkEl.getBoundingClientRect().top - standEl.getBoundingClientRect().bottom) / 40));
+      if (tkO !== tkEl._o) { tkEl._o = tkO; tkEl.style.opacity = tkO < 1 ? tkO.toFixed(3) : ''; tkEl.style.visibility = tkO < .01 ? 'hidden' : ''; }
+    }
     /* 티커: 기본 60px/s 왼쪽, 스크롤 속도만큼 최대 6배, 위로 스크롤하면 오른쪽, 빠를수록 기울어진다 */
     if (track && half) {
       if (vel < -30) tkDir = -1; else if (vel > 30) tkDir = 1;
@@ -397,6 +416,8 @@
       ['ring', ringS, Wv >= 1200 ? 300 : 200, 1, function (S, ar) { return [m.l + S * .02, m.b + S * ar * .4]; }, 0, ceil],
       /* 낮은 화면에서 앞에 둘 자리가 없으면(화면 속 글자를 덮게 되면) 같은 크기로 모니터 왼쪽 아래 모서리 뒤에서 내민다(60% 이상 보임) */
       ['ring', ringS, Wv >= 1200 ? 300 : 200, 0, function (S, ar) { return [m.l + S * .02, m.b + S * ar * .3]; }, .6, ceil, 'alt'],
+      /* v3.6: 낮은 화면(1280×720)에서 둘 다 안 맞으면 조금 작게, 모니터 왼쪽 아래 뒤에서 절반 이상 */
+      ['ring', ringS * .85, 170, 0, function (S, ar) { return [m.l - S * .1, m.b + S * ar * .2]; }, .5, ceil, 'alt'],
       /* v3.5 6 자리 표: 대각선 = 왼쪽 아래(계단·링) → 반구(제목 마침표) → 아치 → 원기둥(모니터 위, 오른쪽 위).
          계단은 링 왼쪽 아래 바닥(버튼과 링 사이), 자리가 없으면 받침 옆 */
       ['steps', Math.min(170, .2 * H, ringS * .5), 80, 1, function (S, ar) { return [m.l - ringS * .42 - S * .55, floorL - S * ar * .55]; }, 0, ceil],
@@ -444,24 +465,44 @@
       var dx = (best.l + best.r) / 2 - (m.l + m.r) / 2, dy = (best.t + best.b) / 2 - (m.t + m.b) / 2, dl = Math.hypot(dx, dy) || 1;
       t.dx = dx / dl; t.dy = dy / dl;
     });
+    /* 53-2 손으로 정한 자리(site-hero-edit.js의 W.heroLayout): 화면 폭에 가장 가까운 칸의 값이 자동 배치를 덮는다.
+       값은 모니터 베젤 기준(왼쪽 위 = 0,0, 단위 = 베젤 폭): x·y = 조각 중심, s = 폭, r = 각도, front = 모니터 앞, hide = 숨김 */
+    var L = W.heroLayout && W.heroLayout.pick ? W.heroLayout.pick() : null;
+    T.forEach(function (t) { t.r0 = 0; });
+    if (L) Object.keys(L).forEach(function (k) {
+      var t = byK[k], v = L[k]; if (!t || !v) return;
+      if (v.hide) { t.off = true; return; }
+      var ar = (t.img.naturalHeight || +t.img.getAttribute('height')) / (t.img.naturalWidth || +t.img.getAttribute('width')) || 1;
+      var S = v.s * mw, cx = m.l + v.x * mw, cy = m.t + v.y * mw;
+      t.el.style.left = (cx - S / 2).toFixed(0) + 'px'; t.el.style.top = (cy - S * ar / 2).toFixed(0) + 'px'; t.el.style.right = 'auto'; t.el.style.bottom = 'auto'; t.el.style.width = S.toFixed(0) + 'px';
+      t.el.classList.toggle('front', !!v.front); t.el.classList.toggle('behind', !v.front);
+      t.r0 = +v.r || 0; t.off = false;
+    });
+    W.heroToys.m = m;
     T.forEach(function (t) { t.el.classList.toggle('off', !!t.off); });
     toysBox.classList.add('placed');
+    if (W.heroToys.onPlace) W.heroToys.onPlace();
   }
 
   /* v3.5 3·8: 넓은 화면의 모니터는 티커와 절대 겹치지 않는다. 히어로 동안은 페이지와 함께 올라가 화면 위로 나가고(받침 발은 늘 티커 위),
      다 나간 뒤 화면 아래에서 Tools 무대로 들어와 고정 자리에 앉는다(티커는 그때 이미 화면 위). 짧은 화면은 위 여백을 만들려고 히어로에서만 조금 내려 둔다 */
   var hdrEl = $('hdr'), duoGridEl = $('duoGrid'), mon = { on: false, sh: 0, t: 0, b: 0, pin: 1e9, cur: 0 }, lnTop = [], pillB = 66;
+  /* v3.6 53-3: 모니터는 하나. 히어로에서 Tools 무대까지 화면을 떠나지 않고, 히어로 자리(sh만큼 아래)에서 무대 자리로 부드럽게 옮겨 앉는다.
+     티커 띠·히어로 종이는 모니터 밑으로 지나간다(site-v36.css) */
   function monOff(y) {
     if (!mon.on) return 0;
-    var ys = mon.sh + mon.b + 8;
-    if (y < ys) return mon.sh - y;
-    var k = Math.max(1, Math.min(3, (innerHeight - mon.t) / Math.max(1, mon.pin - 40 - ys)));
-    return Math.max(0, innerHeight - mon.t + 10 - (y - ys) * k);
+    return mon.sh * (1 - sstep(0, Math.max(1, mon.pin), y));
   }
   function monApply() {
     var y = window.scrollY || 0, o = Math.round(monOff(y));
-    html.classList.toggle('mon-up', mon.on && y > 0 && y < mon.sh + mon.b + 8);
+    html.classList.toggle('mon-up', mon.on && y > 0 && y < mon.pin);
     if (o !== mon.cur) { mon.cur = o; duoGridEl.style.translate = o ? '0 ' + o + 'px' : ''; }
+    /* v3.6 55-1: 옮겨 앉는 동안 모니터가 살짝 돌고 기울고 물러났다 돌아온다(정적으로 따라 내려오면 버그처럼 보여서). 조각이 사라진 뒤에 시작 */
+    var bump = mon.on && !reduce ? Math.sin(Math.PI * sstep(.5 * innerHeight, Math.max(.5 * innerHeight + 1, mon.pin), y)) : 0;
+    if (Math.abs(bump - (mon.bump || 0)) > .002 || (!bump && mon.bump)) {
+      mon.bump = bump;
+      duoGridEl.style.transform = bump > .002 ? 'perspective(1600px) rotateY(' + (-14 * bump).toFixed(2) + 'deg) rotateX(' + (5 * bump).toFixed(2) + 'deg) rotateZ(' + (-2.5 * bump).toFixed(2) + 'deg) scale(' + (1 - .1 * bump).toFixed(3) + ')' : '';
+    }
   }
   window.addEventListener('scroll', monApply, { passive: true });
   function measureFixed() {
@@ -469,7 +510,7 @@
     lnTop = lines.map(function (l) { return l.getBoundingClientRect().top + y; });
     pillB = (pn && innerWidth >= 768 ? pn.getBoundingClientRect().bottom : 58) + 8;
     mon.on = html.classList.contains('duo-on') && !!duoGridEl;
-    if (duoGridEl) duoGridEl.style.translate = ''; mon.cur = 0;
+    if (duoGridEl) { duoGridEl.style.translate = duoGridEl.style.transform = ''; } mon.cur = 0; mon.bump = 0;
     if (mon.on) {
       var sc = document.querySelector('.duo-grid .scene'), bz = $('bezel'), tk = pin.querySelector('.ticker'), cp = document.querySelector('.duo-grid .stage-cap'), tl = $('tlPin');
       var r = sc.getBoundingClientRect(), b = bz.getBoundingClientRect(), k0 = document.querySelector('.duo-stick').getBoundingClientRect().top;

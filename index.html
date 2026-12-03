@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,300..900&family=Geist:wght@300..800&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/site-design.css">
+<link rel="stylesheet" href="css/site-v36-design.css">
 <link rel="stylesheet" href="css/site-founder.css">
 <link rel="stylesheet" href="css/site-skills.css">
 <link rel="stylesheet" href="css/site-rich.css">
@@ -22,15 +23,17 @@
 <link rel="stylesheet" href="css/worlds/nyang.css">
 <link rel="stylesheet" href="css/worlds/dog.css">
 <link rel="stylesheet" href="css/worlds/talk.css">
+<link rel="stylesheet" href="css/site-v36.css">
 <link rel="icon" type="image/svg+xml" href="assets/brand/semin-logo-orange.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/semin-logo-256.png">
 <script src="versions.js" defer></script>
 <script src="js/fx.js" defer></script>
-<script src="js/worlds/dog.js" defer></script>
+<!-- v3.6 53-5: 도구 순서 = 스크립트 순서(W.order). 제비서 → 냥교수 → 딴짓개 → 토크폴리오 -->
 <script src="js/worlds/jebi-bird.js" defer></script>
 <script src="js/worlds/jebi.js" defer></script>
 <script src="js/worlds/nyang.js" defer></script>
+<script src="js/worlds/dog.js" defer></script>
 <script src="js/worlds/talk.js" defer></script>
 <script src="js/site-cases.js" defer></script>
 <script src="js/site-preview.js" defer></script>
@@ -51,6 +54,7 @@
 <script src="js/site-motion.js" defer></script>
 <script src="js/site-cursor.js" defer></script>
 <script src="js/site-hero.js" defer></script>
+<script src="js/site-hero-edit.js" defer></script>
 <script src="js/site-shader.js" defer></script>
 </head>
 <body>
@@ -91,7 +95,6 @@
           <div class="dt-cur" id="dtCur"><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1.5l15 8.2-6.6 1.7-3.6 6.3z" fill="#0C0C0D" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Semin</span></div>
         </div>
       </div>
-      <p class="hero-hook" id="heroHook"><span class="hk-t">집중 시간이 되면</span> <span class="hk-t">봇이 모두의</span> <span class="hk-l3"><span class="hk-t">마이크를 끕니다.</span><span class="hk-clock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v5M15 13.5A3 3 0 0 1 9 11V9M5.5 11a6.5 6.5 0 0 0 11 4.7M18.5 11a6.5 6.5 0 0 1-.4 2.2M12 17.5V21M3 3l18 18"/></svg><b id="hkClock">25:00</b></span></span></p>
       <div class="lead-wrap">
         <p class="lead hero-lead">저는 AI(Claude Code)로 매일 쓰는 도구를 직접 만들고, 쉐어폴리오로 창업을 준비합니다. 모니터 화면을 누르면 그 도구 안에 들어가 직접 써 볼 수 있습니다.</p>
       </div>
@@ -170,7 +173,6 @@
 <!-- 3. 소개: 이름 세 글자 + 3D 명함 (V33 4.5) -->
 <section class="about" id="about" aria-labelledby="aboutH" data-no="03">
   <div class="wrap about-in">
-    <span class="ab-dome" id="abDome" aria-hidden="true"><img src="assets/3d-final/dome.webp" width="363" height="244" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
     <h2 class="about-name" id="aboutH" aria-label="홍세민"><span class="an-m"><span>홍</span></span><span class="an-m"><span>세</span></span><span class="an-m"><span>민</span></span></h2>
     <div class="about-row">
       <div class="about-me">
@@ -181,7 +183,7 @@
         <div class="bcard" id="bcard" role="button" tabindex="0" aria-pressed="false" aria-label="명함 뒤집기">
           <div class="bc-face bc-front">
             <b class="bc-nm">홍세민</b><span class="bc-rm">HONG SEMIN</span>
-            <span class="bc-org">고려대학교 디자인조형학부</span>
+            <span class="bc-org"><span class="bc-mail">bz2001hong@naver.com</span>Korea Univ. Industrial Design</span>
             <img class="bc-logo" src="assets/brand/semin-logo-ink.svg" alt="" width="62" height="56" loading="lazy">
           </div>
           <i class="bc-edge" style="--k:1"></i><i class="bc-edge" style="--k:2"></i><i class="bc-edge" style="--k:3"></i><i class="bc-edge" style="--k:4"></i><i class="bc-edge" style="--k:5"></i><i class="bc-edge" style="--k:6"></i>
@@ -259,29 +261,26 @@
     <div class="method-head">
       <p class="h-en doto" lang="en">How I <em class="acc">build.</em></p>
       <h2 class="h-l" id="methodH">혼자 만들지만 팀처럼 굴립니다</h2>
-      <p class="lead">Claude Code 세션 하나가 리더를 맡고, 나머지는 각자 맡은 파일만 고칩니다. 이 사이트도 리더 하나와 담당 세션 여섯이 나눠 만들었습니다.</p>
-      <figure class="m-team" aria-label="이 사이트를 만든 세션 구조: 리더 세션 하나가 담당 세션 여섯(shell, jebi, nyang, dog, talk, skills)에게 일을 나누고 메시지를 주고받는다">
+      <p class="lead">Claude Code 세션 하나가 리더를 맡고, 나머지는 각자 맡은 파일만 고칩니다. 이 사이트도 리더 하나와 역할별 담당 세션들이 나눠 만들었습니다.</p>
+      <figure class="m-team" aria-label="세션 구조: 리더 세션 하나가 역할을 나눈 담당 세션들(QA, 프로그래머, 사운더, 디자이너, 모션디자이너)에게 일을 나누고 메시지를 주고받는다">
         <svg viewBox="0 0 420 250" aria-hidden="true">
           <g class="mt-lines">
-            <path id="mtp0" d="M92 125 C170 125 190 30 290 30"/><path id="mtp1" d="M92 125 C170 125 190 68 290 68"/><path id="mtp2" d="M92 125 C170 125 190 106 290 106"/>
-            <path id="mtp3" d="M92 125 C170 125 190 144 290 144"/><path id="mtp4" d="M92 125 C170 125 190 182 290 182"/><path id="mtp5" d="M92 125 C170 125 190 220 290 220"/>
+            <path id="mtp0" d="M92 125 C170 125 190 33 290 33"/><path id="mtp1" d="M92 125 C170 125 190 79 290 79"/><path id="mtp2" d="M92 125 C170 125 190 125 290 125"/><path id="mtp3" d="M92 125 C170 125 190 171 290 171"/><path id="mtp4" d="M92 125 C170 125 190 217 290 217"/>
           </g>
           <g class="mt-msg">
             <circle r="3.2"><animateMotion dur="3.2s" repeatCount="indefinite" begin="0s"><mpath href="#mtp0"/></animateMotion></circle>
             <circle r="3.2"><animateMotion dur="3.6s" repeatCount="indefinite" begin=".7s" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#mtp2"/></animateMotion></circle>
             <circle r="3.2"><animateMotion dur="3s" repeatCount="indefinite" begin="1.3s"><mpath href="#mtp3"/></animateMotion></circle>
-            <circle r="3.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin=".4s" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#mtp5"/></animateMotion></circle>
-            <circle r="3.2"><animateMotion dur="3.8s" repeatCount="indefinite" begin="2s"><mpath href="#mtp4"/></animateMotion></circle>
+            <circle r="3.2"><animateMotion dur="3.4s" repeatCount="indefinite" begin=".4s" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#mtp4"/></animateMotion></circle>
             <circle r="3.2"><animateMotion dur="3.1s" repeatCount="indefinite" begin="1.6s" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#mtp1"/></animateMotion></circle>
           </g>
           <g class="mt-lead"><rect x="8" y="100" width="84" height="50" rx="10"/><text x="50" y="122">leader</text><text class="mt-s" x="50" y="139">설계 · 검수</text></g>
-          <g class="mt-node">
-            <rect x="290" y="16" width="122" height="28" rx="8"/><text x="351" y="35">shell</text>
-            <rect x="290" y="54" width="122" height="28" rx="8"/><text x="351" y="73">jebi</text>
-            <rect x="290" y="92" width="122" height="28" rx="8"/><text x="351" y="111">nyang</text>
-            <rect x="290" y="130" width="122" height="28" rx="8"/><text x="351" y="149">dog</text>
-            <rect x="290" y="168" width="122" height="28" rx="8"/><text x="351" y="187">talk</text>
-            <rect x="290" y="206" width="122" height="28" rx="8"/><text x="351" y="225">skills</text>
+          <g class="mt-node mt-roles">
+            <rect x="290" y="19" width="122" height="28" rx="8"/><text x="351" y="38">QA</text>
+            <rect x="290" y="65" width="122" height="28" rx="8"/><text x="351" y="84">프로그래머</text>
+            <rect x="290" y="111" width="122" height="28" rx="8"/><text x="351" y="130">사운더</text>
+            <rect x="290" y="157" width="122" height="28" rx="8"/><text x="351" y="176">디자이너</text>
+            <rect x="290" y="203" width="122" height="28" rx="8"/><text x="351" y="222">모션디자이너</text>
           </g>
         </svg>
         <figcaption>git worktree로 가른 세션들이 각자 파일을 맡고, 메시지로 일을 주고받습니다.</figcaption>
@@ -340,7 +339,6 @@
         <li class="ab-c"><div class="ab-in"><span class="ab-no">07</span><b class="ab-nm">메일 브리핑</b><span class="ab-ln">받은 메일을 정리해 알려 줍니다.</span><span class="ab-st use"><i aria-hidden="true"></i>사용 중</span></div></li>
         <li class="ab-c"><div class="ab-in"><span class="ab-no">08</span><b class="ab-nm">과외 시험지 PDF</b><span class="ab-ln">문제를 모아 시험지 형식 PDF로 만듭니다.</span><span class="ab-st use"><i aria-hidden="true"></i>사용 중</span></div></li>
       </ol>
-      <p class="ab-hint" aria-hidden="true"><span class="hint-f">끌어서 넘기기 · 커서를 따라 줄이 흐릅니다</span><span class="hint-t">옆으로 밀어 넘기기</span></p>
     </div>
   </div>
 </section>

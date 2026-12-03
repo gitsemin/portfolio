@@ -1,5 +1,5 @@
 /* skills.html 전용. 토큰은 css/site.css(:root)에서 가져온다. 헤더·카드는 여기서만 정의해 site.css 변경에 휘둘리지 않게 한다.
-   v3.3: 도트(Doto) 제목, 3D 오브제(assets/skills, 원본은 assets/3d-final: ring·arch·steps·dome·cylinder), 말 걸기 터미널 + 흐르는 띠, 원기둥에서 튀어나오는 36장 격자(뒤집기·필터·섞기). */
+   v3.3: 도트(Doto) 제목, 말 걸기 터미널 + 흐르는 띠, 36장 격자(뒤집기·필터·섞기). v3.6: 3D 오브제는 모두 뺐다(53-21). */
 
 body.skp{background:radial-gradient(120% 70% at 85% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%) var(--paper);background-attachment:fixed}
 .sk-grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;mix-blend-mode:multiply;
@@ -54,28 +54,14 @@ body.skp{background:radial-gradient(120% 70% at 85% 0%,rgba(255,255,255,.75),rgb
 .skx-kick{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:14px;margin:0 0 clamp(10px,1.6vh,20px);font-size:13px;font-weight:600}
 .skx-kick i{width:28px;height:1px;background:var(--ink);opacity:.5}
 .skx-kick b{font-family:var(--f-mono);font-weight:600}
-.skx-names{position:relative;z-index:2;margin:calc(clamp(10px,1.6vh,20px) * -.5) 16px clamp(10px,1.6vh,20px);text-align:center;font-size:12.5px;color:var(--ink-2);word-break:keep-all;text-wrap:balance}
-.skx-names b{font-weight:650;color:var(--ink);white-space:nowrap}
 /* 도트 제목. Doto는 고정폭이라 글자마다 굵기를 바꿔도 줄 길이가 그대로다(CLS 없음) */
-.skx-title{position:relative;z-index:2;margin:0;font-family:var(--f-dot);font-size:clamp(48px,10.4vw,210px);font-weight:700;letter-spacing:-.04em;line-height:.92;white-space:nowrap}
+.skx-title{position:relative;z-index:2;margin:0;font-family:var(--f-dot);font-size:clamp(44px,7.2vw,140px);font-weight:900;letter-spacing:-.06em;line-height:.92;white-space:nowrap}
 .skx-title .w{display:inline-block;white-space:nowrap}
+/* 53-8: 크게 띄운 점은 글자로 안 묶였다. 글자를 줄이고 점을 굵게(wght 900, 점끼리 거의 닿는다) 자간을 좁혀 읽히게 */
 .skx-title .ch{display:inline-block;font-variation-settings:"wght" 160,"ROND" 100}
 .skx-title,.say-t,.all-t,.skx-stats dd,#tickB{font-variation-settings:"ROND" 100;word-spacing:-.3em}
 .skx-lede{position:relative;z-index:3;max-width:34em;margin:clamp(16px,2.4vh,28px) auto 0;font-size:clamp(15px,1.15vw,18px);font-weight:500;letter-spacing:-.02em;line-height:1.55;color:var(--ink-2);text-wrap:balance;word-break:keep-all}
 
-/* 3D 조각(3d-final 사본). 글 위가 아니라 여백에 둔다. transform은 js가 넣고, 둥실거림은 안쪽 img가 한다.
-   링: 레터링 글자 상자 아래 오른쪽(--tb = 글자 아래 끝, js가 잰다) 크게, 부채 뒤. 아치: 왼쪽 중간.
-   계단: 부채 왼쪽 아래 바깥. 맨 끝 카드(i=±3, 19.5° 기울기)의 아래 끝이 중심+1.22cw라 그보다 60px 아래(둥실 14px·패럴랙스 8px을 빼도 24px 이상 띈다) */
-.toys{position:absolute;inset:0;z-index:1;pointer-events:none}
-.toy{position:absolute;display:block;will-change:transform}
-.toy img{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 30px rgba(12,12,13,.22));animation:bob 6s ease-in-out infinite}
-.toy:after{content:"";position:absolute;left:18%;right:18%;bottom:-8%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,12,13,.22),transparent);filter:blur(6px);z-index:-1}
-.t-ring{right:-2.2vw;top:calc(var(--tb,340px) + 22px);width:clamp(150px,21vw,330px)}
-.t-arch{left:max(2.4vw,12px);top:calc(var(--tb,340px) + 20px);width:clamp(96px,11.5vw,200px)}
-.t-arch img{animation-delay:-2s;animation-duration:7s;filter:drop-shadow(0 26px 30px rgba(12,12,13,.2)) saturate(.92)}
-.t-steps{z-index:20;left:calc(50% - var(--cw) * 2.6);top:calc(50% + var(--cw) * 1.23 + 60px);width:clamp(84px,8.6vw,150px);pointer-events:none}
-.t-steps img{animation-delay:-4s;animation-duration:5s;filter:drop-shadow(0 22px 22px rgba(12,12,13,.32))}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(3deg)}}
 
 .fan{position:relative;z-index:2;height:calc(var(--cw) * 2.3);margin:calc(var(--cw) * -.02) auto 0;max-width:1400px;
   --gap:calc(var(--cw) * .72);--drop:calc(var(--cw) * .045);--sp:0;--px:0}
@@ -168,12 +154,10 @@ html.fine .car:not(.dragging) .fcard:hover{z-index:2;transform:perspective(900px
 .say .rh{border-top-color:rgba(238,236,231,.85);color:var(--d-mute)}
 .say .rh .mono{color:var(--d-fg)}
 .say-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,72px);align-items:center}
-.say-t{margin:0;font-family:var(--f-dot);font-size:clamp(72px,10vw,176px);font-weight:800;letter-spacing:-.05em;line-height:.9;white-space:nowrap}
+.say-t{margin:0;font-family:var(--f-dot);font-size:clamp(64px,8.4vw,150px);font-weight:900;letter-spacing:-.06em;line-height:.9;white-space:nowrap}
 .say-p{margin:clamp(20px,3vh,32px) 0 0;max-width:26em;font-size:clamp(16px,1.3vw,19px);line-height:1.7;color:rgba(238,236,231,.86);word-break:keep-all}
 .say-note{margin:14px 0 0;font-size:13px;color:var(--d-mute)}
 .say-r{position:relative;padding-top:clamp(40px,5vw,70px)}
-.t-bub{right:-1%;top:-14px;width:clamp(96px,11vw,190px);z-index:3}
-.t-bub img{filter:drop-shadow(0 30px 34px rgba(0,0,0,.5))}
 .term{position:relative;z-index:2;border-radius:20px;background:linear-gradient(170deg,rgba(32,32,35,.92),rgba(18,18,20,.94));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(238,236,231,.1),0 50px 90px -40px rgba(0,0,0,.8);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-family:var(--f-mono);cursor:text}
@@ -224,16 +208,19 @@ html.fine .car:not(.dragging) .fcard:hover{z-index:2;transform:perspective(900px
 
 /* ---------- 36장 격자: 폴더 + 도트 제목 + 묶음 알약 + 뒤집히는 카드 ---------- */
 .all{padding-top:clamp(96px,14vh,160px)}
-.all-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,3vw,56px);align-items:center}
-.fold{position:relative;display:block;width:clamp(110px,13vw,210px);padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 90%}
-.fold img{display:block;width:100%;height:auto;filter:drop-shadow(0 34px 34px rgba(12,12,13,.25));animation:bob 7s ease-in-out infinite;transition:scale .5s var(--ease-out),rotate .5s var(--ease-out)}
-.fold:hover img{scale:1.05;rotate:-4deg}
-.fold:focus-visible{outline:2px solid var(--signal);outline-offset:6px;border-radius:24px}
+.all-head{display:block}
+.all-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.all-ctl .pills{display:contents}
+.fold{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px 0 13px;border:1px dashed rgba(12,12,13,.3);border-radius:999px;background:none;font:inherit;font-size:14px;font-weight:650;color:var(--ink-2);cursor:pointer;transform-origin:50% 50%;transition:color .25s,border-color .25s}
+.fold svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:rotate .5s var(--ease-out)}
+.fold:hover{color:var(--ink);border-color:rgba(12,12,13,.55)}
+.fold:hover svg{rotate:180deg}
+.fold:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
 .fold.spit{animation:spit .7s cubic-bezier(.3,1.6,.5,1)}
-@keyframes spit{0%{transform:scale(1,1)}25%{transform:scale(1.12,.84)}55%{transform:scale(.92,1.12) translateY(-10px)}100%{transform:none}}
+@keyframes spit{0%{transform:scale(1,1)}25%{transform:scale(1.08,.9)}55%{transform:scale(.96,1.06) translateY(-3px)}100%{transform:none}}
 .fold.shake{animation:shake .6s cubic-bezier(.3,1.4,.5,1)}
-@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-9deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
-.all-t{margin:0;font-family:var(--f-dot);font-size:clamp(54px,7.6vw,128px);font-weight:800;letter-spacing:-.05em;line-height:.92;white-space:nowrap}
+@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-5deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
+.all-t{margin:0;font-family:var(--f-dot);font-size:clamp(54px,7.6vw,128px);font-weight:900;letter-spacing:-.06em;line-height:.92;white-space:nowrap}
 .all-t b{font-weight:900;color:var(--signal);display:inline-block;min-width:1.2em;text-align:right}
 .all-lead{margin:18px 0 0;max-width:36em;min-height:3.4em;font-size:clamp(15.5px,1.2vw,18px);line-height:1.7;color:var(--ink-2);word-break:keep-all}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
@@ -359,11 +346,7 @@ html.fine .sk-cur{display:block}
 @media (max-width:767px){
   .skp .h-l{font-size:clamp(24px,7vw,28px)}
   .skx-hero{--cw:clamp(132px,38vw,170px)}
-  .skx-title{font-size:clamp(60px,20vw,110px);white-space:normal;line-height:.9}
-  /* 폰: 리드 문단과 카드 사이 선반에 링(오른쪽)·아치(왼쪽)가 카드 뒤로 반쯤 걸친다. 레터링·리드와 겹치지 않게 --lb(리드 아래 끝, js가 잰다) 아래로 */
-  .t-ring{right:2px;top:calc(var(--lb,400px) + 20px);width:104px}
-  .t-arch{left:6px;top:calc(var(--lb,400px) + 34px);width:80px}
-  .t-steps{display:none}
+  .skx-title{font-size:clamp(48px,16.4vw,92px);white-space:normal;line-height:.92}
   .fan{--gap:calc(var(--cw) * .7);height:calc(var(--cw) * 1.95);margin-top:calc(var(--cw) * -.02)}
   .sfc-top .mono{font-size:9px}
   .skx-stats{grid-template-columns:1fr 1fr}
@@ -381,15 +364,13 @@ html.fine .sk-cur{display:block}
   .dlg-meta{grid-template-columns:1fr}
   .skh-back{display:none}
   .skh-nav a{padding:7px 12px}
-  .say-t{font-size:clamp(64px,22vw,110px)}
-  .say-r{padding-top:56px}
-  .t-bub{width:92px;top:-6px;right:2px}
+  .say-t{font-size:clamp(56px,18vw,96px)}
+  .say-r{padding-top:8px}
   .term-bar{padding:12px 14px}
   .term-in{margin:14px 12px 0;padding:8px 8px 8px 12px;gap:8px}
   .term-out{padding:14px 14px 18px;min-height:230px}
   .to-l,.to-m,.to-a{padding-left:0}
-  .all-head{grid-template-columns:1fr;justify-items:start}
-  .fold{width:104px;margin:-8px 0 -6px}
+  .fold{height:36px;padding:0 12px 0 10px;font-size:13px}
   .all-t{font-size:clamp(52px,16vw,80px)}
   .all-lead{min-height:0}
   .pill{height:36px;padding:0 12px;font-size:13px}
@@ -422,19 +403,16 @@ html.fine .sk-cur{display:block}
   .fan .sfc.r{text-align:left}
   .fan .sfc.r .sfc-top{flex-direction:row}
   .fan .sfc.r{align-items:stretch}
-  .fan .t-steps{display:none}
   .fan .sfc>*,.fan .sfc.l>*:not(.sfc-top),.fan .sfc.r>*:not(.sfc-top){max-width:none}
   .fan .sfc-name,.fan .sfc.l .sfc-name,.fan .sfc.r .sfc-name{font-size:clamp(17px,4.9vw,26px);margin-top:18px}
   .fan .sfc-q{white-space:normal}
   @keyframes dealIn{from{translate:0 36px;opacity:0}}
 }
 @media (max-width:600px){
-  .fan{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:76px}
-  /* 아치: 리드와 카드 사이 빈자리에 통째로, 왼쪽 끝에 잘리지 않게 */
-  .t-arch{left:16px;top:calc(var(--lb,400px) + 6px);width:76px}
+  .fan{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:40px}
 }
 @media (prefers-reduced-motion:reduce){
   .sfc,.fcard,.skh-pill,[data-mag],.gc-in,.gc-f,.gc-b{transition:none}
-  .sk-dlg[open],.toy img,.fold img,.fan .sfc,.term.hit,.to-s i,.fold.spit,.fold.shake,.gc.flash .gc-in{animation:none}
+  .sk-dlg[open],.fan .sfc,.term.hit,.to-s i,.fold.spit,.fold.shake,.gc.flash .gc-in{animation:none}
   .term-out p{animation:none;opacity:1;transform:none}
 }

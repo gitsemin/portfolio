@@ -358,7 +358,22 @@
       if (btn) btn.textContent = '다시 시작';
     })(t0);
   }
+  /* v3.6 53-1: 히어로에 있던 훅 문장 + 마이크 꺼짐 시계 칩을 딴짓개 케이스 제목 아래로. 칩은 같은 케이스 목업(음성 채널)의 타이머를 그대로 따라 센다 */
+  function caseHook() {
+    var art = document.getElementById('case-dog'), hd = art && art.querySelector('.case-h');
+    if (!hd || art.querySelector('.dg-hook')) return;
+    var p = h('p', { class: 'dg-hook', html: '집중 시간이 되면 봇이 모두의 <em>마이크를 끕니다.</em>' +
+      '<span class="dg-hook-clock" aria-hidden="true">' + ICON.micOff + '<b>25:00</b></span>' });
+    hd.parentNode.insertBefore(p, hd.nextSibling);
+    var src = art.querySelector('.dg-vcp-t'), out = p.querySelector('.dg-hook-clock b');
+    if (!src || !('MutationObserver' in window)) return;
+    var vcp = src.closest('.dg-vcp');
+    function sync() { var m = /(\d+):(\d\d)/.exec(src.textContent); if (m && vcp.getAttribute('data-phase') !== 'idle') out.textContent = ('0' + m[1]).slice(-2) + ':' + m[2]; }
+    new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
+    sync();
+  }
   function caseInit() {
+    caseHook();
     [].forEach.call(document.querySelectorAll('.dg-vcp'), vcpInit);
     [].forEach.call(document.querySelectorAll('.dg-case-dc'), function (dc) {
       [].forEach.call(dc.querySelectorAll('img[src$="dog.jpg"]'), function (img) { img.classList.add('dg-dog'); });

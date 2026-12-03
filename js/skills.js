@@ -49,14 +49,6 @@
   function measureTitle() {
     var tr = title.getBoundingClientRect();
     chars.forEach(function (c) { var r = c.el.getBoundingClientRect(); c.cx = r.left + r.width / 2 - tr.left; c.cy = r.top + r.height / 2 - tr.top; });
-    // 링 자리: 레터링 글자 상자 기준. CSS가 이 값으로 링을 글자 밖에 둔다
-    var sec = title.closest('section'), hr = sec.getBoundingClientRect(), ws = $$('.w', title), lw = ws[ws.length - 1].getBoundingClientRect();
-    var bot = Math.max.apply(null, chars.map(function (c) { return c.el.getBoundingClientRect().bottom; }));
-    sec.style.setProperty('--tb', Math.round(bot - hr.top) + 'px');
-    sec.style.setProperty('--wr', Math.round(lw.right - hr.left) + 'px');
-    sec.style.setProperty('--wt', Math.round(lw.top - hr.top) + 'px');
-    sec.style.setProperty('--wh', Math.round(lw.height) + 'px');
-    sec.style.setProperty('--lb', Math.round($('.skx-lede').getBoundingClientRect().bottom - hr.top) + 'px');
   }
   var t0 = performance.now() + 250, titleIdle = false;
 
@@ -502,11 +494,6 @@
     d.addEventListener('pointerleave', function () { mx = my = -1e4; hideCur(); });
   }
 
-  /* ---------- 3D 장난감: 깊이(data-d)만큼 마우스 반대로 밀리고, 스크롤하면 떠오르며 돈다 ---------- */
-  var toys = $$('.toy').map(function (el) {
-    return { el: el, d: +el.getAttribute('data-d'), r: +el.getAttribute('data-r'), sec: el.closest('section'), hero: !!el.closest('.skx-hero'),
-      s: el.hasAttribute('data-s') ? +el.getAttribute('data-s') : .14, x: 0, y: 0 };
-  });
   var heroEl = $('#top');
 
   function frame(now) {
@@ -514,31 +501,18 @@
     vel = vel * .85 + (y - lastY) * .15; lastY = y;
     var heroR = heroEl.getBoundingClientRect(), heroOn = inView(heroR, 100);
 
-    // 제목: 처음엔 가는 점에서 굵은 점으로 한 글자씩 차오르고, 그 뒤엔 커서 근처 글자만 굵어진다
+    // 제목: 처음엔 가는 점에서 굵은 점으로 한 글자씩 차오르고, 그 뒤엔 커서 근처 글자만 점이 네모나진다
     if (heroOn && !reduce && (!titleIdle || moved)) {
       var tr = title.getBoundingClientRect(), allDone = true, sig = tr.height * .9;
       chars.forEach(function (c) {
         var k = clampN((now - t0 - c.i * 55) / 650, 0, 1); if (k < 1) allDone = false;
-        var base = 160 + 620 * ease(k), g = 0;
+        var base = 160 + 740 * ease(k), g = 0;
         if (fine && mx > 0) { var dx = mx - tr.left - c.cx, dy = my - tr.top - c.cy; g = Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig)); }
         var w = Math.round(base + (900 - base) * g * k), rd = Math.round(100 * (1 - g * k));
         if (Math.abs(w - c.w) > 3 || c.rd !== rd) { c.w = w; c.rd = rd; c.el.style.fontVariationSettings = '"wght" ' + w + ', "ROND" ' + rd; }
       });
       titleIdle = allDone; moved = false;
     }
-
-    // 장난감
-    if (!reduce) toys.forEach(function (t) {
-      var sr = t.sec.getBoundingClientRect();
-      if (!inView(sr, 200)) return;
-      var sc = t.hero ? y : -(sr.top - innerHeight * .3);
-      var px = fine && mx > 0 ? mx / innerWidth - .5 : 0, py = fine && my > 0 ? my / innerHeight - .5 : 0;
-      // 히어로 조각은 스크롤에 느리게 따라 내려온다(멀리 있는 느낌). 위로 빨리 빠지면 레터링을 지나치게 된다
-      var tx = -px * 46 * t.d, ty = -py * 30 * t.d + (t.hero ? sc * t.d * t.s : -sc * t.d * .1);
-      t.x += (tx - t.x) * .09; t.y += (ty - t.y) * .09;
-      var rot = t.r + sc * .045 * t.d * (t.r < 0 ? -1 : 1) + px * 10 * t.d;
-      t.el.style.transform = 'translate3d(' + t.x.toFixed(1) + 'px,' + t.y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
-    });
 
     // 통계 세기
     counters.forEach(function (c) {

@@ -29,11 +29,13 @@
     var w = W.worlds[k], nm = W.esc(shortName(w, k));
     /* 한 행 = 번호·이름·한 줄 설명(늘 보임) + 버튼(지금 행만). 딴짓개 설명은 케이스 제목 한 줄(훅 문장을 되풀이하지 않는다) */
     var d = k === 'dog' && w.case && w.case.headline ? w.case.headline : def(k);
+    /* v3.6 53-1: 히어로에 있던 훅 문장 + 마이크 끔 시계는 딴짓개 설명으로 옮겼다. 시계는 모니터 속 딴짓개 타이머를 받아 적는다(site-hero.js #hkClock) */
+    var dd = k === 'dog' ? '<span class="tl-hook">집중 시간이 되면 봇이 모두의 <span class="sc">마이크를 끕니다.</span><span class="hk-clock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v5M15 13.5A3 3 0 0 1 9 11V9M5.5 11a6.5 6.5 0 0 0 11 4.7M18.5 11a6.5 6.5 0 0 1-.4 2.2M12 17.5V21M3 3l18 18"/></svg><b id="hkClock">25:00</b></span></span>' : W.esc(d);
     return '<li class="tl-row" data-key="' + k + '"><div class="tl-stick">' +
       '<div class="tl-line"><span class="tl-no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
         '<h3 class="tl-name"><span class="tl-out">' + nm + '</span><span class="tl-lit" aria-hidden="true">' + nm + '</span></h3>' + (CHAR[k] || '') + '</div>' +
       '<div class="tl-mini" aria-hidden="true"></div>' +
-      '<div class="tl-foot"><div class="tl-fin"><p class="tl-def">' + W.esc(d) + '</p>' +
+      '<div class="tl-foot"><div class="tl-fin"><p class="tl-def">' + dd + '</p>' +
         '<div class="tl-acts"><div class="tl-acts-in"><button class="tl-try" type="button">써 보기 <span aria-hidden="true">↗</span></button><a class="tl-more" href="#case-' + k + '">자세히 ↓</a>' +
         (i === 0 ? '<span class="tl-cue" aria-hidden="true">스크롤하면 화면이 바뀝니다 <i>↓</i></span>' : '') + '</div></div></div></div></div>' +
       '</li>';

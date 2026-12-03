@@ -795,3 +795,11 @@ html.no-motion .dg-tapme,html.no-motion .dg-app-i,html.no-motion .dg-m.flash,htm
 @keyframes dgToastIn{from{opacity:0}}
 @media (max-width:760px){.world.w-dog>.toast{bottom:calc(52px + env(safe-area-inset-bottom));white-space:normal;width:max-content;font-size:13px;line-height:1.4;border-radius:16px}}
 html.no-motion .world.w-dog>.toast{animation:none}
+
+/* ================= v3.6 53-1: 케이스 제목 아래 훅 한 줄 + 마이크 꺼짐 시계 칩 (refs/53) =================
+   제목(.case-h) 바로 아래 둘째 위계. '마이크를 끕니다.'만 시그널 색, 칩은 잉크 바탕에 시그널 도트 숫자. 칩은 문장 끝과 한 덩어리로 줄바꿈 */
+#case-dog .dg-hook{margin:clamp(10px,1.4vh,16px) 0 clamp(18px,2.6vh,28px);font-family:var(--f-disp,inherit);font-weight:800;font-size:clamp(19px,1.55vw,26px);line-height:1.3;letter-spacing:-.035em;color:var(--ink);word-break:keep-all;text-wrap:balance}
+#case-dog .dg-hook em{font-style:normal;color:var(--signal)}
+#case-dog .dg-hook-clock{display:inline-flex;align-items:center;gap:.28em;margin-left:.3em;padding:.06em .42em .06em .32em;border-radius:.32em;background:var(--ink);color:var(--signal);font-family:var(--f-dot,ui-monospace,monospace);font-weight:900;font-variation-settings:"ROND" 30;letter-spacing:0;font-variant-numeric:tabular-nums;vertical-align:.08em;white-space:nowrap;line-height:1.15}
+#case-dog .dg-hook-clock svg{width:.78em;height:.78em;flex:0 0 auto}
+@media (max-width:767px){#case-dog .dg-hook{font-size:clamp(18px,5.2vw,22px)}}

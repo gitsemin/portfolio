@@ -193,7 +193,7 @@
       var down = null;
       cv.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
       cv.addEventListener('click', function (e) {
-        if (!bird || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || bird.hit(e)) return;
+        if (!bird || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || bird.hit(e) || bird.held() || bird.justDropped()) return;
         var r = cv.getBoundingClientRect(), m = Math.min(0.32, Math.max(0.12, 60 / bird.pos().w));
         bird.feed(Math.min(1 - m, Math.max(m, (e.clientX - r.left) / r.width))); emit('feed');
       });
@@ -214,7 +214,7 @@
       cv.addEventListener('pointerleave', function () { if (hov) hov.classList.remove('hov'); hov = null; });
       cv.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY }; });
       cv.addEventListener('click', function (e) {
-        if (!bird || !dn || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 6 || bird.hit(e)) return;
+        if (!bird || !dn || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 6 || bird.hit(e) || bird.held() || bird.justDropped()) return;   // 새를 놓은 뒤 따라오는 click은 빈 곳 누르기가 아니다(53-9)
         var u = under(e); if (u) { u.click(); return; }
         var r = cv.getBoundingClientRect(), p = bird.pos(), k = p.s, m = Math.min(p.w * 0.3, 60);
         var x = Math.max(m, Math.min(p.w - m, (e.clientX - r.left) / k));
@@ -296,7 +296,7 @@
       '<div class="jb-lab-stage jb-mac-desk" data-jb-live="lab"></div>' +
     '</div></div></div>' +
     '<div class="jb-swatch" aria-label="새의 색"><span style="--c:#3b322b">선 #3B322B</span><span style="--c:#f8f5ef">몸 #F8F5EF</span><span style="--c:#f5b273">부리·발 #F5B273</span></div>' +
-    '<figcaption><span>실제 위젯의 그림·동작 코드로 그린 새입니다. 새는 톡 누르거나 문질러 보세요</span></figcaption></figure>';
+    '<figcaption><span>실제 위젯의 그림·동작 코드로 그린 새입니다. 새를 집어 들어 옮기거나 던져 보고, 머리는 문질러 보세요. 빈 곳을 누르면 그리로 갑니다</span></figcaption></figure>';
 
   /* 동작 디렉션: 제비-비하인드.md 1-부록 '표정·모션'·'캐릭터' 원문(날짜는 기록 기준), 고친 기록은 1장 (b) */
   var DIRECT = [
@@ -402,8 +402,10 @@
     var fig = el.closest('.jb-mac'), win = fig.querySelector('.jb-macwin'), stageBox = fig.querySelector('.jb-mac-stage');
     /* 혼잣말은 끈다: 새가 바탕화면 물건 앞을 지나가므로 캔버스 말풍선이 카드·시계 글자를 덮게 된다(글 겹침 금지). 혼잣말 원문은 아래 '목소리' 칸에 있다 */
     var st = makeStage(T, el, { t: 0.18, facing: 1, chatter: false, blush: false, floorFrac: 0.2, clickMove: true,
-      label: '제비. 빈 곳을 누르면 그리로 걸어가거나 날아가고, 새를 톡 누르거나 문지를 수 있습니다',
+      label: '제비. 새를 끌어 옮기거나 던질 수 있고, 톡 누르거나 머리를 문지를 수 있습니다. 빈 곳을 누르면 그리로 걸어가거나 날아갑니다',
       scale: function (cv) { return Math.max(1, Math.min(2.4, cv.clientHeight / 180, cv.clientWidth / 300)); } });
+    /* 53-9: 새를 들고 있는 동안 창 기울기를 멈춘다(손 밑에서 창이 돌면 새가 커서에서 미끄러진다). 놓은 뒤 8초는 스스로 돌아다니지 않는다 */
+    st.on(function (n) { if (n === 'grab') fig.classList.add('jb-grab'); if (n === 'drop') fig.classList.remove('jb-grab'); if (n === 'grab' || n === 'land') userAt = Date.now(); });
 
     /* 바탕화면 물건 */
     var folderImg = h('img', { src: 'assets/jebi/folder-diary.svg', alt: '', width: 120, height: 96, decoding: 'async' });
@@ -455,7 +457,7 @@
     var memoWrap = h('div', { class: 'jb-memo-wrap' }, [slipTab, memo]);
 
     /* 안내: 새 옆에 붙어 다니는 말풍선(사이트 문장, 제비 말투 아님). 창을 한 번 누르면 사라진다 */
-    var hint = h('p', { class: 'jb-tip', 'aria-hidden': 'true' }, '빈 곳을 누르면 그리로 걸어가요');
+    var hint = h('p', { class: 'jb-tip', 'aria-hidden': 'true' }, '새를 집어 들어 옮겨 보세요');
     el.appendChild(folder); el.appendChild(clock); el.appendChild(memoWrap); el.appendChild(dock); el.appendChild(hint);
     el.addEventListener('pointerdown', function () { hint.classList.add('gone'); T.t(function () { hint.remove(); }, 500); }, { once: true });
     var tipRaf = 0;
@@ -551,7 +553,7 @@
       var raf = 0, ev = null;
       if (W.fine) {
         fig.addEventListener('pointermove', function (e) {
-          ev = e; if (raf) return;
+          ev = e; if (raf || fig.classList.contains('jb-grab')) return;
           raf = requestAnimationFrame(function () {
             raf = 0; var r = stageBox.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
             x = Math.max(-0.6, Math.min(0.6, x)); y = Math.max(-0.6, Math.min(0.6, y));
@@ -579,7 +581,8 @@
       whenBird(function (B) {
         var go = function () {
           if (!el.clientHeight) return setTimeout(go, 200);
-          homeBird = B.create(el, { scale: el.clientHeight / 120, t: 0.55, facing: -1, walk: false, rare: false, chatter: false, input: false });
+          /* 크기는 새 칸(.pv-bird) 높이로 잰다: 캔버스는 말풍선 자리만큼 위로 더 크다(53-6) */
+          homeBird = B.create(el, { scale: (el.parentNode.clientHeight || el.clientHeight) / 120, t: 0.55, facing: -1, walk: false, rare: false, chatter: false, input: false });
         };
         go();
       });
@@ -834,7 +837,7 @@
       d.area.appendChild(sky);
       /* 넓은 화면에서 새가 쉬는 자리는 디스코드 창 아래 바닥(왼쪽). 오른쪽 바닥에는 '날짜 바꿔 보기' 칩 줄이 있다 */
       var stage = makeStage(T, sky, { t: d.el.classList.contains('compact') ? 0.86 : 0.3, facing: 1, chatter: true, walk: true, scale: function () { return 1.3; } });
-      stage.on(function (n) { if (n === 'eat-end') act('eat-end'); if (n === 'poke' || n === 'pet-start') act(n); });
+      stage.on(function (n) { if (n === 'eat-end') act('eat-end'); if (n === 'poke' || n === 'pet-start') act(n); if (n === 'grab' || n === 'drop') d.area.classList.toggle('jb-grabbing', n === 'grab'); });
       offs.push(function () { stage.destroy(); });
       function placeBird() {
         var host = d.el.classList.contains('compact') ? perch : sky;
