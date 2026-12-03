@@ -7,7 +7,15 @@
 'use strict';
 (function () {
   /* ▼ 리더가 붙여 넣는 자리. 비어 있으면 자동 배치(site-hero.js placeToys) ▼ */
-  var SAVED = {};
+  var SAVED = {
+    "1920": {
+      "ring": { "x": -1.6066, "y": 0.5049, "s": 0.3737, "r": 0, "front": true, "hide": false },
+      "arch": { "x": 1.0422, "y": -0.0475, "s": 0.3, "r": 0, "front": false, "hide": false },
+      "steps": { "x": -0.015, "y": 0.6019, "s": 0.2767, "r": 0, "front": true, "hide": false },
+      "cyl": { "x": 1.4402, "y": 0.8364, "s": 0.2228, "r": 0, "front": true, "hide": false },
+      "dome": { "x": -1.082, "y": -0.21, "s": 0.2084, "r": 0, "front": false, "hide": false }
+    }
+  };
   /* ▲ ------------------------------------------------------------------ ▲ */
 
   var KEY = 'heroLayoutDraft', NAMES = { ring: '링', arch: '아치', steps: '계단', cyl: '원기둥', dome: '반구' };

@@ -25,9 +25,8 @@
       ' vec2 uv=gl_FragCoord.xy/R;vec2 q=uv;q.x*=R.x/R.y;',
       ' float t=T*.05;',
       ' vec2 w=vec2(fbm(q*1.6+t),fbm(q*1.6-t+3.1));',
-      ' vec2 mm=M;mm.x*=R.x/R.y;',
-      ' vec2 c1=mix(vec2(.62*R.x/R.y,.62-P*.5),mm+vec2(.12,.06),.45)+.14*vec2(sin(t*2.),cos(t*1.7));',   /* 주황 한 점: 커서를 느리게 따라온다 */
-      ' vec2 c2=mix(vec2(.95*R.x/R.y,.28-P*.4),mm+vec2(-.22,-.18),.3)+.16*vec2(cos(t*1.3),sin(t*2.2));',   /* 코발트 한 점: 더 느리게, 반대쪽 */
+      ' vec2 c1=vec2(.62*R.x/R.y,.62-P*.5)+.14*vec2(sin(t*2.),cos(t*1.7));',   /* 주황 한 점: 오른쪽에 머문다(커서를 따라가지 않는다) */
+      ' vec2 c2=vec2(.95*R.x/R.y,.28-P*.4)+.16*vec2(cos(t*1.3),sin(t*2.2));',   /* 코발트 한 점: 오른쪽 끝 */
       ' float b1=smoothstep(.55,0.,length(q+(w-.5)*.35-c1));',
       ' float b2=smoothstep(.6,0.,length(q+(w-.5)*.4-c2));',
       ' vec3 paper=vec3(.933,.925,.906);',

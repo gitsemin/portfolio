@@ -50,3 +50,9 @@ html:not(.duo-on) .tl-char.c-dog .say{left:auto;right:78%;border-radius:16px 16p
 /* 이름 오른쪽 끝이 줄어든 만큼(글자 폭 ≈ 2.45em) 명함도 왼쪽으로 따라가 '민'과 겹치는 정도를 v3.6과 같게 둔다 */
 @media (min-width:1024px){.bcard-stage{translate:calc(-12px - (min(24vw,380px) - min(20.5vw,324px)) * 2.45) 44px}}
 @media (min-width:900px) and (max-width:1023px){.bcard-stage{translate:calc((min(24vw,380px) - min(20.5vw,324px)) * -2.45) 32px}}
+
+/* v3.9: About 덩어리(이름·소개·명함)를 넓은 화면에서 가운데 쪽으로 함께 옮긴다. 배치는 그대로 */
+@media (min-width:1280px){.about-name,.about-row{translate:clamp(0px,(100vw - 1280px) * .25,140px) 0}}
+/* v3.9: 토크폴리오 케이스 제목 아래 설명 몇 줄(넓은 화면). 좁은 화면은 기존 case-def-m이 말한다 */
+.case-lede{margin:12px 0 0;max-width:27em;font-size:clamp(15px,1.1vw,17px);line-height:1.65;letter-spacing:-.01em;color:var(--ink-2)}
+@media (max-width:767px){.case-lede{display:none}}

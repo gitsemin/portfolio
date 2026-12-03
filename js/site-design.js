@@ -35,8 +35,7 @@
     { id: 'kite', main: im('kitelabs-palette', 1600, 900, 'Kite Labs 디자인 시스템: 최종 컬러 시트'), meta: '팀 프로젝트 · 디자인 시스템 설계 · 장표 공동 디자인 · 2026 2학기',
       line: 'Kite Labs의 디자인 시스템은 처음부터 끝까지 제가 짰습니다. 색과 그라데이션, 유리 질감, 로고를 놓는 법을 정하고, 색 조합은 여러 방향으로 시안을 잡아 비교한 뒤 인디고와 코퍼로 정했습니다.',
       note: '발표 장표는 이 디자인 시스템으로 팀원들과 함께 디자인했습니다.',
-      ds: [1, 4, 3, 2, 5, 6].map(function (n, k) { return im('kitelabs-dsv-' + n, 1600, 900, 'Kite Labs 디자인 시스템 색 조합 시안 ' + (k + 1)); })
-        .concat([im('kitelabs-ds-5', 1454, 1600, 'Kite Labs 포인트 컬러 카드 시안 12종')]),
+      kite: true,   /* v3.9: 색 조합 시안 판(dsv-1..6, ds-5)은 뺐다 */
       more: [['01', '표지'], ['05', 'AI와 사람의 역할 분담'], ['06', '의뢰부터 납품까지 아홉 단계'], ['08', '검수자 편집기'], ['11', '수익 구조'], ['15', '마무리']]
         .map(function (s) { return im('kitelabs-slide-' + s[0], 1600, 900, 'Kite Labs 발표 장표: ' + s[1]); }) },
     /* v3.6 53-11: 공모전 이미지는 페이체크 덱으로 교체. 진행 중 공모전이라 표지만 또렷하게, 나머지 두 장은 흐리게 구웠다 */
@@ -154,58 +153,39 @@
     st.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) { var u = cur; card(null); u.focus(); } });
     st.addEventListener('animationend', function (e) { if (e.animationName === 'dzAtk') e.target.closest('.dz-unit').classList.remove('atk'); });
   }
-  /* v3.7 58-2: 팬아트는 찢은 종이 콜라주. 가장자리를 손으로 찢은 듯한 다각형(씨앗 고정), 마스킹테이프, 스티커, 손글씨 이름과 낙서.
-     그림은 원본 비율 그대로(종이 안에서 자르지 않는다). 올리면 앞으로 나와 바로 선다 */
-  var tornSeed = 11;
-  function tr() { tornSeed = (tornSeed * 16807) % 2147483647; return (tornSeed - 1) / 2147483646; }
-  function torn() {
-    /* 네 변을 따라 걸으며 안쪽으로 0~1.8%씩 들쭉날쭉 */
-    var pts = [], n = 16, j = function () { return (tr() * 1.8).toFixed(2); };
-    for (var i = 0; i < n; i++) pts.push((i * 100 / n).toFixed(2) + '% ' + j() + '%');
-    for (i = 0; i < n; i++) pts.push((100 - j()) + '% ' + (i * 100 / n).toFixed(2) + '%');
-    for (i = 0; i < n; i++) pts.push((100 - i * 100 / n).toFixed(2) + '% ' + (100 - j()) + '%');
-    for (i = 0; i < n; i++) pts.push(j() + '% ' + (100 - i * 100 / n).toFixed(2) + '%');
-    return 'polygon(' + pts.join(',') + ')';
-  }
-  var FAN = [['아리', 't1', 's-star'], ['클로브', 't2', ''], ['그웬', 't3', 's-heart'], ['티모', 't2', 's-smile'], ['펭구', 't1', '']];
-  var STK = { 's-star': '<svg viewBox="0 0 40 40"><path d="M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.4 9.7 34.2l2.4-11.4L3.5 14.9l11.6-1.3z"/></svg>',
-    's-heart': '<svg viewBox="0 0 40 40"><path d="M20 35S4 25.5 4 14.5C4 9 8 5 13 5c3.2 0 5.6 1.7 7 4 1.4-2.3 3.8-4 7-4 5 0 9 4 9 9.5C36 25.5 20 35 20 35z"/></svg>',
-    's-smile': '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle cx="14" cy="16" r="2.4" class="k"/><circle cx="26" cy="16" r="2.4" class="k"/><path d="M12.5 23.5q7.5 7 15 0" class="l"/></svg>' };
+  /* v3.9: 팬아트는 v3.6의 흰 테두리 인화지 콜라주로 되돌렸다(찢은 종이·테이프·스티커는 뺐다) */
   function collage(w) {
     var all = [w.main].concat(w.more || []);
     return '<figure class="dz-work dz-col" id="dz-' + w.id + '"><div class="dz-collage">' + all.map(function (m, k) {
-      var f = FAN[k] || ['', 't1', ''];
-      return '<button class="dz-print p' + k + '" type="button" data-li="' + m.i + '" data-cursor="크게 보기" aria-label="' + esc(m.title) + ' 크게 보기">' +
-        '<span class="dz-paper" style="clip-path:' + torn() + '"><img src="' + m.thumb + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" decoding="async" draggable="false"></span>' +
-        '<i class="dz-tape ' + f[1] + '" aria-hidden="true"></i>' + (k % 2 ? '<i class="dz-tape ' + f[1] + ' b" aria-hidden="true"></i>' : '') +
-        (f[2] ? '<i class="dz-stk ' + f[2] + '" aria-hidden="true">' + STK[f[2]] + '</i>' : '') +
-        '<span class="dz-hand" aria-hidden="true">' + esc(f[0]) + '</span></button>';
-    }).join('') +
-      /* 낙서: 종이 사이 빈자리에 연필 별과 화살표 */
-      '<svg class="dz-doodle d1" viewBox="0 0 120 60" aria-hidden="true"><path d="M6 44c18-30 52-36 86-18"/><path d="M80 15l13 11-16 5"/></svg>' +
-      '<svg class="dz-doodle d2" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6l6 17 18 1-14 11 5 18-15-10-15 10 5-18L6 24l18-1z"/></svg>' +
-      '<svg class="dz-doodle d3" viewBox="0 0 90 40" aria-hidden="true"><path d="M4 26c8-14 14 10 22-2s14 10 22-2 14 10 22-2 10 6 16 2"/></svg>' +
-      '</div><figcaption class="dz-cap"><b>팬아트 일러스트</b><span class="dz-l">' + esc(w.line) + '</span>' + chips(w.meta) + '</figcaption></figure>';
+      return '<button class="dz-print p' + k + '" type="button" data-li="' + m.i + '" data-cursor="크게 보기" aria-label="' + esc(m.title) + ' 크게 보기"><img src="' + m.thumb + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" decoding="async" draggable="false"></button>';
+    }).join('') + '</div><figcaption class="dz-cap"><b>팬아트 일러스트</b><span class="dz-l">' + esc(w.line) + '</span>' + chips(w.meta) + '</figcaption></figure>';
   }
   /* v3.7 58-1: Kite Labs. 디자인 시스템은 크게(대표 + 시안 판), 같이 만든 장표는 작게 따로 */
   function btn(cls, m, src) {
     return '<button class="' + cls + '" type="button" data-li="' + m.i + '" data-cursor="크게 보기" aria-label="' + esc(m.title) + ' 크게 보기"><img src="' + (src || m.thumb) + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" loading="lazy" decoding="async"></button>';
   }
   function kite(w) {
-    var m = w.main, v = w.ds.slice(0, 6), pc = w.ds[6];
+    /* v3.9: 색 조합 시안 판은 뺐다. 같이 만든 장표는 오른쪽 글 아래에 */
+    var m = w.main;
     return '<figure class="dz-work dz-w dz-kite" id="dz-' + w.id + '" style="--ar:' + (m.w / m.h).toFixed(4) + '">' +
       '<p class="dz-k-lab"><span>디자인 시스템</span><em>처음부터 끝까지 직접 설계</em></p>' +
       '<button class="dz-img" type="button" data-li="' + m.i + '" data-cursor="크게 보기" aria-label="' + esc(m.title) + ' 크게 보기">' +
       '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="' + m.src + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" fetchpriority="low" decoding="async"></button>' +
-      '<div class="dz-k-ds">' + v.map(function (x) { return btn('dz-k-v', x); }).join('') + btn('dz-k-pc', pc) + '</div>' +
-      '<p class="dz-k-sub">색 조합 시안 여섯 가지와 포인트 컬러 카드 시안</p>' +
-      '<p class="dz-k-lab dz-k-lab2"><span>발표 장표</span><em>팀원들과 함께 디자인</em></p>' +
-      '<div class="dz-k-sl">' + w.more.map(function (x) { return btn('dz-th', x); }).join('') + '</div>' +
       '<figcaption class="dz-cap"><b>Kite Labs 디자인 시스템</b><span class="dz-l">' + esc(w.line) + '</span>' +
-      chips(w.meta) + '<span class="dz-n">' + esc(w.note) + '</span></figcaption></figure>';
+      chips(w.meta) + '<span class="dz-n">' + esc(w.note) + '</span>' +
+      '<span class="dz-k-lab dz-k-lab2"><span>발표 장표</span><em>팀원들과 함께 디자인</em></span>' +
+      '<span class="dz-k-sl">' + w.more.map(function (x) { return btn('dz-th', x); }).join('') + '</span></figcaption></figure>';
+  }
+  /* v3.9: 게임 화면 갤러리. 설명 없이 가로로 쭉(넘치면 옆으로 민다) */
+  function strip(ws) {
+    var all = [];
+    ws.forEach(function (w) { all.push(w.main); (w.more || []).forEach(function (x) { all.push(x); }); });
+    return '<div class="dz-strip" role="group" aria-label="게임 화면 ' + all.length + '장">' + all.map(function (m) {
+      return '<button class="dz-sh" type="button" data-li="' + m.i + '" data-cursor="크게 보기" aria-label="' + esc(m.title) + ' 크게 보기" style="--ar:' + (m.w / m.h).toFixed(4) + '"><img src="' + m.thumb + '" alt="' + esc(m.title) + '" width="' + m.w + '" height="' + m.h + '" loading="lazy" decoding="async" draggable="false"></button>';
+    }).join('') + '</div>';
   }
   function figure(w, size) {
-    if (w.ds) return kite(w);
+    if (w.kite) return kite(w);
     if (w.collage) return collage(w);
     var m = w.main, n = (w.more || []).length;
     return '<figure class="dz-work dz-' + size + '" id="dz-' + w.id + '" style="--ar:' + (m.w / m.h).toFixed(4) + '">' +
@@ -230,7 +210,7 @@
   /* v3.6 53-11: 게임 4, 일러스트와 그래픽 2 */
   h += '<p class="dz-band"><span>게임</span><i></i><em>4</em></p>';
   h += '<div class="dz-row dz-r3">' + figure(byId.btr, 'w') + '</div>';
-  h += '<div class="dz-row dz-r4">' + figure(byId.grow, 'l') + figure(byId.survival, 'l') + '</div>';
+  h += strip([byId.grow, byId.survival]);
   h += '<div class="dz-row dz-r3 dz-flip">' + figure(byId.ream, 'w') + '</div>';
   h += '<p class="dz-band"><span>일러스트</span><i></i><em>5</em></p>';
   h += '<div class="dz-row dz-r5">' + figure(byId.fanart, 'c') + '</div>';

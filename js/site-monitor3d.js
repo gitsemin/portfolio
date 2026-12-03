@@ -1,5 +1,5 @@
 /* v3.7 55-1·55-2·55-4: 히어로 ~ Tools 무대의 모니터 하나 = three.js로 그린 실물 모델(assets/monitor3d/studio-display.glb, CC0, 직접 만든 것).
-   - 모델 화면(16:9) 네 모서리를 매 프레임 화면 좌표로 투영하고, 살아 있는 DOM 화면(.face: 미리보기 + 재생 막대 + 누르기)을
+   - 모델 화면(약 4:3, 예전 CSS 모니터의 화면+재생 막대 비율) 네 모서리를 매 프레임 화면 좌표로 투영하고, 살아 있는 DOM 화면(.face: 미리보기 + 재생 막대 + 누르기)을
      그 사각형에 matrix3d(호모그래피)로 얹는다. 그래서 미리보기·재생 막대·'눌러서 써 보기'가 그대로 동작한다.
    - 캔버스는 #scene 안(예전 CSS 모니터와 같은 층)에 깔린다: 조각들의 앞/뒤 깊이, 무대 끝 물러남, 세계로 들어가는 줌이 그대로 따라온다.
    - 넓은 화면(duo): 히어로에서 Tools 무대로 내려가는 동안 모니터가 한 바퀴 돌며(뒷면 로고가 지나간다) 기울고 물러났다가 정면으로 앉는다.
@@ -20,7 +20,7 @@
   var cv = document.createElement('canvas'); cv.className = 'mon3d-gl'; cv.setAttribute('aria-hidden', 'true');
   if (!window.W) return;
   var api = W.mon3d = { ready: false, input: function () {}, wake: function () {} };
-  html.classList.add('mon3d');   /* 처음부터 새 자리(16:9)로 잡는다. 실패하면 걷는다 */
+  html.classList.add('mon3d');   /* 처음부터 새 자리로 잡는다. 실패하면 걷는다 */
 
   var BASE = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
   function fail(err) {
@@ -80,7 +80,7 @@
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function wrap(a) { a = ((a + 180) % 360 + 360) % 360 - 180; return a; }
 
-  var MW = .6235, MH = .3623, CY = .30, SW = .5977, SH = .3362, SZ = .0006, CAMD = 2000, DEG = Math.PI / 180;
+  var MW = .6235, MH = .4392, CY = .3386, SW = .5977, SH = .4132, SZ = .0006, CAMD = 2000, DEG = Math.PI / 180;
 
   function init(mods) {
     var T = mods[0], GLTFLoader = mods[1].GLTFLoader;

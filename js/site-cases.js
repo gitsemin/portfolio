@@ -34,6 +34,7 @@
     h += '<div class="case-fold wrap"><div class="cf-text">';
     h += '<p class="case-idx" aria-hidden="true"><b>' + ('0' + (W.order.indexOf(k) + 1)).slice(-2) + '</b> / ' + ('0' + W.order.length).slice(-2) + ' · 가까이</p>';
     h += '<h2 class="case-h" id="case-' + k + '-h">' + W.esc(title) + '</h2>';
+    if (c.lede) h += '<p class="case-lede">' + W.esc(c.lede) + '</p>';   /* 넓은 화면 제목 아래 설명 몇 줄(지금은 토크폴리오만) */
     /* v3.5 4: 위 검은 무대가 이미 한 줄 정의를 말했다. 넓은 화면의 케이스는 새 재료로 연다: 실제 숫자 + 무엇으로 어떻게 만들었나 */
     var figs = [];
     if (NUM[k]) figs.push([NUM[k][0], NUMLBL[k]]);

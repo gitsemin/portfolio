@@ -1,7 +1,7 @@
 studio-display.glb / studio-display.glb.js
 
 Original model made for this site: a 27-inch studio-style display (aluminium
-enclosure with large rounded corners, black glass front, 16:9 active area,
+enclosure with large rounded corners, black glass front, a near-4:3 active area,
 bent-sheet aluminium stand, the site owner's logo in polished aluminium on the
 back), built procedurally with three.js r170 and exported with GLTFExporter.
 No third-party mesh, texture or Apple asset is included. Released under
@@ -9,9 +9,9 @@ CC0 1.0 (public domain): https://creativecommons.org/publicdomain/zero/1.0/
 (The logo shape is the site owner's own mark, used here with permission.)
 
 Units: metres, +Y up, screen faces +Z, foot rests on y=0.
-Enclosure 0.6235 x 0.3623 x 0.030, corner radius 0.028, display centre y=0.30.
-Nodes: Body, Glass, Screen (0.5977 x 0.3362 plane, centre y=0.30, z=0.0006),
-Camera, Logo (back, y=0.412), Stand.
+Enclosure 0.6235 x 0.4392 x 0.030, corner radius 0.028, display centre y=0.3386.
+Nodes: Body, Glass, Screen (0.5977 x 0.4132 plane, centre y=0.3386, z=0.0006),
+Camera, Logo (back, y=0.4736), Stand.
 studio-display.glb.js holds the same bytes as base64 (window.MONITOR_GLB) so the
 page also works when opened over file://. Materials are re-tuned at runtime by
 js/site-monitor3d.js (satin aluminium in a soft-box studio environment).

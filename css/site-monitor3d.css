@@ -9,36 +9,22 @@ html.mon3d .rig{transform:none!important;transform-style:flat;top:calc(var(--mw)
 html.mon3d .monitor{transform-style:flat}
 html.mon3d .mon-back,html.mon3d .mon-side{display:none}
 html.mon3d .stand{transform:none}
-html.mon3d .bezel,html.mon3d .bezel:has(.screen-hit:hover),html.mon3d .bezel:has(.mon-tap:hover){aspect-ratio:6235/3623;padding:0;border-radius:calc(var(--mw) * .045);transform:none;transition:none}
+html.mon3d .bezel,html.mon3d .bezel:has(.screen-hit:hover),html.mon3d .bezel:has(.mon-tap:hover){aspect-ratio:6235/4392;padding:0;border-radius:calc(var(--mw) * .045);transform:none;transition:none}
 /* 모델이 뜨기 전(CDN을 받는 동안)엔 평평한 CSS 베젤·받침이 자리를 지킨다. 모델이 뜨면 상자만 남는다 */
 html.mon3d-on .bezel,html.mon3d-on .bezel:has(.screen-hit:hover),html.mon3d-on .bezel:has(.mon-tap:hover){background:none;box-shadow:none}
 html.mon3d-on .stand{visibility:hidden}
 html.mon3d .bezel:has(.screen-hit:focus-visible){box-shadow:none}
 
-/* 화면: 모델의 활성 영역(597.7 × 336.2 mm, 16:9) 자리. 베젤 상자 안 가운데 */
-html.mon3d .face{position:absolute;left:2.069%;right:2.069%;top:3.602%;bottom:3.602%;padding:0;border-radius:0;background:#000;box-shadow:none;transform-origin:0 0;backface-visibility:hidden;will-change:transform}
+/* 화면: 모델의 활성 영역(597.7 × 413.2 mm) 자리. 위는 16:10 미리보기, 아래 띠는 재생 막대(v3.6 CSS 모니터와 같은 배치) */
+html.mon3d .face{position:absolute;left:2.069%;right:2.069%;top:2.960%;bottom:2.960%;padding:0;border-radius:0;background:#000;box-shadow:none;transform-origin:0 0;backface-visibility:hidden;will-change:transform}
 html.mon3d .face:before{content:none}
-html.mon3d .screen{aspect-ratio:auto;height:100%;border-radius:0}
+html.mon3d .screen{border-radius:0}
 /* 포커스 고리는 유리 가장자리에 딱 붙인다(둥근 본체 밖으로 네모가 삐져나오지 않게) */
 html.mon3d .face:has(.screen-hit:focus-visible){outline:3px solid var(--signal);outline-offset:0}
 
-/* 재생 막대: 모델에는 턱이 없어 화면 맨 아래 작업 표시줄 위에 떠 있는 알약(영상 플레이어처럼). 미리보기 글은 가리지 않는다 */
-html.mon3d .player{left:50%;right:auto;bottom:max(4px,calc(var(--mw) * .007));height:auto;transform:translateX(-50%);padding:4px 12px 4px 4px;gap:10px;border-radius:999px;
-  background:rgba(14,14,16,.78);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 8px 24px -10px rgba(0,0,0,.7);transition:opacity .3s}
-html.mon3d .player{width:max-content;max-width:calc(100% - 16px);white-space:nowrap}
-html.mon3d .pl-cells button{width:clamp(22px,2.2vw,40px)}
-/* 알약이 화면 속 가짜 작업 표시줄 위에 앉으니, 그 줄의 앱 아이콘은 알약 뒤로 비죽 나오지 않게 감춘다(시계는 둔다) */
-html.mon3d #screen .pv-task i,html.mon3d #screen .home.nyang .pv-bar>i{visibility:hidden}
-/* 좁은 화면: 알약을 작업 표시줄 줄 높이 안으로 줄인다(위 디스코드 입력 줄을 덮지 않게) */
-@media (max-width:767px){
-  html.mon3d .player{bottom:3px;padding:1px 8px 1px 1px;gap:5px}
-  html.mon3d .pl-btn{height:14px;padding:0 5px;gap:4px;font-size:10px}
-  html.mon3d .pl-btn svg{width:8px;height:8px}
-  html.mon3d .pl-cells{gap:3px}
-  html.mon3d .pl-cells button{width:14px;height:14px}
-  html.mon3d .pl-cells button:before,html.mon3d .pl-cells b{top:5.5px;height:3px}
-  html.mon3d .pl-num{font-size:9.5px;min-width:0}
-}
+/* 아래 띠(화면 폭의 6.63%) = 재생 막대 자리 */
+html.mon3d .player{left:0;right:0;bottom:0;height:calc(var(--mw) * .0636)}
+html.mon3d .scr-ov{left:0;right:0;top:0;bottom:calc(var(--mw) * .0636);border-radius:0}
 
 /* 3D 캔버스: 장면 상자보다 넓게(돌고 움직일 자리) 깔린다. 크기·자리는 JS가 정한다. DOM 화면보다 아래 층 */
 .mon3d-gl{position:absolute;left:0;top:0;z-index:0;display:block;pointer-events:none;opacity:0;transition:opacity .5s}
@@ -49,3 +35,6 @@ html.mon3d .rig{z-index:1}
 html.mon3d .mon-tap{bottom:calc(100% - 2px)}
 html.mon3d .m3-back .mon-tap{opacity:0;pointer-events:none}
 @media (max-width:767px){html.mon3d .mon-tap{bottom:auto;top:calc(100% + 10px)}}
+
+/* 3D 모니터가 4:3에 가깝게 키가 커졌으니 받침 아래 캡션도 그만큼 내린다(넓은 화면) */
+@media (min-width:768px){html.mon3d .stage-cap{top:calc(var(--mw) * .76 + var(--mw) * .27 + 14px + var(--chin))}}
