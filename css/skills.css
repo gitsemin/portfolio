@@ -352,7 +352,7 @@ html.fine .sk-cur{display:block}
   /* 폰·태블릿: 알약 내비는 화면 아래에 떠 있다. 헤더의 backdrop-filter가 fixed 자식을 가두므로 헤더는 불투명 바탕으로 */
   .skh{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(238,236,231,.97)}
   .skh-nav{position:fixed;top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:61;transition:translate .35s var(--ease-out),opacity .25s}
-  .skh-nav.away{translate:0 calc(100% + 32px);opacity:0}
+  .skh-nav.away,.skh-nav.hold{translate:0 calc(100% + 32px);opacity:0;pointer-events:none}
   .say-grid{grid-template-columns:1fr}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -430,6 +430,8 @@ html.fine .sk-cur{display:block}
 }
 @media (max-width:600px){
   .fan{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:76px}
+  /* 아치: 리드와 카드 사이 빈자리에 통째로, 왼쪽 끝에 잘리지 않게 */
+  .t-arch{left:16px;top:calc(var(--lb,400px) + 6px);width:76px}
 }
 @media (prefers-reduced-motion:reduce){
   .sfc,.fcard,.skh-pill,[data-mag],.gc-in,.gc-f,.gc-b{transition:none}

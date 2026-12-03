@@ -85,7 +85,7 @@
       var gr = (rnd() * 2 - 1) * (5 + 9 * ed);   /* 살짝만 기운다: 가장자리 장일수록 조금 더(±14°) */
       if (toss && !reduce) { p.gx = gx; p.gy = gy; p.gr = gr; p.vx += gauss() * 18; p.vy -= 10 + rnd() * 12; p.vr += gauss() * 14; p.delay = k * 1.2; }
       else { p.x = gx; p.y = gy; p.r = gr; p.gx = p.gy = p.gr = null; }
-      p.hx = gx; p.hy = gy; p.tx = p.ty = 0;
+      p.hx = gx; p.hy = gy; p.hr = gr; p.tx = p.ty = 0;
     });
     zTop = P.length; unpick();
   }
@@ -132,6 +132,7 @@
           if (p.hx != null && !deck && p !== picked) {
             var hdx = p.hx - p.x, hdy = p.hy - p.y, hd = Math.hypot(hdx, hdy);
             if (hd > 60) { var hk = .0016 * (hd - 60) / hd; p.vx += hdx * hk; p.vy += hdy * hk; }   /* 제자리 '근처'(60px 안)까지만 */
+            if (p.hr != null) p.vr += (p.hr - p.r) * .03;   /* v3.5 11: 각도는 제 원래 기울기로 천천히 돌아온다(더미가 통째로 돌아간 채 남지 않게) */
           }
           p.vx *= .9; p.vy *= .9; p.vr *= .88;
         }
@@ -145,7 +146,7 @@
           p.tx = Math.max(-28, Math.min(28, (p.tx || 0) + p.tvx)); p.ty = Math.max(-28, Math.min(28, (p.ty || 0) + p.tvy));
           if (Math.abs(p.tx) + Math.abs(p.ty) + Math.abs(p.tvx) + Math.abs(p.tvy) < .03) { p.tx = p.ty = p.tvx = p.tvy = 0; } else busy = true;
           if (p.hx != null && Math.hypot(p.hx - p.x, p.hy - p.y) > 61 && spd > .02) busy = true;
-          if (p.hx == null && !(drag && drag.p === p) && spd < .05) { p.hx = p.x; p.hy = p.y; }   /* 던진 종이는 멈춘 자리가 새 제자리 */
+          if (p.hx == null && !(drag && drag.p === p) && spd < .05) { p.hx = p.x; p.hy = p.y; p.hr = p.r; }   /* 던진 종이는 멈춘 자리가 새 제자리 */
         }
         if (!deck) {
           var b = bounds(p);
@@ -223,7 +224,7 @@
       if (sp > 1.5) {
         /* 손바닥으로 쓸어 헤치는 느낌 (V33 4.3): 반경 300px, 가우시안 감쇠, 빠르게 휘저을수록 1.4배까지.
            한 프레임에 더하는 속도는 3px, 속도 상한 4px라 튕겨 나가지 않는다. 밀린 쪽으로 조금 돌고(±25° 안) */
-        var R = 320, sig = R * .45, n = P.length, cap = 4.5, k2 = Math.min(1, 14 / sp), boost = Math.min(1.4, 1 + sp / 60);
+        var R = 320, sig = R * .45, n = P.length, cap = 4.5, k2 = Math.min(1, 14 / sp), boost = Math.min(1.4, 1 + sp / 60), vms = sp / Math.max(8, pt.t - lastPt.t);
         P.forEach(function (p) {
           if (p === picked) return;
           var dx = p.x - pt.x, dy = p.y - pt.y, d = Math.hypot(dx, dy);
@@ -235,9 +236,12 @@
           var v = Math.hypot(p.vx, p.vy); if (v > 7) { p.vx *= 7 / v; p.vy *= 7 / v; }
           var tq = Math.max(-.08, Math.min(.08, (dx * mvy - dy * mvx) / (R * 8))) * 57.3 * f * wgt;
           p.vr += Math.max(-1.2, Math.min(1.2, tq));
-          /* 커서 속도(px/프레임)에 비례해 종이가 바람에 들린다 */
-          p.tvx = (p.tvx || 0) + Math.max(-6, Math.min(6, mvy * .35 * f * wgt)); p.tvy = (p.tvy || 0) + Math.max(-6, Math.min(6, -mvx * .35 * f * wgt));
-          if (p.r > 25 && p.vr > 0 || p.r < -25 && p.vr < 0) p.vr = 0;
+          /* v3.5 11: 커서 속도(px/ms)×40만큼 바람에 들린다(±28° 안). 그 뒤 기울기 스프링(감쇠 .92)이 두세 번 펄럭이며 가라앉힌다 */
+          var amp = Math.min(28, vms * 40 * f), ix = mvy / sp * amp, iy = -mvx / sp * amp;
+          if (Math.abs(ix) > Math.abs(p.tx || 0)) p.tx = ix;
+          if (Math.abs(iy) > Math.abs(p.ty || 0)) p.ty = iy;
+          var hr = p.hr != null ? p.hr : 0;   /* 휘젓기로 도는 건 제 각도에서 ±6°까지 */
+          if (p.r - hr > 6 && p.vr > 0 || p.r - hr < -6 && p.vr < 0) p.vr = 0;
         });
       }
     }

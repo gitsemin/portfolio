@@ -588,5 +588,15 @@
   .ny-peek .ny-peek-clip img,.ny-peek-say{transition:none}
 }
 
-/* V34 펀치: 390에서 체험 안내 칩(.coach-intro)이 하단 고양이 패널의 0분/0개/0번 통계 줄을 덮었다. 모바일에선 토스트와 같은 위쪽 자리로 올린다 */
-@media (max-width:767px){.world.w-nyang .coach-intro{top:72px;bottom:auto}.world.w-nyang .coach-intro.out{transform:translate(-50%,-10px)}}
+/* V35: 390에서 체험 안내 칩은 ×60 빨리 감기 칩 오른쪽 빈칸(작업 표시줄 위 → 세계 바 아래, Chrome 제목 표시줄 위)에 둔다.
+   통계 줄·Chrome 제목·빨리 감기 칩과 겹치지 않고, 3초 뒤 접힌다. STEP 2 팁은 팝업의 고양이 판정 말풍선을 덮지 않게 화면 아래(통계 줄 위치)로 내린다 */
+@media (max-width:767px){
+  .world.w-nyang .coach-intro{top:57px;bottom:auto;left:auto;right:12px;width:auto;max-width:calc(100vw - 177px);padding:7px 12px;font-size:12.5px;line-height:1.35;border-radius:12px;transform:none;
+    animation:nyCiIn .4s var(--ease-out),nyCiOut .4s ease-in 3s forwards}
+  .world.w-nyang .coach-intro.out{transform:translateY(-8px)}
+  .world.w-nyang.ny-s2 .coach-tip{left:8px;right:8px;top:auto;bottom:calc(42px + env(safe-area-inset-bottom));transform:none!important;width:auto;max-width:none}
+  .world.w-nyang.ny-s2 .coach-tip:after{display:none}
+}
+@keyframes nyCiIn{from{opacity:0;transform:translateY(-8px)}}
+@keyframes nyCiOut{to{opacity:0;transform:translateY(-8px);visibility:hidden}}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){.world.w-nyang .coach-intro{animation:nyCiOut 0s 3s forwards}}

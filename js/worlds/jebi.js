@@ -1054,6 +1054,33 @@
         if (!layer) return;
         var tip = layer.querySelector('.coach-tip'), st = (layer.querySelector('.coach-step') || {}).textContent || '';
         layer.classList.toggle('jb-tipoff', layer.getAttribute('data-off') === st);
+        /* 3·4단계(간식·노래 단추) 말풍선이 위로 뜨면 오늘 위젯의 할 일·디데이 목록을 덮는다.
+           넓은 화면은 위젯 오른쪽 빈 바탕에, 좁은 화면은 위젯 위(새 아래)에 띄운다 */
+        var s34 = /^STEP [34] /.test(st);
+        if (!s34 && tip.style.maxWidth) tip.style.maxWidth = '';
+        if (s34) {
+          var tr = tip.getBoundingClientRect();
+          if (!tr.width) return;
+          var p = panel.getBoundingClientRect(), b = acts.querySelector(st.charAt(5) === '3' ? '.jb-act-feed' : '.jb-act-dance').getBoundingClientRect();
+          var px, py, pl, tl;
+          if (p.right + 16 + 260 <= innerWidth - 8) {
+            if (tip.style.maxWidth) tip.style.maxWidth = '';
+            px = p.right + 16; py = Math.max(60, Math.min(p.bottom - tr.height, b.top + b.height / 2 - tr.height / 2));
+            pl = 'right'; tl = b.top + b.height / 2 - py;
+          } else {
+            /* 좁은 화면: 새 머리 위 말(캔버스에 그린다)과 글자가 겹치지 않게 폭을 줄여 새 반대쪽에 둔다 */
+            if (tip.style.maxWidth !== '210px') tip.style.maxWidth = '210px';
+            var bp = sky._jb && sky._jb(), cr = stage.cv.getBoundingClientRect();
+            var bx = bp ? cr.left + bp.pos().x * bp.pos().s : innerWidth;
+            px = bx > innerWidth / 2 ? Math.max(8, p.left) : Math.min(innerWidth - tr.width - 8, p.right - tr.width);
+            py = Math.max(48, p.top - tr.height - 12);
+            pl = 'top'; tl = b.left + b.width / 2 - px;
+          }
+          tip.setAttribute('data-place', pl);
+          tip.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px)';
+          tip.style.setProperty('--tail', Math.max(14, Math.min((pl === 'top' ? tr.width : tr.height) - 14, tl)) + 'px');
+          return;
+        }
         if (st.indexOf('STEP 1 ') !== 0) return;
         var t = tip.getBoundingClientRect(), calWin = d.area.querySelector('[data-win=cal]');
         if (!t.width || ![panel, dc.querySelector('.jb-sugg'), calWin].some(function (o) { return o && o.offsetWidth && hits(t, o.getBoundingClientRect()); })) return;
@@ -1084,7 +1111,7 @@
           { target: '[data-win=discord] .jb-in', text: '말로 쓴 일정이 캘린더에 들어가고 바탕화면 새가 반응합니다. 예시 문장을 누르거나 직접 써 보세요', placement: 'right', until: step1 },
           { target: '[data-win=cal] .is-latest', text: '말로 쓴 일정이 캘린더에 들어갔어요', placement: 'bottom',
             until: function (next) { var id = T.t(next, 2600), off = waitAdd(next); return function () { clearTimeout(id); off(); }; } },
-          { target: '.jb-home .jb-act-feed', text: '바탕화면 구석에는 제비가 삽니다. 간식을 던져 보세요', placement: 'top', until: waitAct('eat-end', 300) },
+          { target: '.jb-home .jb-act-feed', text: '바탕화면 구석에는 제비가 삽니다. 간식을 던져 보세요', placement: 'top', until: waitAct('eat-end', d.el.classList.contains('compact') ? 2600 : 300) },   // 좁은 화면은 4단계 말풍선이 새 위로 뜨므로 먹고 난 한마디가 끝난 뒤에 띄운다
           { target: '.jb-home .jb-act-dance', text: '노래를 틀면 박자에 맞춰 춤을 춥니다', placement: 'top', until: waitAct('dance', 2600) }
         ], { key: 'jebi', done: '새를 톡 누르거나 문질러 보세요. 날짜를 바꾸면 철 소품을 씁니다' });
       }, 600);

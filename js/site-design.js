@@ -24,9 +24,10 @@
       note: '메인 이미지의 캐스틱 라이팅과 스케일 이미지의 손은 AI의 도움을 받았습니다.' },
     { id: 'binjari', main: im('binjari-app-hero', 1600, 1080, '오늘의 빈자리'), meta: '팀 프로젝트 · CDO',
       line: '결제 전에는 호텔을 숨기는 당일 할인 예약 앱입니다. 딜 피드와 결제 뒤 호텔이 공개되는 화면을 나란히 놓았습니다.' },
-    { id: 'kite', main: im('kitelabs-ds-1', 1600, 900, 'Kite Labs 디자인 시스템'), meta: '팀 프로젝트 · 디자인 시스템 제작 · 2026 2학기',
-      line: '인디고와 코퍼로 정리한 브랜드 시트입니다. 이 디자인 시스템을 제가 만들었습니다.',
-      more: [im('kitelabs-ds-2', 1600, 900, 'Kite Labs 키 비주얼 장표'), im('kitelabs-ds-3', 1600, 900, 'Kite Labs 차트 장표'),
+    /* v3.5 12: 대표는 키 비주얼 장표. 브랜드 시트(ds-1)는 원본에 유리 렌즈 시연 원이 박혀 있어 표지에서 깨진 화면처럼 보여 더 보기로 */
+    { id: 'kite', main: im('kitelabs-ds-2', 1600, 900, 'Kite Labs 키 비주얼 장표'), meta: '팀 프로젝트 · 디자인 시스템 제작 · 2026 2학기',
+      line: '인디고와 코퍼로 정리한 디자인 시스템과 그것으로 만든 장표입니다. 이 디자인 시스템을 제가 만들었습니다.',
+      more: [im('kitelabs-ds-1', 1600, 900, 'Kite Labs 브랜드 시트'), im('kitelabs-ds-3', 1600, 900, 'Kite Labs 차트 장표'),
         im('kitelabs-ds-4', 1600, 900, 'Kite Labs 아웃라인 숫자 장표'), im('kitelabs-ds-5', 1454, 1600, 'Kite Labs 포인트 컬러 시안 12종')] },
     { id: 'twobank', main: im('twobank-deck-2', 1600, 900, '2BANK 발표 덱'), meta: '팀 프로젝트 · 발표 덱 디자인 참여',
       line: '',

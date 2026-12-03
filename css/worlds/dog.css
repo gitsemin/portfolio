@@ -788,3 +788,10 @@ html.no-motion .dg-tapme,html.no-motion .dg-app-i,html.no-motion .dg-m.flash,htm
 .vd.compact .dg-tapme{margin-top:6px;padding:4px 7px}
 @media (max-height:740px){.vd.compact .dg-lock span{display:none}.vd.compact .dg-lock{padding:2px 0 4px}}
 .world.w-dog.dg-s2 .vd.compact .dg-homebar i{opacity:0}
+
+/* V35 지적 1: 코치를 마친 뒤 뜨는 '채팅창에 잡담을…' 토스트가 위쪽(top:72px) 공용 자리에서 디스코드 창 제목 표시줄(1440)과
+   채널 머리줄(390)을 덮었다. 체험판 안내 칩(.coach-intro)과 같은 아래 가운데(작업 표시줄 위 16px)로 내리고, 위아래로 미끄러지지 않게 투명도만 바꾼다 */
+.world.w-dog>.toast{top:auto;bottom:calc(56px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);animation:dgToastIn .35s var(--ease-out)}
+@keyframes dgToastIn{from{opacity:0}}
+@media (max-width:760px){.world.w-dog>.toast{bottom:calc(52px + env(safe-area-inset-bottom));white-space:normal;width:max-content;font-size:13px;line-height:1.4;border-radius:16px}}
+html.no-motion .world.w-dog>.toast{animation:none}

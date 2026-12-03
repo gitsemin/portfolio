@@ -29,6 +29,24 @@
   /* 11 진행 막대 + 지금 섹션 이름 (스크롤하는 동안만 이름이 뜬다) */
   var NAMES = { stage: 'Intro', tools: 'Tools', about: 'About', cases: '', design: 'Design', founder: 'Founder', method: 'How I build', skills: 'Skills', index: 'Also built', finale: 'Finale', end: 'End' };
   var pillNow = $('pillNow'), nowTxt = '', movT = 0;
+  var pillHide = false;
+  function hasTxt(el) { return [].some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); }); }
+  function pillOver() {
+    if (!nav) return false;
+    if (!document.elementsFromPoint) return false;
+    var b = nav.getBoundingClientRect(), r = { left: b.left, width: b.width, top: nav.offsetTop, height: nav.offsetHeight };   /* 숨는 이동(translate)을 뺀 제자리 */
+    r.bottom = r.top + r.height;
+    var xs = [.04, .25, .5, .75, .96], ys = [r.top - 6, r.top + r.height / 2, r.bottom - 4];
+    for (var i = 0; i < xs.length; i++) for (var j = 0; j < ys.length; j++) {
+      var els = document.elementsFromPoint(r.left + r.width * xs[i], ys[j]);
+      for (var k = 0; k < els.length; k++) {
+        var el = els[k];
+        if (nav.contains(el) || el === html || el === document.body) continue;
+        if (el.matches('a, button, input, [role="button"], .fd-live') || hasTxt(el)) return true;
+      }
+    }
+    return false;
+  }
   function onScroll() {
     ticking = false;
     var y = window.scrollY || 0, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -37,7 +55,9 @@
     if (nav) nav.style.setProperty('--pp', pp.toFixed(4));
     var hide = y > 80 && y > lastY + 2;
     if (y < lastY - 2 || y <= 80) hide = false;
-    if (Math.abs(y - lastY) > 2) { hdr.classList.toggle('hide', hide); html.classList.toggle('pill-down', hide); lastY = y; }   /* 모바일 알약: 내려갈 때 숨고 올라오면 나타난다 (V34 B-19) */
+    if (Math.abs(y - lastY) > 2) { hdr.classList.toggle('hide', hide); pillHide = hide; lastY = y; }   /* 모바일 알약: 내려갈 때 숨고 올라오면 나타난다 (V34 B-19) */
+    /* v3.5 13·16: 모바일 아래 알약은 올라올 때도 그 자리에 단추·글자가 있으면 숨어 있는다(덮지 않는다) */
+    html.classList.toggle('pill-down', pillHide || (innerWidth < 768 && y > 80 && pillOver()));
     html.classList.toggle('scrolled', y > 8);
     /* 히어로(티커)를 지나야 모바일 아래 알약이 올라온다 */
     if (stageEl) html.classList.toggle('past-hero', stageEl.getBoundingClientRect().bottom < innerHeight * .5);

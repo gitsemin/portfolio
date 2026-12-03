@@ -30,6 +30,8 @@
   html.duo-on .duo-grid .scene{grid-column:8/-1}
 }
 @media (min-width:900px) and (max-height:760px){
+  /* v3.5 2: 낮은 화면(1280×720)은 모니터를 조금 줄여 위에 원기둥·아치, 왼쪽 아래에 큰 링이 설 자리를 만든다 */
+  html.duo-on .duo{--mw:min(800px,calc(var(--cw) * 5 / 12 - 30px),calc((100svh - 72px - 92px - 220px) * 1.2))}
   .hero-hook{margin-top:30px}
   .hero .lead-wrap{margin-top:12px}
   .hero-lead{font-size:16px;line-height:1.55}
@@ -314,7 +316,7 @@ html.duo-on .tools .tl-head>.tl-en{max-width:none}
   html.duo-on .tools.dark{padding-bottom:0}
   html.duo-on .tools .tl-head{padding-bottom:0;margin-bottom:0}
   html.duo-on .tl-pin{display:block;position:relative;height:calc(var(--sv) + var(--sv) * .72 * 4);--sv:min(max(100svh,640px),1200px)}
-  html.duo-on .tl-stage{position:sticky;top:0;height:var(--sv);display:flex;flex-direction:column;max-width:var(--maxw);margin:0 auto;padding:calc(var(--hdr) + 24px) var(--margin) 28px;box-sizing:border-box}
+  html.duo-on .tl-stage{position:sticky;top:0;height:var(--sv);display:flex;flex-direction:column;max-width:var(--maxw);margin:0 auto;padding:calc(var(--hdr) + 8px) var(--margin) 28px;box-sizing:border-box}
   html.duo-on .tl-rows{position:relative;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0;margin:0;padding:0 0 0 34px;max-width:none;
     width:calc((100% - var(--gutter) * 11) * 5 / 12 + var(--gutter) * 4)}
   /* 레일: 네 눈금, 지금 행까지 주황으로 차오른다 */
@@ -356,7 +358,8 @@ html.duo-on .tools .tl-head>.tl-en{max-width:none}
   html.duo-on .tl-row.on .tl-char{transform:none}
   html.duo-on .tl-ghost{display:none!important}
   /* 워터마크: 칸 오른쪽 아래 기준선에 붙은 큰 이름 + 작은 01 / 04. 버튼·캡션과 다른 줄(무대 맨 아래 띠) */
-  html.duo-on .tl-wm{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto;width:calc((100% - var(--gutter) * 11) * 5 / 12 + var(--gutter) * 4);margin-top:14px;pointer-events:none;line-height:1}
+  html.duo-on .tl-wm{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto;width:calc((100% - var(--gutter) * 11) * 5 / 12 + var(--gutter) * 4);order:-1;margin:0 0 10px;pointer-events:none;line-height:1}
+  /* v3.5 7: 번호·유령 제목을 무대 위쪽으로 올려 왼쪽 위 빈 검정을 채운다 */
   html.duo-on .tl-wm-n{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--d-mute);margin-bottom:6px}
   html.duo-on .tl-wm-n b{color:var(--signal);font-weight:700}
   html.duo-on .tl-wm-t{font-family:var(--f-disp);font-weight:900;letter-spacing:-.05em;white-space:nowrap;color:rgba(238,236,231,.075);
@@ -378,7 +381,7 @@ html.duo-on .tools .tl-head>.tl-en{max-width:none}
 .stand .stand-cast{left:0;right:12%;bottom:0;height:8%;background:radial-gradient(closest-side,rgba(20,16,12,.55),rgba(20,16,12,0));filter:blur(5px)}
 
 /* ---------- 7 피날레 문장: 스포트라이트 없이도 읽힌다. 외곽선 밝게, 자간 덜 조이고, 줄 간격 ---------- */
-.fin-h,.fin-h .fin-t{letter-spacing:-.01em;line-height:1.14}
+.fin-h,.fin-h .fin-t{letter-spacing:.02em;line-height:1.14}   /* v3.5 17: 3px 외곽선끼리 닿지 않게 자간 +.02em */
 .fin-out .fin-l,.fin-out .fin-l2{-webkit-text-stroke-color:rgba(238,236,231,.55)}
 @media (max-width:767px){.fin-h,.fin-h .fin-t{line-height:1.2}}
 /* 커서 빛이 없는 환경(터치·모션 줄이기)에서는 채운 글자를 그대로 */
@@ -396,9 +399,6 @@ html.duo-on .tools .tl-head>.tl-en{max-width:none}
 .skf4 .skc{top:30px;aspect-ratio:auto;height:var(--ch4)}
 .skf4 .skf-back{left:4%;right:4%;top:64px;bottom:0;border-radius:22px}
 .skf4 .skf-back:before{content:none}
-.skf-tab{position:absolute;left:24px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 8px 0 16px;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(12,12,13,.08);
-  font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--ink-2)}
-.skf-tab b{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12px;letter-spacing:0}
 .skf4 .skf-front{left:1%;right:1%;bottom:0;height:calc(var(--ch4) * .28 + 26px);border-radius:18px;transform:translateY(calc(10px * var(--hv)))}
 .skf4 .skf-go{bottom:50%;transform:translateY(50%)}
 .skf:hover .skf-go,.skf:focus-visible .skf-go{transform:translateY(50%) rotate(45deg)}
@@ -415,7 +415,7 @@ html.duo-on .tools .tl-head>.tl-en{max-width:none}
   .skf.skf4{height:auto;width:100vw;max-width:100vw;margin:0 calc(var(--margin) * -1)}
   .skf4 .skf-cards{width:100%;box-sizing:border-box}
   .skf4 .skf-back{display:none}
-  .skf4 .skf-cards{position:relative;inset:auto;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px var(--margin) 74px;scroll-padding:0 var(--margin);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .skf4 .skf-cards{position:relative;inset:auto;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px calc(var(--margin) + 10px) 74px;scroll-padding:0 calc(var(--margin) + 10px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .skf4 .skf-cards::-webkit-scrollbar{display:none}
   .skf4 .skc,.skc:first-child,.skc:last-child{display:flex;position:relative;left:auto;top:auto;flex:0 0 min(64vw,240px);height:auto;aspect-ratio:200/236;scroll-snap-align:start;transform:rotate(calc(var(--a) * .12));padding:14px 16px}
   .skf4 .skc .skc-nm,.skf4 .skc-l .skc-nm,.skf4 .skc-r .skc-nm,.skf4 .skc-r:last-child .skc-nm{font-size:22px;max-width:none;text-align:left;align-self:flex-start}
@@ -473,7 +473,7 @@ html.duo-on .tools .tl-head>.tl-en{max-width:none}
 .pill-now{background:var(--ink);color:var(--paper);box-shadow:0 0 0 1px var(--paper),0 6px 16px -6px rgba(0,0,0,.4)}
 .pill.inv .pill-now{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 6px 16px -6px rgba(0,0,0,.6)}
 .pill:not(.moving) .pill-now,.pill-now:empty{opacity:0!important}
-@media (max-width:767px){.pill-bar{top:-7px;bottom:auto;left:24px;right:24px}.pill-now{top:auto;bottom:calc(100% + 12px);right:10px}}
+@media (max-width:767px){.pill-bar{top:auto;bottom:3px;left:22px;right:22px;height:2px}.pill-now{top:auto;bottom:calc(100% + 12px);right:10px}}
 @media (prefers-reduced-motion:reduce){.pill-now{transition:none}}
 /* 11 디자인 큰 글자 쓸림 */
 #design .rv-wait{clip-path:inset(-10% 100% -10% 0)}
@@ -530,15 +530,13 @@ html.tl-live .mon-tap,html.entering .mon-tap,html.in-world .mon-tap{opacity:0;po
 /* ============================================================
    v3.5 셸 (V35 리뷰 1~14). 위 규칙보다 뒤에서 덮는다
    ============================================================ */
-/* 1 고정 모니터·받침은 티커보다 앞(티커는 모니터 몸 뒤로 지나간다). 받침 자르기는 site-hero.js */
-html.duo-on .stage-pin .hero-foot{z-index:4}
-html.duo-on .duo-grid .stand{transition:clip-path .35s var(--ease-out)}
+/* 1 (v3.5 3) 티커 띠는 오브제 위: 아래 조각(링·계단)이 띠 뒤로 먹힌다. 모니터는 띠와 아예 겹치지 않게 site-hero.js(monOff)가 옮긴다 */
+html.duo-on .stage-pin .hero-foot{z-index:8}
 /* 바코드는 첫 화면에만: 스크롤하면 모니터 턱·목과 겹치지 않게 빠진다 */
 .barcode{transition:opacity .3s,translate .3s}
 html.scrolled .barcode{opacity:0;translate:0 8px;pointer-events:none}
 /* 히어로 캡션은 히어로를 떠나면 쉰다(티커 글자와 겹치지 않게). TOOLS 무대에서 다시 */
-html.duo-on.scrolled:not(.tl-live) .duo-grid .stage-cap{opacity:0;transition:opacity .25s}
-@media (prefers-reduced-motion:reduce){html.duo-on .duo-grid .stand{transition:none}}
+html.duo-on.scrolled:not(.tl-live) .duo-grid .stage-cap,html.duo-on.scrolled.mon-up .duo-grid .stage-cap{opacity:0;transition:opacity .25s}   /* mon-up: 모니터가 히어로와 함께 올라가는 중(종이 위) */
 /* 9 앵커 점프 중에는 본문이 클릭을 받지 않는다 */
 html.is-jumping main,html.is-jumping footer{pointer-events:none}
 
@@ -618,7 +616,34 @@ html.scrolled .dt-ov{opacity:0!important;pointer-events:none}
   .skl-obj{padding-inline:clamp(16px,3vw,48px);box-sizing:border-box}
   .skf.skf4{--st:calc(var(--cw4) * .8)}
 }
-@media (min-width:900px){.skf4 .skc-l .skc-nm,.skf4 .skc-r .skc-nm,.skf4 .skc-r:last-child .skc-nm{font-size:19px;max-width:calc(var(--st) - 14px)}.skf4 .skc-l .skc-one,.skf4 .skc-r .skc-one{max-width:calc(var(--st) - 14px)}}
+/* v3.5 15: 카드 이름은 다섯 장 모두 28px/800. 부채로 벌어진 위쪽은 옆 카드에 덜 가려 이름 칸을 간격(--st)보다 조금 넓게, 넘치면 음절 단위로 줄을 바꾼다 */
+@media (min-width:900px){.skf4 .skc .skc-nm,.skf4 .skc-l .skc-nm,.skf4 .skc-r .skc-nm,.skf4 .skc-r:last-child .skc-nm{font-size:28px;font-weight:800;letter-spacing:-.045em;line-height:1.02;word-break:normal;overflow-wrap:anywhere}.skf4 .skc-l .skc-nm,.skf4 .skc-r .skc-nm{max-width:calc(var(--st) + 8px)}.skf.skf4{--st:calc(var(--cw4) * .86)}.skf4 .skc-l .skc-one,.skf4 .skc-r .skc-one{max-width:calc(var(--st) - 14px)}}
 .cu-figs dd{font-family:var(--f-disp);font-variation-settings:normal;font-weight:900;letter-spacing:-.045em;font-size:clamp(34px,3.3vw,56px)}
 .cu-figs{gap:10px 28px}
 @media (max-width:767px){.pill .pill-now{display:none}}   /* 3 모바일: 칩이 본문 위에 뜨지 않게 */
+/* v3.5 9·10: 좁은 화면의 About 반구는 이름 위 오른쪽에 작게 앉는다(글자와 겹치지 않게) */
+@media (max-width:600px){.ab-dome{width:52px;right:var(--margin);top:-58px}}
+/* v3.5 15: 스킬 수 칩은 'wrote.' 바로 뒤에 붙는다(도트 글꼴의 넓은 공백 없이) */
+.skl-count{margin-left:.3em}
+/* v3.5 16 홈 스킬 폴더: 카드를 키 크게 세워 앞판이 카드의 빈 아랫부분만 덮는다(files 줄까지 다 보임).
+   앞판은 빈 판이 아니라 폴더 겉면 라벨: ~/.claude/skills / 큰 스킬 수 / 한 줄 + 파일·줄 수 */
+@media (min-width:768px){
+  .skf.skf4{--fh:clamp(96px,calc(var(--cw4) * .62),116px);--ch4:calc(var(--cw4) * 1.34 + var(--fh));height:calc(var(--ch4) + 30px + var(--fh) * .5)}
+  .skf4 .skf-front{height:var(--fh)}
+}
+.skf4 .skf-front{display:flex;align-items:center;padding:0 calc(var(--fh) * .3 + 64px) 0 clamp(20px,2.6%,30px);box-sizing:border-box}
+.skf-lbl{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--ink)}
+.skf-path{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mute)}
+.skf-sum{display:flex;align-items:center;gap:0;min-width:0}
+.skf-n{font-size:clamp(40px,3.4vw,52px);font-weight:850;letter-spacing:-.05em;line-height:.9}
+.skf-u{align-self:flex-end;margin:0 18px 0 6px;padding-bottom:3px;font-family:var(--f-mono);font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
+.skf-txt{display:flex;flex-direction:column;gap:3px;min-width:0;padding-left:18px;border-left:1px solid rgba(12,12,13,.14)}
+.skf-one{font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.skf-meta{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.02em;color:var(--mute);white-space:nowrap}
+@media (max-width:767px){
+  .skf4 .skf-front{padding:0 64px 0 18px}
+  .skf-lbl{flex-direction:row;align-items:baseline;gap:12px}
+  .skf-n{font-size:30px}
+  .skf-u{margin-right:0;padding-bottom:1px;font-size:12px}
+  .skf-txt{display:none}
+}

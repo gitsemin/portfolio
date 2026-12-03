@@ -1059,10 +1059,10 @@
           { target: '[data-tab=shorts]', text: '공부와 상관없는 쇼츠 탭을 눌러 보세요. 2초쯤 지나면 고양이가 화면을 봅니다', placement: 'bottom',
             until: function (next) { if (pop) { setTimeout(next, 0); return; } hooks.caught = next; return function () { hooks.caught = null; }; } },
           { target: '[data-win=catch] .fg-field', text: 'Claude가 딴짓으로 판정했어요. 일이라면 한 줄 설명을 써서 보내 보세요. 예시를 눌러도 됩니다', placement: 'left',
-            until: function (next) { hooks.submit = next; return function () { hooks.submit = null; }; } },
+            until: function (next) { var wd = root.closest('.world'); if (wd) wd.classList.add('ny-s2'); hooks.submit = next; return function () { hooks.submit = null; if (wd) wd.classList.remove('ny-s2'); }; } },  // v3.5: 390에서 팁을 아래로 (nyang.css .ny-s2)
           { target: '.ny-mode', text: '엄격으로 바꾸면 판정하는 순간 바로 탭을 닫아요', placement: 'bottom',  // v3.4: 'left'면 열린 팝업의 말풍선을 가린다
             until: function (next) { hooks.mode = next; return function () { hooks.mode = null; }; } }
-        ], { key: 'nyang', intro: '체험판 · 딴짓 탭을 열면 작업표시줄 위 고양이가 화면을 보고 말을 겁니다', done: '이제 탭을 마음대로 열어 보세요. 고양이를 눌러도 됩니다' });
+        ], { key: 'nyang', intro: innerWidth < 768 ? '체험판 · 딴짓 탭을 열면 고양이가 말을 겁니다' : '체험판 · 딴짓 탭을 열면 작업표시줄 위 고양이가 화면을 보고 말을 겁니다', done: '이제 탭을 마음대로 열어 보세요. 고양이를 눌러도 됩니다' });
       }, 600);
 
       return function () {

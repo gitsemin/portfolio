@@ -114,26 +114,11 @@
     el.innerHTML = W.esc(txt).replace('마이크를', '<span class="sc">마이크를</span>').replace('끕니다', '<span class="sc">끕니다</span>');
   }
   if (hkEls.length) {
-    var hook = $('heroHook'), HKS = hkEls.map(function (e) { return e.textContent; });
-    if (reduce) { hkEls.forEach(function (e, n) { hkFinal(e, HKS[n]); }); }
-    else {
-      var POOL = '가나다라마바사아자차카타파하집중시간봇마이크끕뽀모도로', hk0 = performance.now() + 250;
-      hook.setAttribute('aria-label', HKS.join(' '));
-      (function scr(now) {
-        var t = now - hk0, done = true, k = 0;
-        hkEls.forEach(function (el, n) {
-          var src = HKS[n], out = '';
-          for (var i = 0; i < src.length; i++, k++) {
-            var c = src[i], at = k * 34 + 260;                    /* 글자마다 34ms씩 늦게 자리 잡는다 */
-            if (/[\s,.]/.test(c) || t >= at) out += c;
-            else { done = false; out += t < 0 ? ' ' : POOL[(Math.random() * POOL.length) | 0]; }
-          }
-          el.textContent = out;
-        });
-        if (done) { hook.removeAttribute('aria-label'); hkEls.forEach(function (e, n) { hkFinal(e, HKS[n]); }); return; }
-        requestAnimationFrame(scr);
-      })(performance.now());
-    }
+    /* v3.5 4: 첫 프레임부터 진짜 글자와 주황. 가짜 낱말을 만들던 뒤섞기는 없앴다. '마이크를'·'끕니다'만 0.4초 안에 왼쪽에서 오른쪽으로 쓸려 나타난다 */
+    hkEls.forEach(function (e) { hkFinal(e, e.textContent); });
+    if (!reduce) [].forEach.call(document.querySelectorAll('#heroHook .sc'), function (s, n) {
+      if (s.animate) s.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 220, delay: n * 180, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+    });
   }
   /* 훅의 시계 = 모니터 속 딴짓개 미리보기의 타이머(BRIEF 34). 따로 돌리지 않고 그 숫자를 그대로 받아 적는다.
      미리보기가 딴짓개 첫 장면(마이크 끔 → 타이머)이 아닐 때는 마지막 값에 멈춰 둔다 */
@@ -276,15 +261,14 @@
     /* 제목: 스크롤 0→600px 동안 두 줄이 서로 반대로 ±6vw 미끄러진다 (V34 A-33) */
     var pl = Math.max(0, Math.min(1, y / 600));
     var l0 = -6 * vw * pl, l1 = 6 * vw * pl;
-    /* v3.5 2: 줄 윗변이 알약 아래 8px에 닿기 전에 사라진다(알약 밑으로 미끄러져 들어가지 않게) */
+    /* v3.5 1: 두 줄이 함께 250→520px에서 사라진다(갈라짐이 60px 넘게 보인 뒤). 헤더·알약이 보일 때(위로 스크롤)만 그 밑으로 들어가는 줄을 먼저 지운다 */
+    var fadeAll = 1 - sstep(250, 520, y), hdrOn = y > 0 && hdrEl && !hdrEl.classList.contains('hide');
     for (var li = 0; li < lines.length; li++) {
-      var lop = Math.max(0, Math.min(1, ((lnTop[li] || 0) - y - pillB) / 70)) * (1 - .8 * pl);
+      var lop = hdrOn ? Math.min(fadeAll, Math.max(0, Math.min(1, ((lnTop[li] || 0) - y - pillB) / 30))) : fadeAll;
       lines[li].style.transform = pl ? 'translate3d(' + (li ? l1 : l0).toFixed(1) + 'px,0,0)' : '';
       lines[li].style.opacity = pl ? lop.toFixed(3) : '';
       lines[li].style.visibility = pl && lop < .01 ? 'hidden' : '';
     }
-    /* v3.5 1: 고정 모니터의 받침은 티커 윗변 아래로 그리지 않는다. 티커가 받침 위를 다 지나가면(모니터 몸 뒤로) 받침이 다시 내려온다 */
-    standClip(y);
 
     /* 키네틱 굵기: 커서 바로 아래 글자가 900으로 부풀고, 제목을 떠나면 820으로 돌아간다 */
     if (kin && chars.length) {
@@ -322,8 +306,10 @@
       var sx = 0, sy = 0, sc = 1, extra = 0;
       t.rv *= Math.pow(.25, dt);                                   /* 회전 관성 감쇠 */
       /* 스크롤: 깊이(data-depth)마다 다른 속도로 위로 빠진다(앞 오브제일수록 빠르게), 옆으로는 살짝 퍼진다 (V34 A-33) */
-      var spx = (t.dx || 0) * 6 * vw * p, spy = -Math.min(y, stageH) * t.d * .75;
-      if (t.k === 'ring') { t.rot += (20 + t.rv + Math.abs(vel) * .6) * dt; sx = spx; sy = spy; sc = 1 + .15 * p; }
+      /* v3.5 1: 흐려지지 않는다. 아래 조각(링·계단)은 페이지보다 느리게 올라가 티커 띠 뒤로 먹히고, 위 조각(원기둥·아치·반구)은 더 빨리 위로 날아 나간다. 모바일은 페이지와 같이 움직인다 */
+      var yy = small ? 0 : Math.min(y, stageH), low = t.k === 'ring' || t.k === 'steps';
+      var spx = t.k === 'dome' ? yy * .3 : 0, spy = low ? yy * .35 : -yy * t.d * .9;
+      if (t.k === 'ring') { t.rot += (20 + t.rv + Math.abs(vel) * .6) * dt; sx = spx; sy = spy; }
       else if (t.k === 'steps') {
         /* 계단은 커서 쪽으로 살짝(±8°) 돈다 */
         var er = t.el.getBoundingClientRect(), want = mx < -9000 ? 0 : Math.max(-8, Math.min(8, (mx - (er.left + er.width / 2)) / 40));
@@ -334,10 +320,6 @@
       else if (t.k === 'dome') {
         t.rot = Math.sin(tt * .5) * 6 + t.rv * .05 + 180 * p; sx = spx; sy = spy;
       }
-    var fo = p > .35 ? Math.max(0, 1 - (p - .35) / .4) : 1;   /* 퍼지며 사라진다: 다음 무대 글자 위에 남지 않게 */
-      /* v3.5 2: 고정 모니터(넓은 화면) 위로 지나가며 알약·'눌러서 써 보기'를 덮지 않게, 첫 200px 안에 사라진다 */
-      if (duoOn) fo = Math.min(fo, 1 - sstep(0, t.d > .7 ? 160 : 220, y));
-      if (t.fo !== fo) { t.fo = fo; t.inn.style.opacity = fo < 1 ? fo.toFixed(3) : ''; t.el.style.setProperty('--fo', fo.toFixed(3)); }
       t.el.style.transform = 'translate3d(' + (t.px + t.ox + sx).toFixed(1) + 'px,' + (t.py + t.oy + sy + fl).toFixed(1) + 'px,0) rotate(' + t.rot.toFixed(2) + 'deg)' + (sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : '');
     }
 
@@ -362,7 +344,7 @@
     var D = document, bez = $('bezel'), stand = D.querySelector('#scene .stand'), cap = D.querySelector('#stageCap .cap-line > span');
     if (!bez) return;
     var duo = html.classList.contains('duo-on'), stick = duo ? D.querySelector('.duo-stick') : null;
-    var oy = duo && stick ? stick.getBoundingClientRect().top : tr.top;   /* 고정 모니터는 맨 위(스크롤 0) 기준으로 */
+    var oy = duo && stick ? stick.getBoundingClientRect().top + (mon.cur - mon.sh) : tr.top;   /* 고정 모니터는 맨 위(스크롤 0) 기준으로 */
     function rel(r, y0) { return { l: r.left - tr.left, t: r.top - y0, r: r.right - tr.left, b: r.bottom - y0 }; }
     var m = rel(bez.getBoundingClientRect(), oy), st = stand ? rel(stand.getBoundingClientRect(), oy) : m;
     var lx = lines.map(function (l) { var x = l.style.transform; l.style.transform = ''; return x; });
@@ -400,16 +382,21 @@
       var b = e.getBoundingClientRect(); if (b.width && b.height) scrTxt.push(rel(b, oy));
     });
     var dotEl = h1.querySelector('.dot'), dot = dotEl ? rel(dotEl.getBoundingClientRect(), tr.top) : null;
-    var tight = Wv <= 1366, hdrTop = hdrH + 16;
-    var ringS = tight ? Math.min(Math.max(220, .22 * Wv), 300) : Math.min(Math.max(300, .28 * Wv), 460, (floorL - ceil) * .92);
+    var hdrTop = hdrH + 16;
+    /* v3.5 2: 1280·1366도 1440과 같은 자리 표. 링은 clamp(300px, 28vw, 460px) */
+    var ringS = Math.min(Math.max(300, .28 * Wv), 460, (floorL - ceil) * .92);
     var domeAt = function (S, ar) { return dot ? [dot.r + S * .62, dot.b - S * ar * .45] : [Math.min(Wv - tr.left - S * .62, m.r + S * .2), m.t - S * ar * .15]; };
+    var ctaEl = hero.querySelector('.hero-cta'), ctaB = ctaEl ? rel(ctaEl.getBoundingClientRect(), tr.top).b + 16 : ceil;   /* 모바일: 버튼 아래 16px부터 */
     var plan = small ? [
       /* v3.5 12: 모바일 링은 모니터 오른쪽 위 모서리에 걸친다(구멍 너머로 화면이 보인다) */
-      ['ring', 88, 60, 1, function (S, ar) { return [m.r - S * .2, m.t - S * ar * .26]; }, 0, ceil],
-      ['ring', 120, 72, 1, function (S, ar) { return [m.r - S * .35, m.b + S * ar * .5]; }, 0, ceil, 'alt'],   /* 위가 버튼으로 막히면 받침 오른쪽 바닥 */
-      ['arch', Math.min(92, .24 * Wv), 60, 0, function (S, ar) { return [m.l + S * .5, m.t - S * ar * .3]; }, .4, ceil]
+      /* v3.5 2: 모바일 링은 모니터 뒤(베젤 아래 층)에서 오른쪽 위로 고개를 내민다. 화면 속 칩을 덮지 않는다 */
+      ['ring', 96, 60, 0, function (S, ar) { return [m.r - S * .05, m.t - S * ar * .3]; }, .5, ctaB],
+      ['ring', 120, 72, 1, function (S, ar) { return [m.r - S * .35, m.b + S * ar * .5]; }, 0, ctaB, 'alt'],   /* 위가 버튼으로 막히면 받침 오른쪽 바닥 */
+      ['arch', Math.min(92, .24 * Wv), 60, 0, function (S, ar) { return [m.l + S * .5, m.t - S * ar * .3]; }, .4, ctaB]
     ] : [
-      ['ring', ringS, tight ? 160 : (Wv >= 1200 ? 300 : 200), 1, function (S, ar) { return tight ? [m.l - S * .12, m.b + S * ar * .42] : [m.l + S * .02, m.b + S * ar * .4]; }, 0, ceil],
+      ['ring', ringS, Wv >= 1200 ? 300 : 200, 1, function (S, ar) { return [m.l + S * .02, m.b + S * ar * .4]; }, 0, ceil],
+      /* 낮은 화면에서 앞에 둘 자리가 없으면(화면 속 글자를 덮게 되면) 같은 크기로 모니터 왼쪽 아래 모서리 뒤에서 내민다(60% 이상 보임) */
+      ['ring', ringS, Wv >= 1200 ? 300 : 200, 0, function (S, ar) { return [m.l + S * .02, m.b + S * ar * .3]; }, .6, ceil, 'alt'],
       /* v3.5 6 자리 표: 대각선 = 왼쪽 아래(계단·링) → 반구(제목 마침표) → 아치 → 원기둥(모니터 위, 오른쪽 위).
          계단은 링 왼쪽 아래 바닥(버튼과 링 사이), 자리가 없으면 받침 옆 */
       ['steps', Math.min(170, .2 * H, ringS * .5), 80, 1, function (S, ar) { return [m.l - ringS * .42 - S * .55, floorL - S * ar * .55]; }, 0, ceil],
@@ -418,8 +405,7 @@
       ['cyl', Math.min(60, ringS * .2), 34, 1, function (S, ar) { return [m.r + S * .62, m.t + S * ar * .55]; }, 0, Math.max(ceil, hdrTop), 'alt'],   /* 위 여백이 없으면 모니터 오른쪽 위 옆 */
       ['cyl', Math.min(84, ringS * .28), 40, 1, function (S, ar) { return [st.l - S * .9, st.b - S * ar * .5]; }, 0, Math.max(ceil, hdrTop), 'alt'],
       /* 아치: 넓은 화면은 모니터 오른쪽 위 모서리 위(뒤로 1/3 이하만 숨김), 좁은(1366 이하) 화면은 위 여백이 없어 받침 오른쪽 옆 바닥. 어느 쪽이든 2/3 이상 보이고 화면 안 */
-      tight ? ['arch', Math.min(Math.max(150, .13 * Wv), 200, .26 * H), 100, 0, function (S, ar) { return [st.r + S * .6, st.b - S * ar * .5]; }, .67, Math.max(ceil, hdrTop)]
-        : ['arch', Math.min(Math.max(160, .12 * Wv), 230, .2 * H), 110, 0, function (S, ar) { return [m.r - S * .3, m.t - S * ar * .3]; }, .67, Math.max(ceil, hdrTop)],
+      ['arch', Math.min(Math.max(160, .12 * Wv), 230, .2 * H), 110, 0, function (S, ar) { return [m.r - S * .3, m.t - S * ar * .3]; }, .67, Math.max(ceil, hdrTop)],
       ['arch', Math.min(Math.max(150, .12 * Wv), 200, .24 * H), 90, 0, function (S, ar) { return [st.r + S * .6, st.b - S * ar * .5]; }, .67, Math.max(ceil, hdrTop), 'alt'],
       ['dome', function () { return Math.min(64, (ringPut || ringS) * .24); }, 36, 1, domeAt, 0, ceil]
     ];
@@ -462,24 +448,39 @@
     toysBox.classList.add('placed');
   }
 
-  /* v3.5 1·2: 받침 자르기·제목 줄 사라지기에 쓰는 고정 치수 (스크롤 0 기준 문서 좌표) */
-  var standEl = null, stR = { t: 0, b: 0 }, stH = 0, stK = 1, stCut = -1, tick0 = 1e9, tkH = 0, lnTop = [], pillB = 66;
-  function standClip(y) {
-    if (!standEl || !stH) return;
-    var tTop = tick0 - y, cut = (tTop + tkH > stR.t) ? Math.max(0, stR.b - tTop) : 0;
-    cut = Math.min(cut, stR.b - stR.t) * stK;
-    if (Math.abs(cut - stCut) > .5) { stCut = cut; standEl.style.clipPath = cut ? 'inset(0 0 ' + cut.toFixed(1) + 'px 0)' : ''; }
+  /* v3.5 3·8: 넓은 화면의 모니터는 티커와 절대 겹치지 않는다. 히어로 동안은 페이지와 함께 올라가 화면 위로 나가고(받침 발은 늘 티커 위),
+     다 나간 뒤 화면 아래에서 Tools 무대로 들어와 고정 자리에 앉는다(티커는 그때 이미 화면 위). 짧은 화면은 위 여백을 만들려고 히어로에서만 조금 내려 둔다 */
+  var hdrEl = $('hdr'), duoGridEl = $('duoGrid'), mon = { on: false, sh: 0, t: 0, b: 0, pin: 1e9, cur: 0 }, lnTop = [], pillB = 66;
+  function monOff(y) {
+    if (!mon.on) return 0;
+    var ys = mon.sh + mon.b + 8;
+    if (y < ys) return mon.sh - y;
+    var k = Math.max(1, Math.min(3, (innerHeight - mon.t) / Math.max(1, mon.pin - 40 - ys)));
+    return Math.max(0, innerHeight - mon.t + 10 - (y - ys) * k);
   }
-  if (reduce) window.addEventListener('scroll', function () { standClip(window.scrollY || 0); }, { passive: true });
+  function monApply() {
+    var y = window.scrollY || 0, o = Math.round(monOff(y));
+    html.classList.toggle('mon-up', mon.on && y > 0 && y < mon.sh + mon.b + 8);
+    if (o !== mon.cur) { mon.cur = o; duoGridEl.style.translate = o ? '0 ' + o + 'px' : ''; }
+  }
+  window.addEventListener('scroll', monApply, { passive: true });
   function measureFixed() {
-    var y = window.scrollY || 0, tk = pin.querySelector('.ticker'), pn = $('hdrNav');
-    if (tk) { var tr = tk.getBoundingClientRect(); tick0 = tr.top + y; tkH = tr.height; }
+    var y = window.scrollY || 0, pn = $('hdrNav');
     lnTop = lines.map(function (l) { return l.getBoundingClientRect().top + y; });
     pillB = (pn && innerWidth >= 768 ? pn.getBoundingClientRect().bottom : 58) + 8;
-    standEl = html.classList.contains('duo-on') ? document.querySelector('.duo-grid .stand') : null;
-    if (standEl) { standEl.style.clipPath = ''; stCut = -1; var sr = standEl.getBoundingClientRect(), sk = document.querySelector('.duo-stick'), k0 = sk ? sk.getBoundingClientRect().top : 0; stR = { t: sr.top - k0, b: sr.bottom - k0 }; stH = sr.height; stK = stH ? standEl.offsetHeight / stH : 1; }
-    else stH = 0;
-    standClip(y);
+    mon.on = html.classList.contains('duo-on') && !!duoGridEl;
+    if (duoGridEl) duoGridEl.style.translate = ''; mon.cur = 0;
+    if (mon.on) {
+      var sc = document.querySelector('.duo-grid .scene'), bz = $('bezel'), tk = pin.querySelector('.ticker'), cp = document.querySelector('.duo-grid .stage-cap'), tl = $('tlPin');
+      var r = sc.getBoundingClientRect(), b = bz.getBoundingClientRect(), k0 = document.querySelector('.duo-stick').getBoundingClientRect().top;
+      mon.t = r.top - k0 - 30; mon.b = r.bottom - k0 + 20;   /* 위 '눌러서 써 보기' 알약·아래 받침 그림자까지 */
+      var hdrH = parseFloat(getComputedStyle(html).getPropertyValue('--hdr')) || 64;
+      var tkTop = tk ? tk.getBoundingClientRect().top + y : 1e9, low = Math.max(r.bottom, cp ? cp.getBoundingClientRect().bottom : 0) - k0;
+      /* 모니터 윗변이 헤더 아래 86px보다 높으면(1280×720 등) 원기둥·아치가 설 자리만큼 내린다. 캡션은 티커 위 16px까지 */
+      mon.sh = Math.max(0, Math.min(Math.round(hdrH + 86 - (b.top - k0)), Math.round(tkTop - 16 - low)));
+      mon.pin = tl ? tl.getBoundingClientRect().top + y : 1e9;
+      monApply();
+    }
   }
   function layout() {
     stageH = Math.max(1, stage.offsetHeight);

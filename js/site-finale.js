@@ -26,13 +26,14 @@
         var t = (now - t0) / 1000, vh = innerHeight, vw = innerWidth / 100;
         /* 1. 짜잔: 구역 윗변이 화면 아래 → 위로 오는 동안 q 0→1 */
         var ar = finA ? finA.getBoundingClientRect() : fin.getBoundingClientRect();
-        var q = Math.max(0, Math.min(1, (vh - ar.top) / vh));
+        /* v3.5 17: 구역이 화면 맨 위에 붙은 순간(고정 시작)이 1.6배, 고정된 채 45vh 내려가는 동안 1배로 내려앉는다. 다 내려앉을 즈음 조각이 착지 */
+        var q = Math.max(0, Math.min(1, -ar.top / (vh * .45)));
         var k = 1 - Math.pow(1 - q, 3);
         if (tada) tada.style.setProperty('--ts', (1.6 - .6 * k).toFixed(4));
-        var land = q > .72;
+        var land = q > .7;
         toys.forEach(function (o) {
           var gx = land ? 0 : o.fx * vw, gy = land ? 0 : o.fy * vh / 100;
-          if (land && q < .72 + o.delay) { gx = o.fx * vw; gy = o.fy * vh / 100; }
+          if (land && q < .7 + o.delay) { gx = o.fx * vw; gy = o.fy * vh / 100; }
           o.vx += (170 * (gx - o.x) - 13 * o.vx) * dt; o.vy += (170 * (gy - o.y) - 13 * o.vy) * dt;   /* 스프링(살짝 튄다) */
           o.x += o.vx * dt; o.y += o.vy * dt;
           var ox = (.5 - cmx) * 60 * o.d, oy = (.5 - cmy) * 46 * o.d + Math.sin(t * 1.4 + o.ph) * 6;

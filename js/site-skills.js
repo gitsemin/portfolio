@@ -1,5 +1,5 @@
 /* 메인 #skills (BRIEF 43·49, V34 A-43): 연회색 폴더 뒤판 → 흰 종이 타이포 카드 다섯 장이 부채(-16/-8/0/8/16°)로 솟음 →
-   맨 앞 서리 유리 앞판(폴더 높이의 38%)이 카드 아래만 덮고, 오른쪽 아래 검은 원 ↗ → 아래 큰 SKILLS + 알약(스킬 수).
+   맨 앞 서리 유리 앞판이 카드의 빈 아랫부분만 덮는다. 앞판은 폴더 겉면 라벨(~/.claude/skills · 스킬 수 · 한 줄) + 검은 원 ↗.
    카드 = 잉크 타이포만: SKILL.md / 이름 / 한 줄 / files N. 색 띠·다른 프로젝트 캡처 없음.
    올리면 카드가 36px 더 솟고 앞판이 12px 내려간다. 누르면 skills.html. 스킬 수는 skills-data.js의 cards 길이 하나로. */
 'use strict';
@@ -32,13 +32,19 @@
           '<span class="skc-one">' + W.esc(one) + '</span>' +
           (files ? '<span class="skc-f">files ' + files + '</span>' : '') + '</i>';
       }).join('') + '</span>' +
-      '<span class="skf-front" aria-hidden="true"><span class="skf-tab">SKILLS<b>' + n + '</b></span><span class="skf-go">↗</span></span>' +
+      /* 앞판 = 폴더 겉면 라벨: 경로 / 스킬 수 / 한 줄 + 파일·줄 수(skills-data.js total) */
+      '<span class="skf-front" aria-hidden="true"><span class="skf-lbl">' +
+        '<span class="skf-path">~/.claude/skills</span>' +
+        '<span class="skf-sum"><b class="skf-n">' + n + '</b><span class="skf-u">skills</span>' +
+          '<span class="skf-txt"><span class="skf-one">직접 쓴 작업 절차서</span>' +
+          (D.total ? '<span class="skf-meta">' + D.total.files + ' files · SKILL.md ' + D.total.lines.toLocaleString('en-US') + '줄</span>' : '') + '</span></span>' +
+      '</span><span class="skf-go">↗</span></span>' +
     '</a>' +
     '<p class="skf-swipe" aria-hidden="true">끌어서 넘기기 · 누르면 전부 보기</p>';
   var skf = box.querySelector('#skf');
   /* 제목은 도트 영문 하나 + 스킬 수 칩 (V34 리뷰 8: 'SKILLS' 두 번째 제목은 뺐다) */
   var hd = document.querySelector('#skills .skl-head .h-en');
-  if (hd && n && !hd.querySelector('.skl-count')) hd.insertAdjacentHTML('beforeend', ' <span class="skl-count" aria-label="스킬 ' + n + '개">' + n + '</span>');
+  if (hd && n && !hd.querySelector('.skl-count')) hd.insertAdjacentHTML('beforeend', '<span class="skl-count" aria-label="스킬 ' + n + '개">' + n + '</span>');
 
   /* 스크롤: 폴더 안에 잠겨 있던 카드가 솟는다 */
   function onScroll() {

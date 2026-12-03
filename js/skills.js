@@ -454,11 +454,14 @@
   var nav = $$('.skh-nav a'), prog = $('#skProg'), navCur = null, pill = $('.skh-pill');
   var secs = nav.map(function (a) { return d.getElementById(a.getAttribute('data-sec')); });
   var lastY = scrollY, vel = 0;
-  var navY = 0, navEl = $('.skh-nav');
+  var navY = 0, navEl = $('.skh-nav'), phoneQ = matchMedia('(max-width:600px)');
   function onScroll() {
     var y = scrollY, h = d.documentElement.scrollHeight - innerHeight;
     // 폰: 아래 알약은 내려갈 때 숨고 올라갈 때 나온다(카드·버튼을 덮지 않게)
     if (Math.abs(y - navY) > 8) { navEl.classList.toggle('away', y > navY && y > 240); navY = y; }
+    // 폰(≤600): 히어로 카드가 화면 아래 알약 자리에 걸려 있는 동안은 알약을 숨긴다(카드 글자를 덮지 않게)
+    var fr = fan.getBoundingClientRect();
+    navEl.classList.toggle('hold', phoneQ.matches && fr.top < innerHeight && fr.bottom > innerHeight - 90);
     prog.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
     var cur = null;
     secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < innerHeight * .45) cur = nav[i]; });
