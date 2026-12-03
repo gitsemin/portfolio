@@ -1,0 +1,12 @@
+studio-display.glb / studio-display.glb.js
+
+Original model made for this site: a 27-inch studio-style display (aluminium
+enclosure, black glass front, bent-sheet aluminium stand), built procedurally
+with three.js r170 and exported with GLTFExporter. No third-party mesh, texture
+or Apple asset is included. Released under CC0 1.0 (public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Units: metres, +Y up, screen faces +Z, foot rests on y=0.
+Nodes: Body, Glass, Screen (0.5977 x 0.3362 plane, centre y=0.30, z=0.0008), Stand.
+studio-display.glb.js holds the same bytes as base64 (window.MONITOR_GLB) so the
+page also works when opened over file://.
