@@ -44,7 +44,7 @@
     pw = deck ? Math.min(cw * .78, 340) : Math.max(130, Math.min(210, cw / 6.6));
     P.forEach(function (p) { p.w = pw; p.h = pw * p.ar; p.el.style.width = pw + 'px'; });
     var pr = pile.getBoundingClientRect(), head = pile.parentNode.querySelector('.sk-head'), hb = head ? head.getBoundingClientRect().bottom - pr.top + 24 : 0;
-    var hn = hint && !deck ? hint.getBoundingClientRect().bottom - pr.top + 14 : 0;
+    var hn = 0;   /* v3.7 58-4: 흩뿌린 더미에는 안내 알약이 없다 */
     var mx = parseFloat(getComputedStyle(pile).marginLeft) || 0;
     Z = { x0: Math.max(0, -mx), x1: cw - Math.max(0, -mx), y0: Math.max(hb, hn, 0), y1: ch - 8 };
   }
@@ -56,19 +56,26 @@
   }
 
   /* ---------- 흩뿌리기 ---------- */
+  /* 잘 그린 장의 자리(타원 반폭 비율 x, y, 기울기). 1번이 맨 위 가운데, 나머지는 그 둘레에 조금씩 겹쳐 */
+  var SLOT = [[.02, .04, -3], [-.6, -.28, -7], [.6, -.32, 6], [-.42, .55, 4], [.5, .55, -5], [-.98, .18, 9], [.98, .12, -8], [.04, -.66, 2]];
+  function rk(p) { var t = (SK[p.i] || {}).top; return t ? 100 - t : 0; }
   function scatter(toss) {
     var order = P.slice();
     if (toss) order.sort(function () { return rnd() - .5; });
+    /* v3.7 58-5: 처음 쏟을 때는 잘 그린 장(SKETCHES[i].top)이 마지막에 떨어져 맨 위·가운데 앞에 온다 */
+    else order.sort(function (a, b) { return rk(a) - rk(b) || a.i - b.i; });
     /* 적당히 뭉친 더미 (V34 A-48): 가운데로 모이고 가장자리로 갈수록 성기다. 2D 가우시안(σx = 폭 18%, σy = 높이 16%).
        가운데 장들은 60%까지 겹쳐도 되고, 바깥 장은 덜 겹치게 다시 뽑는다(최대 12번) */
     var placed = [];
     order.forEach(function (p, k) {
       p.z = k; p.ts = 1; p.hov = false;
       /* 한 점을 중심으로 한 타원(약 40vw x 30vh) 안에 쏟는다 (V34 리뷰 1) */
-      var b0 = bounds(p), ccx = (Z.x0 + Z.x1) / 2, ccy = Math.min((Z.y0 + Z.y1) / 2, Z.y0 + pw * .42 + Math.min(innerHeight * .15, 150));   /* 타원 위쪽이 안내 알약 바로 아래 */
-      var ea = Math.max(20, Math.min(innerWidth * .2, (b0.x1 - b0.x0) / 2)), eb = Math.max(14, Math.min(innerHeight * .15, (b0.y1 - b0.y0) / 2));
-      var gx = ccx, gy = ccy, ed = 0;
-      for (var tries = 0; tries < 12; tries++) {
+      var b0 = bounds(p), ccx = (Z.x0 + Z.x1) / 2, ccy = (Z.y0 + Z.y1) / 2;   /* v3.7 58-4: 안내 알약이 없어져 구역 한가운데에 쏟는다 */
+      /* v3.7 58-4: 처음 쏟을 때 조금 더 흩어지게(타원 40vw x 30vh → 54vw x 40vh). 여전히 하나의 더미 */
+      var ea = Math.max(20, Math.min(innerWidth * .27, (b0.x1 - b0.x0) / 2)), eb = Math.max(14, Math.min(innerHeight * .2, (b0.y1 - b0.y0) / 2));
+      var gx = ccx, gy = ccy, ed = 0, slot = !toss && SLOT[(SK[p.i] || {}).top - 1];
+      if (slot) { gx = ccx + slot[0] * ea; gy = ccy + slot[1] * eb; ed = 0; }
+      else for (var tries = 0; tries < 12; tries++) {
         var u = Math.max(1e-6, rnd()), v = rnd(), mag = Math.min(1.9, Math.sqrt(-2 * Math.log(u))) / 1.9;
         gx = ccx + mag * Math.cos(2 * Math.PI * v) * ea;
         gy = ccy + mag * Math.sin(2 * Math.PI * v) * eb;
@@ -82,7 +89,7 @@
         if (!bad) break;
       }
       placed.push({ x: gx, y: gy, w: p.w, h: p.h });
-      var gr = (rnd() * 2 - 1) * (5 + 9 * ed);   /* 살짝만 기운다: 가장자리 장일수록 조금 더(±14°) */
+      var gr = slot ? slot[2] : (rnd() * 2 - 1) * (5 + 9 * ed);   /* 살짝만 기운다: 가장자리 장일수록 조금 더(±14°) */
       if (toss && !reduce) { p.gx = gx; p.gy = gy; p.gr = gr; p.vx += gauss() * 18; p.vy -= 10 + rnd() * 12; p.vr += gauss() * 14; p.delay = k * 1.2; }
       else { p.x = gx; p.y = gy; p.r = gr; p.gx = p.gy = p.gr = null; }
       p.hx = gx; p.hy = gy; p.hr = gr; p.tx = p.ty = 0;
@@ -280,7 +287,7 @@
   pile.addEventListener('keydown', function (e) { if (e.key === 'Escape' && picked) { unpick(); e.stopPropagation(); } });
 
   /* ---------- 터치: 카드 더미 넘기기 ---------- */
-  var sw = null, swiped = false;
+  var sw = null, swiped = false, deckPos = 1;   /* 넘기기 더미 숫자는 파일 번호가 아니라 몇 번째 장인지 */
   function topCard() { return P.reduce(function (a, p) { return p.z > a.z ? p : a; }, P[0]); }
   pile.addEventListener('pointerdown', function (e) {
     if (!deck) return;
@@ -304,17 +311,16 @@
       /* 밖으로 날렸다가 맨 아래로 */
       p.gx = cw / 2 + dir * cw * .9; p.gy = p.y - 20; p.gr = dir * 24; wake();
       setTimeout(function () { var minZ = Math.min.apply(null, P.map(function (q) { return q.z; })); p.z = minZ - 1; stack(); wake(); }, reduce ? 0 : 260);
-      if (countEl) countEl.textContent = (topCardAfter(p).i + 1) + ' / ' + P.length;
+      deckPos = deckPos % P.length + 1; if (countEl) countEl.textContent = deckPos + ' / ' + P.length;
     } else if (s.lock === 'x') { stack(); wake(); }
   }
-  function topCardAfter(gone) { return P.filter(function (q) { return q !== gone; }).reduce(function (a, q) { return q.z > a.z ? q : a; }); }
   pile.addEventListener('pointerup', endSwipe);
   pile.addEventListener('pointercancel', endSwipe);
 
   /* ---------- 버튼 ---------- */
   if (shuffleBtn) shuffleBtn.addEventListener('click', function () {
     seed = (Date.now() % 100000) + 1;
-    if (deck) { P.slice().sort(function () { return rnd() - .5; }).forEach(function (p, k) { p.z = k; }); stack(); P.forEach(function (p) { p.vr += gauss() * 8; }); }
+    if (deck) { P.slice().sort(function () { return rnd() - .5; }).forEach(function (p, k) { p.z = k; }); stack(); P.forEach(function (p) { p.vr += gauss() * 8; }); deckPos = 1; if (countEl) countEl.textContent = '1 / ' + P.length; }
     else scatter(true);
     wake();
   });
@@ -327,13 +333,13 @@
     var head = pile.parentNode.querySelector('.sk-head'); if (head) head.classList.toggle('deck', deck);
     if (openBtn) openBtn.disabled = !deck && !picked;
     size();
-    if (deck) { P.forEach(function (p, k) { p.z = P.length - 1 - k; }); stack(); P.forEach(function (p) { p.x = p.gx; p.y = p.gy; p.r = p.gr; }); if (countEl) countEl.textContent = '1 / ' + P.length; }
+    if (deck) { P.slice().sort(function (a, b) { return rk(a) - rk(b) || b.i - a.i; }).forEach(function (p, k) { p.z = k; }); stack(); P.forEach(function (p) { p.x = p.gx; p.y = p.gy; p.r = p.gr; }); deckPos = 1; if (countEl) countEl.textContent = '1 / ' + P.length; }
     else { seed = 7; scatter(false); if (countEl) countEl.textContent = ''; }
     P.forEach(draw);
     pile.classList.add('ready');
     if (first && !deck && !reduce) {
       /* 처음 화면에 들어오면 위에서 쏟아진다 */
-      P.forEach(function (p, k) { p.gx = p.x; p.gy = p.y; p.gr = p.r; p.y = Z.y0 + p.h * .2; p.r += gauss() * 30; p.delay = k * 1.2; });
+      P.forEach(function (p, k) { p.gx = p.x; p.gy = p.y; p.gr = p.r; p.y = Z.y0 + p.h * .2; p.r += gauss() * 30; p.delay = p.z * 1.2; });   /* 아래 장부터 떨어진다(맨 위 장이 마지막) */
     }
   }
   var started = false;

@@ -141,6 +141,13 @@
     rx += ((still ? 0 : tx) - rx) * .08; ry += ((still ? 0 : ty) - ry) * .08; zoom += (tz - zoom) * (reduce ? 1 : .11);
     onS += (onScreen - onS) * .1;
     if (Math.abs(tz - zoom) < .001) zoom = tz;
+    /* v3.7 55-2: 3D 모델(site-monitor3d.js)이 떠 있으면 자세는 거기서 그린다. 여기선 커서·줌·화면 위 여부만 넘기고, 다 따라잡으면 쉰다 */
+    if (W.mon3d && W.mon3d.ready) {
+      var mx3 = still ? 0 : rx, my3 = still ? 0 : ry;
+      W.mon3d.input(mx3, my3, zoom, onS);
+      if (Math.abs((still ? 0 : tx) - rx) + Math.abs((still ? 0 : ty) - ry) + Math.abs(tz - zoom) + Math.abs(onScreen - onS) < .002 && ++idle > 20) { running = false; return; }
+      requestAnimationFrame(frame); return;
+    }
     var breath = still ? 0 : Math.sin(t / 955) * .3;
     var k = 1 - zoom;
     /* 스크롤로 돌아간다 (V33 1.7): 히어로를 벗어나는 동안 옆면 두께가 드러나는 각도로 */
@@ -216,9 +223,10 @@
   /* 카메라 이동(FLIP): 모니터와 스탠드가 통째로 다가와 화면이 뷰포트를 덮는다. 회전을 뺀 자세에서 화면 사각형을 잰다 */
   var CAM = 'cubic-bezier(.65,0,.35,1)';
   function screenTarget() {
-    var prev = rig.style.transform; rig.style.transform = 'none';
+    /* 3D 모델일 땐 화면(.face)이 matrix3d로 얹혀 있다: 그것도 풀고 정면 자리를 잰다 */
+    var prev = rig.style.transform, fc = screen.parentNode, pf = fc.style.transform; rig.style.transform = 'none'; fc.style.transform = 'none';
     var r = screen.getBoundingClientRect(), sr = scene.getBoundingClientRect();
-    rig.style.transform = prev;
+    rig.style.transform = prev; fc.style.transform = pf;
     var s = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.01;
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     return { origin: (cx - sr.left).toFixed(1) + 'px ' + (cy - sr.top).toFixed(1) + 'px',

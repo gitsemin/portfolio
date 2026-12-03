@@ -385,27 +385,31 @@
 
   /* ---------- 캐러셀 움직임: 스크롤하면 흘러가고(FB12), 드래그·가로 휠·화살표로 더 넘긴다 ---------- */
   var car = $('#car'), cards = $$('.fcard', track);
-  var x = 0, manual = 0, minX = 0, dragMoved = false, drag = null, sb = 0;
+  // FB54-1: 카드 줄이 화면 아래에서 올라올 때 첫 카드는 오른쪽 바깥에 있고, 줄이 화면 위쪽 30%에 닿을 때 마지막 카드가 가운데에 선다.
+  var x = 0, manual = 0, maxX = 0, minX = 0, dragMoved = false, drag = null, sb = 0, ctr = [];
   function bounds() {
-    var last = cards[cards.length - 1];
-    var pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-    track.style.paddingRight = Math.max(pad, car.clientWidth - last.offsetWidth - pad) + 'px';
-    minX = -(last.offsetLeft - cards[0].offsetLeft);
+    var pad = parseFloat(getComputedStyle(track).paddingLeft) || 0, W = car.clientWidth;
+    // 카드 i의 가운데를 화면 가운데에 두는 x
+    ctr = cards.map(function (c) { return W / 2 - pad - (c.offsetLeft - cards[0].offsetLeft) - c.offsetWidth / 2; });
+    maxX = W - pad + W * .04; // 첫 카드 왼쪽 끝이 오른쪽 바깥(기울기 몫 조금 더)
+    minX = ctr[ctr.length - 1];
   }
-  function clamp(v) { return Math.max(minX, Math.min(0, v)); }
+  function clamp(v) { return Math.max(minX, Math.min(maxX, v)); }
   function scrollBase() {
-    var r = car.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height);
-    return clampN((p - .2) / .6, 0, 1) * minX;
+    var r = car.getBoundingClientRect(), cy = r.top + r.height / 2, ch = cards[0].offsetHeight;
+    var a = innerHeight + ch * .35, b = innerHeight * .3;
+    return maxX + clampN((a - cy) / (a - b), 0, 1) * (minX - maxX);
   }
   function target() { return clamp(sb + manual); }
   function idx() {
     var best = 0, bd = 1e9;
-    cards.forEach(function (c, i) { var dd = Math.abs(c.offsetLeft - cards[0].offsetLeft + x); if (dd < bd) { bd = dd; best = i; } });
+    ctr.forEach(function (v, i) { var dd = Math.abs(v - x); if (dd < bd) { bd = dd; best = i; } });
     return best;
   }
-  function go(i) { i = clampN(i, 0, cards.length - 1); manual = -(cards[i].offsetLeft - cards[0].offsetLeft) - sb; }
-  $('#carPrev').addEventListener('click', function () { go(idx() - 1); });
-  $('#carNext').addEventListener('click', function () { go(idx() + 1); });
+  function go(i) { i = clampN(i, 0, cards.length - 1); manual = ctr[i] - sb; }
+  // 다음: 아직 가운데를 지나지 않은 첫 카드, 이전: 이미 지난 마지막 카드
+  $('#carPrev').addEventListener('click', function () { var i = cards.length - 1; while (i > 0 && ctr[i] <= x + 2) i--; go(i); });
+  $('#carNext').addEventListener('click', function () { var i = 0; while (i < cards.length - 1 && ctr[i] >= x - 2) i++; go(i); });
   track.addEventListener('focusin', function (e) { var i = cards.indexOf(e.target.closest('.fcard')); if (i > -1) go(i); });
   car.addEventListener('wheel', function (e) {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
@@ -535,7 +539,7 @@
       if (Math.abs(target() - x) < .1) x = target();
       track.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
       $('#carNo').textContent = two(idx() + 1);
-      $('#carBar').style.transform = 'scaleX(' + (minX ? x / minX : 0).toFixed(3) + ')';
+      $('#carBar').style.transform = 'scaleX(' + (minX < maxX ? clampN((x - maxX) / (minX - maxX), 0, 1) : 0).toFixed(3) + ')';
     }
 
     // 띠
@@ -582,7 +586,7 @@
   }
 
   function relayout() { bounds(); measureTitle(); measureTick(); onScroll(); placePill(); }
-  bounds();
+  bounds(); sb = scrollBase(); x = clamp(sb);
   measureTitle(); measureTick();
   if (reduce) chars.forEach(function (c) { c.el.style.fontVariationSettings = '"wght" 780, "ROND" 100'; });
   window.addEventListener('resize', relayout);

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/site-design.css">
 <link rel="stylesheet" href="css/site-v36-design.css">
+<link rel="stylesheet" href="css/site-design-v37.css">
 <link rel="stylesheet" href="css/site-founder.css">
 <link rel="stylesheet" href="css/site-skills.css">
 <link rel="stylesheet" href="css/site-rich.css">
@@ -24,6 +25,8 @@
 <link rel="stylesheet" href="css/worlds/dog.css">
 <link rel="stylesheet" href="css/worlds/talk.css">
 <link rel="stylesheet" href="css/site-v36.css">
+<link rel="stylesheet" href="css/site-v37.css">
+<link rel="stylesheet" href="css/site-monitor3d.css">
 <link rel="icon" type="image/svg+xml" href="assets/brand/semin-logo-orange.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/semin-logo-256.png">
@@ -38,6 +41,7 @@
 <script src="js/site-cases.js" defer></script>
 <script src="js/site-preview.js" defer></script>
 <script src="js/stage.js" defer></script>
+<script src="js/site-monitor3d.js" defer></script>
 <script src="js/sketches-data.js" defer></script>
 <script src="js/site-design.js" defer></script>
 <script src="js/site-pile.js" defer></script>
@@ -61,7 +65,7 @@
 <a class="skip" href="#stage">본문으로 건너뛰기</a>
 
 <header class="hdr" id="hdr">
-  <a class="hdr-id" href="#top" aria-label="홍세민, 맨 위로"><span class="logo-sw" aria-hidden="true"><img class="lg-ink" src="assets/brand/semin-logo-ink.svg" alt="" width="31" height="28"><img class="lg-or" src="assets/brand/semin-logo-orange.svg" alt="" width="31" height="28"></span><span class="mono">HONG SEMIN</span></a>
+  <a class="hdr-id" href="#top" aria-label="홍세민, 맨 위로"><img class="hdr-wm" src="assets/brand/semin-wordmark-ink.svg" alt="" width="119" height="23"></a>
   <div class="hdr-right">
     <a class="hdr-btn" href="https://github.com/gitsemin" target="_blank" rel="noopener">github <span aria-hidden="true">↗</span></a>
     <button class="hdr-gear hdr-snd" id="sndBtn" type="button" aria-pressed="false" aria-label="효과음" title="효과음 켜기/끄기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="snd-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -73,7 +77,6 @@
   <svg class="pill-ring" viewBox="0 0 20 20" role="img" aria-label="읽은 만큼 차오르는 진행 표시"><title>읽은 만큼 차오르는 진행 표시</title><circle cx="10" cy="10" r="8"/><circle class="pr-on" id="pillRing" cx="10" cy="10" r="8" pathLength="100"/></svg>
   <i class="hp-ind" aria-hidden="true" title="지금 보고 있는 섹션"></i>
   <a href="#tools" data-sec="tools">Tools</a><a href="#about" data-sec="about">About</a><a href="#design" data-sec="design">Design</a><a href="#founder" data-sec="founder">Founder</a><a href="#skills" data-sec="skills">Skills</a>
-  <span class="pill-bar" aria-hidden="true"><i></i></span><span class="pill-now" id="pillNow" aria-hidden="true"></span>
 </nav>
 
 <main id="main">
@@ -198,19 +201,6 @@
   </div>
 </section>
 
-<!-- 4. 케이스: TOOLS 무대가 목차를 맡는다 -->
-<section class="cases" id="cases" aria-labelledby="casesH" tabindex="-1" data-no="04">
-  <!-- v3.5 4: 다리 한 줄. 위 검은 무대의 네 도구를 가까이에서 -->
-  <div class="wrap cs-bridge">
-    <p class="h-en doto" lang="en">Up <em class="acc">close.</em></p>
-    <h2 class="h-l" id="casesH">같은 네 도구, 이번엔 가까이에서</h2>
-    <p class="cs-sub">숫자와 만든 방법, 그리고 직접 만져 볼 수 있는 화면입니다.</p>
-    <span class="cs-toy cs-arch" aria-hidden="true"><img src="assets/3d-final/arch.webp" width="427" height="340" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
-    <span class="cs-toy cs-steps" aria-hidden="true"><img src="assets/3d-final/steps.webp" width="344" height="321" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
-  </div>
-  <div id="caseList"></div>
-</section>
-
 <!-- 4. 디자인 (site-design.js가 채운다, 스케치 더미는 site-pile.js) -->
 <section class="design" id="design" aria-labelledby="designH" data-no="05">
   <div class="wrap">
@@ -253,6 +243,19 @@
       </div>
     </div>
   </div>
+</section>
+
+<!-- 케이스: TOOLS 무대가 목차를 맡는다. v3.7 57-1: Tools 바로 아래면 같은 넷을 두 번 보는 느낌이라 Design·Founder 다음, How I build 앞으로 옮겼다(메뉴 순서는 그대로) -->
+<section class="cases" id="cases" aria-labelledby="casesH" tabindex="-1" data-no="04">
+  <!-- v3.5 4: 다리 한 줄. 위 검은 무대의 네 도구를 가까이에서 -->
+  <div class="wrap cs-bridge">
+    <p class="h-en doto" lang="en">Up <em class="acc">close.</em></p>
+    <h2 class="h-l" id="casesH">같은 네 도구, 이번엔 가까이에서</h2>
+    <p class="cs-sub">숫자와 만든 방법, 그리고 직접 만져 볼 수 있는 화면입니다.</p>
+    <span class="cs-toy cs-arch" aria-hidden="true"><img src="assets/3d-final/arch.webp" width="427" height="340" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+    <span class="cs-toy cs-steps" aria-hidden="true"><img src="assets/3d-final/steps.webp" width="344" height="321" alt="" loading="lazy" fetchpriority="low" decoding="async" draggable="false"></span>
+  </div>
+  <div id="caseList"></div>
 </section>
 
 <!-- 6. 일하는 방식 (BRIEF 42): 다른 빌더와 다른 점만, 단계마다 작은 도식. 머리에는 이 사이트를 만든 세션 구조도 -->

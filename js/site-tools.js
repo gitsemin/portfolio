@@ -25,12 +25,22 @@
     dog: '<span class="tl-char c-dog"><img src="assets/dog.jpg" alt="" width="256" height="235" loading="lazy" decoding="async"><b class="say">마이크 다 껐어요 · 25:00</b></span>',
     talk: '<span class="tl-char c-talk"><b class="say">우와 이거 뭐야?</b></span>'
   };
+  var CHIP = function (cls, svg, txt) { return '<span class="tl-chip ' + cls + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + svg + '</svg>' + txt + '</span>'; };
+  var DEF_FX = {
+    jebi: { key: '구글 캘린더에 넣어 주고', chip: CHIP('ch-cal', '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><circle class="lv" cx="15.5" cy="15" r="1.6"/>', '<b>내일 15:00</b>') },
+    nyang: { key: '고양이가 알아채고', chip: CHIP('ch-eye', '<g class="lv"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></g>', '<b>딴짓 감지</b>') },
+    dog: { key: '마이크를 끕니다.', chip: CHIP('ch-mic', '<path d="M9 5a3 3 0 0 1 6 0v5M15 13.5A3 3 0 0 1 9 11V9M5.5 11a6.5 6.5 0 0 0 11 4.7M18.5 11a6.5 6.5 0 0 1-.4 2.2M12 17.5V21M3 3l18 18"/>', '<b id="hkClock">25:00</b>') },
+    talk: { key: '자랑하듯 말하면', chip: CHIP('ch-talk', '<path d="M4 6.5h16v9H10l-4.5 3.5v-3.5H4z"/>', '<b>말 <i class="lv">→</i> 문장</b>') }
+  };
   list.innerHTML = keys.map(function (k, i) {
     var w = W.worlds[k], nm = W.esc(shortName(w, k));
     /* 한 행 = 번호·이름·한 줄 설명(늘 보임) + 버튼(지금 행만). 딴짓개 설명은 케이스 제목 한 줄(훅 문장을 되풀이하지 않는다) */
-    var d = k === 'dog' && w.case && w.case.headline ? w.case.headline : def(k);
-    /* v3.6 53-1: 히어로에 있던 훅 문장 + 마이크 끔 시계는 딴짓개 설명으로 옮겼다. 시계는 모니터 속 딴짓개 타이머를 받아 적는다(site-hero.js #hkClock) */
-    var dd = k === 'dog' ? '<span class="tl-hook">집중 시간이 되면 봇이 모두의 <span class="sc">마이크를 끕니다.</span><span class="hk-clock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v5M15 13.5A3 3 0 0 1 9 11V9M5.5 11a6.5 6.5 0 0 0 11 4.7M18.5 11a6.5 6.5 0 0 1-.4 2.2M12 17.5V21M3 3l18 18"/></svg><b id="hkClock">25:00</b></span></span>' : W.esc(d);
+    /* v3.7 55-3: 네 설명 같은 형식 = 문장 + 핵심 구절 하나만 주황 + 끝에 그 도구다운 작은 살아 있는 칩 하나(DEF_FX).
+       딴짓개 문장·시계는 v3.6 53-1 그대로(시계는 site-hero.js가 모니터 속 타이머를 #hkClock에 받아 적는다) */
+    var fx = DEF_FX[k], d = k === 'dog' ? '집중 시간이 되면 봇이 모두의 마이크를 끕니다.' : def(k);
+    var dd = W.esc(d);
+    if (fx) { var kp = W.esc(fx.key), at = dd.indexOf(kp); if (at >= 0) dd = dd.slice(0, at) + '<span class="sc">' + kp + '</span>' + dd.slice(at + kp.length); }
+    dd = '<span class="tl-dt">' + dd + '</span>' + (fx ? ' ' + fx.chip : '');
     return '<li class="tl-row" data-key="' + k + '"><div class="tl-stick">' +
       '<div class="tl-line"><span class="tl-no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
         '<h3 class="tl-name"><span class="tl-out">' + nm + '</span><span class="tl-lit" aria-hidden="true">' + nm + '</span></h3>' + (CHAR[k] || '') + '</div>' +

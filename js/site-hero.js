@@ -249,6 +249,18 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   window.addEventListener('scroll', function () { if (!reduce) W.heroP = Math.max(0, Math.min(1, (window.scrollY || 0) / stageH)); wake(); }, { passive: true });
 
+  /* v3.7 55(관찰): 넓은 화면에서 티커 띠는 모니터가 떠나기(돌기) 시작할 때 이미 사라져 있다. 올라오는 검은 Tools 시트 위에 붙어 남거나 조각 밑에 걸리지 않게.
+     화면 높이의 3%→16%를 내려가는 동안 옅어지고, 그 전에라도 받침 발에 닿으면 사라진다. 움직임 줄이기에서도 같다 */
+  function tickFade(y, duoOn, small) {
+    if (!tkEl) return;
+    var tkO = 1;
+    if (duoOn && !small && y > 0) {
+      tkO = 1 - sstep(innerHeight * .03, innerHeight * .16, y);
+      if (standEl && tkO > 0) tkO = Math.min(tkO, Math.max(0, Math.min(1, (tkEl.getBoundingClientRect().top - standEl.getBoundingClientRect().bottom) / 40)));
+    }
+    if (tkO !== tkEl._o) { tkEl._o = tkO; tkEl.style.opacity = tkO < 1 ? tkO.toFixed(3) : ''; tkEl.style.visibility = tkO < .01 ? 'hidden' : ''; }
+  }
+  if (reduce) window.addEventListener('scroll', function () { tickFade(window.scrollY || 0, html.classList.contains('duo-on'), mobile.matches); }, { passive: true });
   function sstep(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
   var cmdBlur = -1;
   function frame(now) {
@@ -337,11 +349,7 @@
     }
 
     /* v3.6 55: 티커 띠는 모니터(받침 발) 밑으로 들어가기 직전에 사라진다. 모니터 뒤로 걸리거나 Tools 시트 위에 붙지 않게 */
-    if (tkEl) {
-      var tkO = 1;
-      if (duoOn && !small && standEl && y > 0) tkO = Math.max(0, Math.min(1, (tkEl.getBoundingClientRect().top - standEl.getBoundingClientRect().bottom) / 40));
-      if (tkO !== tkEl._o) { tkEl._o = tkO; tkEl.style.opacity = tkO < 1 ? tkO.toFixed(3) : ''; tkEl.style.visibility = tkO < .01 ? 'hidden' : ''; }
-    }
+    tickFade(y, duoOn, small);
     /* 티커: 기본 60px/s 왼쪽, 스크롤 속도만큼 최대 6배, 위로 스크롤하면 오른쪽, 빠를수록 기울어진다 */
     if (track && half) {
       if (vel < -30) tkDir = -1; else if (vel > 30) tkDir = 1;
@@ -498,7 +506,8 @@
     html.classList.toggle('mon-up', mon.on && y > 0 && y < mon.pin);
     if (o !== mon.cur) { mon.cur = o; duoGridEl.style.translate = o ? '0 ' + o + 'px' : ''; }
     /* v3.6 55-1: 옮겨 앉는 동안 모니터가 살짝 돌고 기울고 물러났다 돌아온다(정적으로 따라 내려오면 버그처럼 보여서). 조각이 사라진 뒤에 시작 */
-    var bump = mon.on && !reduce ? Math.sin(Math.PI * sstep(.5 * innerHeight, Math.max(.5 * innerHeight + 1, mon.pin), y)) : 0;
+    /* v3.7: 3D 모델이 떠 있으면 이 기울기는 모델이 직접(한 바퀴 돌며) 그린다(site-monitor3d.js) */
+    var bump = mon.on && !reduce && !(W.mon3d && W.mon3d.ready) ? Math.sin(Math.PI * sstep(.5 * innerHeight, Math.max(.5 * innerHeight + 1, mon.pin), y)) : 0;
     if (Math.abs(bump - (mon.bump || 0)) > .002 || (!bump && mon.bump)) {
       mon.bump = bump;
       duoGridEl.style.transform = bump > .002 ? 'perspective(1600px) rotateY(' + (-14 * bump).toFixed(2) + 'deg) rotateX(' + (5 * bump).toFixed(2) + 'deg) rotateZ(' + (-2.5 * bump).toFixed(2) + 'deg) scale(' + (1 - .1 * bump).toFixed(3) + ')' : '';
@@ -518,7 +527,9 @@
       var hdrH = parseFloat(getComputedStyle(html).getPropertyValue('--hdr')) || 64;
       var tkTop = tk ? tk.getBoundingClientRect().top + y : 1e9, low = Math.max(r.bottom, cp ? cp.getBoundingClientRect().bottom : 0) - k0;
       /* 모니터 윗변이 헤더 아래 86px보다 높으면(1280×720 등) 원기둥·아치가 설 자리만큼 내린다. 캡션은 티커 위 16px까지 */
-      mon.sh = Math.max(0, Math.min(Math.round(hdrH + 86 - (b.top - k0)), Math.round(tkTop - 16 - low)));
+      /* v3.7: 3D 모델은 본체가 낮아(16:9, 턱 없음) 상자를 rig 안에서 내려 둔다(받침 발은 예전 자리). 그 몫은 빼고 잰다 → v3.6과 같은 구도 */
+      var rgEl = sc.querySelector('.rig'), rgOff = rgEl ? rgEl.offsetTop : 0;
+      mon.sh = Math.max(0, Math.min(Math.round(hdrH + 86 - (b.top - rgOff - k0)), Math.round(tkTop - 16 - low)));
       mon.pin = tl ? tl.getBoundingClientRect().top + y : 1e9;
       monApply();
     }

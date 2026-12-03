@@ -208,7 +208,10 @@ html.fine .car:not(.dragging) .fcard:hover{z-index:2;transform:perspective(900px
 
 /* ---------- 36장 격자: 폴더 + 도트 제목 + 묶음 알약 + 뒤집히는 카드 ---------- */
 .all{padding-top:clamp(96px,14vh,160px)}
-.all-head{display:block}
+.all-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,3.4vw,60px);align-items:center}
+/* FB54-2: "36 skills." 옆 폴더 조각 하나 (원기둥이 있던 자리) */
+.all-fold{display:block;width:clamp(150px,15.5vw,250px);height:auto;filter:drop-shadow(0 30px 30px rgba(12,12,13,.2)) drop-shadow(0 6px 8px rgba(12,12,13,.08));animation:foldBob 7s ease-in-out infinite}
+@keyframes foldBob{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -10px;rotate:-1deg}}
 .all-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
 .all-ctl .pills{display:contents}
 .fold{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px 0 13px;border:1px dashed rgba(12,12,13,.3);border-radius:999px;background:none;font:inherit;font-size:14px;font-weight:650;color:var(--ink-2);cursor:pointer;transform-origin:50% 50%;transition:color .25s,border-color .25s}
@@ -373,6 +376,8 @@ html.fine .sk-cur{display:block}
   .fold{height:36px;padding:0 12px 0 10px;font-size:13px}
   .all-t{font-size:clamp(52px,16vw,80px)}
   .all-lead{min-height:0}
+  .all-head{grid-template-columns:1fr;justify-items:start;gap:6px}
+  .all-fold{width:112px}
   .pill{height:36px;padding:0 12px;font-size:13px}
   .grid{gap:10px}
   .gc-f{min-height:200px;padding:14px 13px 12px;gap:8px;border-radius:16px}
@@ -413,6 +418,6 @@ html.fine .sk-cur{display:block}
 }
 @media (prefers-reduced-motion:reduce){
   .sfc,.fcard,.skh-pill,[data-mag],.gc-in,.gc-f,.gc-b{transition:none}
-  .sk-dlg[open],.fan .sfc,.term.hit,.to-s i,.fold.spit,.fold.shake,.gc.flash .gc-in{animation:none}
+  .sk-dlg[open],.all-fold,.fan .sfc,.term.hit,.to-s i,.fold.spit,.fold.shake,.gc.flash .gc-in{animation:none}
   .term-out p{animation:none;opacity:1;transform:none}
 }
