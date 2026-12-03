@@ -57,4 +57,4 @@ html:not(.duo-on) .tl-char.c-dog .say{left:auto;right:78%;border-radius:16px 16p
 .case-lede{margin:12px 0 0;max-width:27em;font-size:clamp(15px,1.1vw,17px);line-height:1.65;letter-spacing:-.01em;color:var(--ink-2)}
 @media (max-width:767px){.case-lede{display:none}}
 /* v3.9: 메인 페이지 조각 오브제(링·아치·계단·원기둥·반구)는 전부 뺐다 */
-.toy,.cs-toy,.fin-toy,.dz-star,.ab-dome{display:none!important}
+.toy,.cs-toy,.fin-toy,.dz-star,.ab-dome,.tk-vz-3d{display:none!important}
