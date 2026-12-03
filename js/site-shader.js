@@ -33,7 +33,7 @@
       ' vec3 col=paper;',
       ' float side=L>.5?mix(.55,1.,smoothstep(.4,.62,uv.x)):.7;',
       ' col=mix(col,vec3(1.,.36,.06),.42*b1*side);',
-      ' col=mix(col,vec3(.16,.26,.92),.35*b2*side);',
+      /* v3.9: 파란(코발트) 빛은 뺐다 */
       ' vec2 m=M;m.x*=R.x/R.y;float g=smoothstep(.3*R.x/R.y,0.,length(q-m));',
       ' col=mix(col,vec3(1.,.55,.2),.24*g*side);',
       ' col+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.045;',
