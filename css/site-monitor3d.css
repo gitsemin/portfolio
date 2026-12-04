@@ -38,3 +38,8 @@ html.mon3d .m3-back .mon-tap{opacity:0;pointer-events:none}
 
 /* v3.9: 캡션은 받침 바로 아래 가운데(넓은 화면). 바코드와 떨어지게 */
 @media (min-width:768px){html.mon3d .stage-cap{top:calc(var(--mw) * 1.01 + 10px);text-align:center}html.mon3d .stage-cap .cap-line{justify-content:center;text-align:center}}
+
+/* 폰 보완(v3.9.1): 카톡 등 앱 안 브라우저에서 3D로 비튼 화면 속 잘라내기(overflow)가 안 먹어 글이 겹쳐 보였다. clip-path로 한 번 더 자른다 */
+@media (max-width:767px){
+  .home .pv-log{clip-path:inset(0)}
+}

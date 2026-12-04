@@ -1,0 +1,173 @@
+/* v3.9.1 폰 보완 (2026-12-04). 모든 규칙은 max-width:767px 안에만 있다. 컴퓨터 화면은 건드리지 않는다 */
+/* g1 mobile fixes: hero CTA, monitor preview, tap badge, tools/about spacing */
+@media (max-width:767px){
+  /* 0: readable subtitle on the black CTA (radius mismatch is the desktop design too, kept) */
+  .hero-cta .btn-sub small{opacity:.85}
+
+  /* 1 + 5: jebi preview (hero + tool card) - chip inside frame, no taskbar collision, no blur */
+  .home.jebi .pv-new{left:auto;right:1.2%;width:auto;min-width:27%;margin-left:0}
+  .home.jebi .pv-task{display:none}
+  .home.jebi .pv-bird{bottom:var(--strip)}
+  .home.jebi[data-step="3"] .pv-cal{filter:none;opacity:.5}
+  .home.jebi .pv-days{color:#3C4043}
+
+  /* 2: tap badge sits on the monitor's top-left corner (as on desktop), clear of stand and caption */
+  .mon-tap,html.mon3d .mon-tap{top:auto;bottom:calc(100% + 6px);left:6px}
+
+  /* 3: gap between ticker and Tools heading */
+  .tools{padding-top:48px}
+
+  /* 4: "Tools I build / and live with." on two lines */
+  .tl-en em br{display:none}
+  .tl-en em{white-space:nowrap}
+  .tl-en{font-size:clamp(34px,10.4vw,56px)}
+
+  /* 6: button gap + chip breathing room */
+  .tl-acts-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .tl-def .tl-chip{margin-top:8px}
+
+  /* 7: one pager indicator, less dead black */
+  .tl-mcount{display:none}
+  .tools.dark{padding-bottom:80px}
+
+  /* 8: profile panel top padding */
+  .about{padding-top:56px}
+}
+/* 0: at <=374px the CTA row overflowed the right gutter by ~27px: tighten and drop the decorative arrow on the black button */
+@media (max-width:767px) and (max-width:374px){
+  .hero .hero-cta{gap:8px}
+  .hero-cta .btn.btn-sub{padding:6px 12px;min-width:0}
+  .hero-cta .btn.btn-sub .arr{display:none}
+  .hero-link.hero-pill{padding:0 12px}
+}
+
+/* g2: 디자인 섹션 모바일 보정 (767px 이하만) */
+@media (max-width:767px){
+  /* 9·10: 포스터 줄. JS가 figure 전체(글 카드 포함)를 ±4도 돌려 여백을 먹는다.
+     figure는 바로 세우고, 그림만 살짝(1도) 기울여 장난스러운 느낌은 남긴다 */
+  #dz-adot,#dz-dongle{rotate:none!important}
+  #dz-adot>.dz-img{rotate:1deg}
+  #dz-dongle>.dz-img{rotate:-1deg}
+
+  /* 13: Kite Labs 발표 장표. 100px 3열 → 한 장 82% 가로 스와이프(누르면 기존 라이트박스) */
+  .dz-cap .dz-k-sl{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;gap:10px;
+    overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:18px;
+    margin:10px -18px 0;padding:0 18px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .dz-cap .dz-k-sl::-webkit-scrollbar{display:none}
+  .dz-k-sl .dz-th{scroll-snap-align:start}
+  .dz-k-sl .dz-th:hover{transform:none}
+
+  /* 14: Beyond The Rift 키아트. 파일(1600x900) 위아래 110px씩 검은 띠, 그림은 y110~790. 가운데 기준으로 띠만 잘라 낸다 */
+  #dz-btr>.dz-img img{aspect-ratio:1600/680;object-fit:cover;object-position:50% 50%}
+
+  /* 15: 무대. 위 44px를 이름표·던전/숲 줄로 비우고, 배경과 유닛은 그 아래 칸에 놓는다.
+     절대위치 자식에 grid-row를 주면 top/height %가 그 칸 기준이 된다(JS 수정 없음) */
+  .dz-stage{display:grid;grid-template-rows:44px 1fr;grid-template-columns:100%;aspect-ratio:1/1}
+  .dz-bg,.dz-stage:after,.dz-unit{grid-row:2;grid-column:1}
+  .dz-stage-h{left:12px;top:0;height:44px;display:flex;align-items:center;font-size:12px;color:rgba(255,255,255,.85)}
+  .dz-stage-bg{top:5px;right:8px;background:rgba(255,255,255,.08)}
+  .dz-stage-bg button{min-height:34px;padding:0 14px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+  .dz-stage-bg button[aria-pressed=true]{box-shadow:none}
+  /* 작은 유닛(픽시, 불꽃 정령 등)도 최소 44px 누를 자리 */
+  .dz-unit:after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);translate:-50% -50%}
+
+  /* 18: 게임 화면 줄과 Reamwalker 사이 간격 + 자연재해 스크린샷 위 창 제목줄 잘라 내기 */
+  .dz-strip{margin-bottom:clamp(48px,7vh,88px)}
+  .dz-sh[aria-label^="자연재해"]{--ar:1.975!important}   /* 파일 위 6%(흰 줄 + 창 아이콘) 잘라 냄 */
+  .dz-sh[aria-label^="자연재해"] img{object-position:50% 100%}
+}
+
+/* g3: mobile fixes (sketch pile, founder, jebi, nyang) */
+@media (max-width:767px){
+  /* 19: sketch-pile hint pill centred under the stack; counter centred in same band (pill covers it until first touch fades it) */
+  .sk-pile.deck .sk-hint.on-paper{left:50%!important;top:auto!important;bottom:10px;transform:translateX(-50%)}
+  .sk-pile.deck .sk-hint.on-paper.in{transform:translateX(-50%)}
+  .sk-pile.deck .sk-hint.on-paper.gone{transform:translate(-50%,6px)}
+  .sk-pile.deck .sk-count{left:50%;right:auto;bottom:16px;transform:translateX(-50%);text-align:center;font-size:13.5px;font-weight:600;color:var(--ink);transition:opacity .4s}
+  .sk-pile.deck .sk-hint.on-paper.in:not(.gone)~.sk-count{opacity:0}
+  .design:has(.sk-pile){padding-bottom:8px}
+
+  /* 20: greedy wrap instead of balance keeps "보여 주는" on one line */
+  .fd-h{text-wrap:wrap}
+
+  /* 21: darker step body text on the orange gradient */
+  .founder .fd-steps p{color:rgba(23,22,26,.92);font-weight:500}
+
+  /* 23: trim dead orange space under the sharefolio mockup */
+  .founder{padding-bottom:48px}
+
+  /* 24: label pill never shrinks/wraps; value wraps beside it */
+  .cu-how span{align-items:baseline;border-radius:18px}
+  .cu-how small{white-space:nowrap;flex-shrink:0}
+
+  /* 26: ring tucked behind the window, inside its right edge */
+  .jb-toy-ring{width:52px;right:18px;top:-24px;z-index:0}
+
+  /* 27: taller desk so the bird stands above the dock; stone tucked behind the corner */
+  .jb-mac{--jb-wh:440px}.jb-mac.jb-zoomed{--jb-wh:520px}
+  .jb-toy-dome{width:52px;left:-16px;bottom:18px;z-index:0}
+
+
+  /* 29: example chips stacked in one column beside the label; send button attached under the textarea */
+  .fg-eg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:start}
+  .fg-eg>span{padding-top:7px}
+  .fg-egb{grid-column:2;justify-self:start;max-width:100%}
+  .fg-sendrow{order:1}
+  .fg-eg,.fg-ev{order:2}
+  .fg-send{width:100%}
+}
+
+/* g4 mobile fixes — phone only, desktop untouched */
+@media (max-width:767px){
+  /* 30: FIG 03.0 is drawn at 460px and scaled ~0.78x by fitMock, so set text larger to land at ~12-13px */
+  .dg-vcp-top em{font-size:15.5px;color:#B5BAC1}
+  .dg-vcp-msg p{font-size:16.5px}
+  .dg-vcp-msg{min-height:0;padding:8px 10px}
+  .dg-vcp-rule{font-size:16px;color:#DBDEE1}
+  .dg-vcp-ff{display:none}
+
+  /* 31: tighter gap between projects */
+  .case-fold{padding-top:32px;padding-bottom:32px}
+  .case.open .case-fold{padding-bottom:24px}
+
+  /* 36 + 37: skill cards follow content height, softer tilt, room above the bar */
+  .skf4 .skc,.skc:first-child,.skc:last-child{aspect-ratio:auto;min-height:168px;gap:6px;padding:14px 16px 12px;transform:rotate(calc(var(--a) * .05))}
+  .skf4 .skc .skc-one{font-size:14.5px;line-height:1.5}
+  .skf4 .skc-f{margin-top:auto;padding-top:8px}
+  .skf4 .skf-cards{padding-bottom:94px}
+
+  /* 38: three stats in one row */
+  .ab-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 28px}
+  .ab-stats>div{padding:14px 8px 4px 0;gap:8px}
+  .ab-stats>div+div{padding-left:10px;border-top:0;border-left:1px solid var(--line)}
+  .ab-stats b{font-size:clamp(30px,9.5vw,40px)}
+  .ab-stats span{font-size:12px;line-height:1.35;word-break:keep-all}
+
+  /* 39: no dead band under the number, room for tilted cards/shadows, smaller peek */
+  .ab-c:not(.ab-demo) .ab-no{margin-bottom:8px}
+  .ab-c:not(.ab-demo) .ab-st{margin-top:18px}
+  .ab-c:not(.ab-demo){align-self:flex-start}
+  .ab-rail{padding-top:16px;padding-bottom:44px;margin-bottom:-28px}
+  .ab-track{gap:14px}
+  .ab-c{width:calc(100vw - var(--margin) * 2 - 18px)}
+
+  /* 40: 짜잔 stage no longer pins for a screen and a half */
+  .fin-a{height:auto}
+  .fin-stick{position:relative;height:62svh}
+  .fin-tada{font-size:clamp(84px,24vw,120px)}
+  .fin-in{padding-top:0}
+
+  /* 41: closing headline — smaller, deliberate break, no ghost outline on touch */
+  .fin-h{font-size:clamp(26px,8.2vw,34px)}
+  .fin-h,.fin-h .fin-t{letter-spacing:-.01em}
+  .fin-h .nw::before{content:"\A";white-space:pre}
+
+  /* 42: CTA → thank-you gap, centred to match */
+  .finale{padding-bottom:32px}
+  .end{padding-top:40px}
+  .end-in{justify-content:center;text-align:center}
+  .end-hi{margin:0 auto;text-wrap:balance;word-break:keep-all}
+}
+@media (max-width:767px) and (hover:none),(max-width:767px) and (pointer:coarse){
+  .fin-out .fin-l,.fin-out .fin-l2{-webkit-text-stroke:0}
+}
