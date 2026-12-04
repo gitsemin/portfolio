@@ -51,6 +51,7 @@
 
   /* ---------- 화면 넘기기 ---------- */
   var hit = $('screenHit');
+  var wipe = document.createElement('div'); wipe.className = 'wipe'; wipe.setAttribute('aria-hidden', 'true'); screen.appendChild(wipe);
   function setSlide() { slides.style.transform = 'translateX(' + (-100 * cur) + '%)'; }
   var started = false;
   function go(i, quiet, auto) {
@@ -59,12 +60,15 @@
     var first = !started; started = true;
     cur = n;
     var key = keys[cur], w = W.worlds[key], no = w.no || pad2(cur + 1);
-    /* 전환: 바로 넘기고 300ms 크로스페이드(어두운 화면에서 떠오름). 시간으로만 움직여 스크롤 위치에 멈춰 걸리지 않는다 */
-    setSlide();
-    if (!first && !reduce && !quiet && slides.animate) {
-      slides.getAnimations().forEach(function (a) { if (a.id === 'xf') a.cancel(); });
-      slides.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)', id: 'xf' });
-    }
+    /* 전환(v2에서 되살림): 주황 막이 왼쪽에서 덮고, 그 아래서 화면을 바꾼 뒤 오른쪽으로 걷힌다. 시간으로만 움직여 스크롤 위치에 멈춰 걸리지 않는다 */
+    if (!first && !reduce && !quiet && wipe.animate) {
+      wipe.getAnimations().forEach(function (a) { a.cancel(); });
+      var ez = 'cubic-bezier(.76,0,.24,1)';
+      wipe.animate([{ transform: 'scaleX(0)', transformOrigin: 'left' }, { transform: 'scaleX(1)', transformOrigin: 'left' }], { duration: 280, easing: ez }).onfinish = function () {
+        setSlide();
+        wipe.animate([{ transform: 'scaleX(1)', transformOrigin: 'right' }, { transform: 'scaleX(0)', transformOrigin: 'right' }], { duration: 280, easing: ez });
+      };
+    } else setSlide();
     [].forEach.call(slides.children, function (sl, j) { var hm = sl.querySelector('.home'); if (hm) hm.classList.toggle('is-active', j === cur); });
     rows.forEach(function (li, j) { li.classList.toggle('on', j === cur); });
     document.dispatchEvent(new CustomEvent('stage:slide', { detail: { key: key, index: cur } }));

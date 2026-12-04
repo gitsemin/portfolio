@@ -286,17 +286,17 @@
         },
         {
           id: 'founder', label: '쉐어폴리오', crit: ['PUBLISH', 'VALIDATE'],
-          body: '<p>토크폴리오는 창업 아이템 쉐어폴리오에 붙일 앱입니다. 쉐어폴리오는 합격한 선배의 실제 포트폴리오를 선배의 해설과 함께 보여 주는 서비스이고, 랜딩 sharefolio.kr을 운영하고 있습니다. 학생 설문 74명, 현직자 19명 연락, 모두의창업 1라운드 진출까지의 이야기는 <a class="tk-fd-link" href="#founder">Founder</a>에 따로 적었습니다.</p>'
+          body: '<p>토크폴리오는 창업 아이템 쉐어폴리오에 붙일 앱입니다. 쉐어폴리오는 합격한 선배의 실제 포트폴리오를 선배의 해설과 함께 보여 주는 서비스이고, 랜딩 sharefolio.kr을 운영하고 있습니다. 학생 설문 74명, 현직자 19명 인터뷰, 모두의창업 1라운드 진출까지의 이야기는 <a class="tk-fd-link" href="#founder">Founder</a>에 따로 적었습니다.</p>'
         }
       ],
       metrics: [
         { value: 74, suffix: '명', label: '설문 응답' },
-        { value: 19, suffix: '명', label: '현직자 연락' }
+        { value: 19, suffix: '명', label: '현직자 인터뷰' }
       ],
       bpv: {
         build: ['대표로 기획 · 디자인 · 개발', '빌드 없는 웹앱, 키 없으면 규칙 모드'],
         publish: ['sharefolio.kr, hongsemin.com 운영', '모두의창업 진행 중'],
-        validate: ['학생 설문 74명', '현직자 19명 연락'],
+        validate: ['학생 설문 74명', '현직자 19명 인터뷰'],
         ai: ['LLM 모드는 사진을 보고 되묻고 문장을 다듬음', '키가 없으면 규칙 모드로 계속 동작']
       },
       links: [

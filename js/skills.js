@@ -133,7 +133,7 @@
     var pid = c.href.split('#sk-')[1], p = byId[pid], sub = c.id !== pid;
     var first = !sub || /-0$/.test(c.id);
     var el = d.createElement('article');
-    el.className = 'gc b-' + c.b;
+    el.className = 'gc b-' + c.b + (k % 3 === 0 ? ' dk' : ''); // 검정 카드는 묶음과 상관없이 셋 중 하나꼴로 섞는다
     el.id = first ? 'sk-' + pid : 'sk-' + c.id; // 홈 카드의 skills.html#sk-<id> 링크가 이 자리로 온다
     el.style.setProperty('--c', COL[c.b]);
     var meta = [c.files ? '파일 ' + c.files + '개' : '', c.steps ? c.steps + '단계' : ''].filter(Boolean).join(' · ');

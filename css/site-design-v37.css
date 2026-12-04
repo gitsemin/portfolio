@@ -19,7 +19,7 @@
 }
 
 /* v3.9: 게임 화면 갤러리 — 설명 없이, 줄마다 폭을 꽉 채우는 사진첩 배치(비율 그대로, 스크롤바 없음) */
-.dz-strip{display:flex;flex-wrap:wrap;gap:clamp(8px,.9vw,14px)}
+.dz-strip{display:flex;flex-wrap:wrap;gap:clamp(8px,.9vw,14px);margin-bottom:clamp(48px,7vh,88px)}   /* 다른 작업 줄과 같은 간격(림워커와 붙지 않게) */
 .dz-strip:after{content:"";flex:999 1 0}   /* 마지막 줄이 억지로 늘어나지 않게(넓은 화면) */
 @media (max-width:767px){.dz-strip:after{display:none}}
 .dz-sh{flex:var(--ar) 1 calc(var(--ar) * clamp(150px,15vw,240px));aspect-ratio:var(--ar);padding:0;border:0;border-radius:6px;overflow:hidden;background:#111;cursor:zoom-in;box-shadow:0 0 0 1px var(--line);transition:transform .35s var(--ease-out),box-shadow .35s}
