@@ -19,6 +19,8 @@ html.mon3d .bezel:has(.screen-hit:focus-visible){box-shadow:none}
 html.mon3d .face{position:absolute;left:2.069%;right:2.069%;top:2.960%;bottom:2.960%;padding:0;border-radius:0;background:#000;box-shadow:none;transform-origin:0 0;backface-visibility:hidden;will-change:transform}
 html.mon3d .face:before{content:none}
 html.mon3d .screen{border-radius:0}
+/* 안쪽 화면 모서리도 둥글게(유리 안 검은 테두리 안에서) */
+html.mon3d .face{border-radius:calc(var(--mw) * .016);overflow:hidden}
 /* 포커스 고리는 유리 가장자리에 딱 붙인다(둥근 본체 밖으로 네모가 삐져나오지 않게) */
 html.mon3d .face:has(.screen-hit:focus-visible){outline:3px solid var(--signal);outline-offset:0}
 
