@@ -73,3 +73,7 @@
 
 /* v3.7 58-4: 흩뿌린 더미에는 안내 알약이 없다(넘기기 더미의 종이 위 안내만) */
 .sk-pile:not(.deck) .sk-hint{display:none}
+
+/* 무대 버벅임 줄이기: 유닛은 미리 합성 레이어로 올리고, 배경 버튼의 블러(움직이는 유닛 위에서 매 프레임 다시 계산)는 뺀다 */
+.dz-unit,.dz-u-b{will-change:transform}
+.dz-stage-bg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.5)}

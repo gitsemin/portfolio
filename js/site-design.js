@@ -83,6 +83,10 @@
     ['chimera','키메라','m',85,29,18],['banshee','벤시','m',58,33,21],['pixie','픽시','m',48,41,14],['skeleton','해골','m',56,62,22],
     ['fire-spirit','불정령','m',45,68,15],['succubus','서큐버스','m',69,45,22],['necromancer','강령술사','m',64,84,23],['lava-slime','용암슬라임','m',47,93,13],
     ['minotaur','미노타우르스','m',78,67,27],['golem','골렘','m',92,54,29],['orc-chief','우두머리 오크','m',80,96,28],['treant','고대 트렌트','m',94,92,33]];
+  /* 원본 크기. 그림이 오기 전에도 자리를 잡아 두어 걸어 들어오는 중에 튀지 않게 한다 */
+  var SZ = {archer:[269,340],knight:[218,340],mage:[260,340],brawler:[240,340],warrior:[284,340],bloodknight:[326,340],chimera:[340,219],banshee:[207,340],
+    pixie:[256,323],skeleton:[253,340],'fire-spirit':[327,284],succubus:[340,337],necromancer:[340,293],'lava-slime':[315,262],minotaur:[340,326],golem:[313,340],
+    'orc-chief':[337,340],treant:[280,340]};
   function roster() {
     return '<div class="dz-stage" role="group" aria-label="Beyond The Rift 캐릭터와 몬스터 ' + ROSTER.length + '종">' +
       '<img class="dz-bg on" src="' + IMG + 'btr/stage-dungeon.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" draggable="false">' +
@@ -92,7 +96,7 @@
       ROSTER.map(function (r, i) {
         return '<button class="dz-unit ' + r[2] + '" type="button" data-u="' + r[0] + '" style="left:' + r[3] + '%;top:' + r[4] + '%;height:' + r[5] + '%;z-index:' + r[4] +
           ';--d:' + (i * 0.23 % 1.6).toFixed(2) + 's;--in:' + ((r[2] === 'h' ? r[3] : 100 - r[3]) * 0.012 + (i % 3) * 0.08).toFixed(2) + 's" aria-label="' + r[1] + '">' +
-          '<span class="dz-u-b"><img src="' + IMG + 'btr/' + r[0] + '.webp" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="dz-unit-n">' + r[1] + '</span></button>';
+          '<span class="dz-u-b"><img src="' + IMG + 'btr/' + r[0] + '.webp" alt="" width="' + SZ[r[0]][0] + '" height="' + SZ[r[0]][1] + '" loading="lazy" decoding="async" draggable="false"></span><span class="dz-unit-n">' + r[1] + '</span></button>';
       }).join('') +
       /* v3.7 57-2: 누르면 뜨는 이름표 카드(큰 초상 + 진영 + 이름). 사실만: 캐릭터/몬스터, 혈기사의 두 폼 */
       '<div class="dz-card" role="status" aria-live="polite" hidden><span class="dz-card-p"><img alt="" draggable="false"></span>' +
@@ -101,8 +105,23 @@
   }
   function stage(st) {
     var us = [].slice.call(st.querySelectorAll('.dz-unit')), raf = 0, px = 0, py = 0;
+    /* 그림을 미리 받아 두고(화면 1200px 앞에서), 다 풀린 뒤에 입장시킨다. 늦어도 2.5초면 그냥 입장 */
+    var imgs = [].slice.call(st.querySelectorAll('img')), ready = null, seen = false;
+    function load() {
+      if (ready) return ready;
+      imgs.forEach(function (im) { im.loading = 'eager'; });
+      ready = Promise.all(imgs.map(function (im) { return im.decode ? im.decode().catch(function () {}) : 0; }));
+      return ready;
+    }
+    function enter() {
+      if (seen) return; seen = true;
+      var go = function () { requestAnimationFrame(function () { st.classList.add('in'); }); };
+      Promise.race([load(), new Promise(function (ok) { setTimeout(ok, 2500); })]).then(go);
+    }
     if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { st.classList.add('in'); io.disconnect(); } }, { threshold: 0.3 });
+      var pre = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { load(); pre.disconnect(); } }, { rootMargin: '1200px 0px' });
+      pre.observe(st);
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { enter(); io.disconnect(); } }, { threshold: 0.3 });
       io.observe(st);
     } else st.classList.add('in');
     function near() {
@@ -229,7 +248,12 @@
   root.innerHTML = h;
   /* 대표 이미지는 화면 800px 앞에서 미리 받는다: 들어온 순간 빈 흰 종이가 보이지 않게(FB48). 썸네일은 lazy 그대로 */
   var mains = [].slice.call(root.querySelectorAll('.dz-img img[data-src]'));
-  function srcOf(im) { if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }
+  /* 큰 원본은 화면 밖에서 먼저 풀어 둔 뒤 바꿔 끼운다. 바꾸는 순간 디코딩이 몰려 옆 무대 애니메이션이 끊기던 문제 */
+  function srcOf(im) {
+    var u = im.dataset.src; if (!u) return; im.removeAttribute('data-src');
+    var pre = new Image(); pre.decoding = 'async'; pre.src = u;
+    (pre.decode ? pre.decode() : Promise.resolve()).then(function () { im.src = u; }, function () { im.src = u; });
+  }
   if ('IntersectionObserver' in window) {
     var pio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { srcOf(e.target); pio.unobserve(e.target); } }); }, { rootMargin: '1400px 0px' });
     mains.forEach(function (im) { pio.observe(im); });
