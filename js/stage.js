@@ -123,7 +123,8 @@
   var tx = 0, ty = 0, rx = 0, ry = 0, zoom = 0, tz = 0, glare = screen.querySelector('.glare i'), onScreen = 0, onS = 0;
   var running = false, stageVisible = true, idle = 0, lastY = 1e9, lastX = 1e9, lastZ = -1, lastG = 1e9, lastP = 0;
   window.addEventListener('scroll', function () { if (stageVisible) wake(); }, { passive: true });
-  function wake() { idle = 0; if (!running) { running = true; requestAnimationFrame(frame); } }
+  /* 성능(2026-12-04): 자세 루프는 W.frame 읽기 단계에서 값(scrollY 등)을 읽고, rig·glare 스타일은 쓰기 단계에 모아 쓴다 */
+  function wake() { idle = 0; if (!running) { running = true; W.frame.read(frame); } }
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse') return;
     tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2;
@@ -150,7 +151,7 @@
       var mx3 = still ? 0 : rx, my3 = still ? 0 : ry;
       W.mon3d.input(mx3, my3, zoom, onS);
       if (Math.abs((still ? 0 : tx) - rx) + Math.abs((still ? 0 : ty) - ry) + Math.abs(tz - zoom) + Math.abs(onScreen - onS) < .002 && ++idle > 20) { running = false; return; }
-      requestAnimationFrame(frame); return;
+      W.frame.read(frame); return;
     }
     var breath = still ? 0 : Math.sin(t / 955) * .3;
     var k = 1 - zoom;
@@ -165,11 +166,12 @@
     var moved = Math.abs(Y - lastY) > .001 || Math.abs(X - lastX) > .001 || zoom !== lastZ || Math.abs(G - lastG) > .05 || p !== lastP;
     if (moved) {
       lastP = p;
-      rig.style.transform = (p * k ? (duo ? 'scale(' + (1 + .06 * p * k).toFixed(4) + ') ' : 'translateY(' + (-6 * p * k).toFixed(2) + 'vh) scale(' + (1 - .08 * p * k).toFixed(4) + ') ') : '') + 'rotateY(' + Y.toFixed(2) + 'deg) rotateX(' + X.toFixed(2) + 'deg)';
-      if (glare) glare.style.transform = 'translateX(' + G.toFixed(1) + '%)';
+      var rigTf = (p * k ? (duo ? 'scale(' + (1 + .06 * p * k).toFixed(4) + ') ' : 'translateY(' + (-6 * p * k).toFixed(2) + 'vh) scale(' + (1 - .08 * p * k).toFixed(4) + ') ') : '') + 'rotateY(' + Y.toFixed(2) + 'deg) rotateX(' + X.toFixed(2) + 'deg)';
+      var glTf = 'translateX(' + G.toFixed(1) + '%)';
+      W.frame.write(function () { rig.style.transform = rigTf; if (glare) glare.style.transform = glTf; });
       lastY = Y; lastX = X; lastZ = zoom; lastG = G; idle = 0;
     } else if (!breath && ++idle > 20) { running = false; return; }
-    requestAnimationFrame(frame);
+    W.frame.read(frame);
   }
   wake();
 
@@ -267,15 +269,21 @@
     if (useScreen) {
       /* 화면 안은 미리보기의 지금 프레임 그대로(in-world 클래스로 재생만 멈춘다). 다 덮으면 세계를 바로 붙인다 */
       tz = 1; wake(); pin.classList.add('entering');
-      var t = screenTarget();
-      scene.style.transformOrigin = t.origin;
-      var a = scene.animate([{ transform: 'none' }, { transform: t.tf }], { duration: 680, easing: CAM, fill: 'forwards' });
-      a.onfinish = function () {
-        if (open !== key) return;
-        fin();
-        /* 다 덮었으면 모니터는 세계 뒤로 물러난다(entering의 z-index 85가 남으면 세계 위에 모니터가 비친다) */
-        requestAnimationFrame(function () { a.cancel(); scene.style.transformOrigin = ''; html.classList.remove('entering'); });
-      };
+      /* 성능(2026-12-04): 방금 바꾼 in-world·entering 상태를 여기서 바로 재면 문서 전체 강제 레이아웃이 된다.
+         바로 다음 프레임의 읽기 단계에서 재고(그 프레임에 어차피 필요한 레이아웃) 같은 프레임 쓰기 단계에서 줌을 건다. 원래와 같은 프레임에 0%가 그려진다 */
+      W.frame.read(function () {
+        var t = screenTarget();
+        W.frame.write(function () {
+          scene.style.transformOrigin = t.origin;
+          var a = scene.animate([{ transform: 'none' }, { transform: t.tf }], { duration: 680, easing: CAM, fill: 'forwards' });
+          a.onfinish = function () {
+            if (open !== key) return;
+            fin();
+            /* 다 덮었으면 모니터는 세계 뒤로 물러난다(entering의 z-index 85가 남으면 세계 위에 모니터가 비친다) */
+            W.frame.write(function () { a.cancel(); scene.style.transformOrigin = ''; html.classList.remove('entering'); });
+          };
+        });
+      });
       return;
     }
     /* 화면 밖 버튼(케이스, 창업)에서 들어오면 그 버튼에서 펼친다 */

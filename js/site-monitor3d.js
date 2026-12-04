@@ -208,7 +208,9 @@
     }
 
     var running = false, vis = true;
-    function wake() { if (ready && !running) { running = true; last = 0; requestAnimationFrame(frame); } }
+    /* 성능(2026-12-04): 프레임 루프를 W.frame에 맞춘다. 읽기 단계에서 scrollY·Tools 위치를 읽어 자세를 계산하고,
+       그리기(WebGL + .face matrix3d·탭·반사 스타일 쓰기)는 같은 프레임 쓰기 단계로 미룬다. 다른 파일의 쓰기 뒤에 읽어 강제 레이아웃이 나지 않게 */
+    function wake() { if (ready && !running) { running = true; last = 0; W.frame.read(frame); } }
     api.wake = wake;
     function frame(now) {
       if (!vis || document.hidden || html.classList.contains('in-world') || !L.ok) { running = false; return; }
@@ -220,7 +222,7 @@
         var d = t[n] - cur[n];
         if (Math.abs(d) > (n === 's' ? 1e-4 : .004)) { cur[n] += d * kk; moved = true; } else cur[n] = t[n];
       }
-      if (moved || dirty) { dirty = false; draw(); requestAnimationFrame(frame); } else running = false;
+      if (moved || dirty) { dirty = false; W.frame.write(draw); W.frame.read(frame); } else running = false;
     }
 
     window.addEventListener('scroll', wake, { passive: true });

@@ -32,11 +32,12 @@
     return out;
   }
 
-  function draw(el) {
-    var c = el._dlc;
-    if (c.parentNode !== el) el.appendChild(c); // textContent로 숫자를 바꾸면 캔버스도 지워진다
+  /* 성능(2026-12-04): 그리기를 재기(measure: 위치 읽기 + 오프스크린 계산)와 찍기(paint: 캔버스·스타일 쓰기)로 나눴다.
+     여러 글자를 한 번에 그릴 때 모두 먼저 재고 나서 모두 찍는다(읽기·쓰기가 섞여 생기던 강제 레이아웃 제거). 결과 점은 같다.
+     캔버스는 position:absolute라 글자 위치에 영향이 없어, 다시 붙이는 일도 찍기 단계로 옮겼다 */
+  function measure(el) {
     var er = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
-    if (!w || !h) return;
+    if (!w || !h) return { el: el };
     var k = er.width / w || 1; // 변형(scale) 중이어도 제자리 좌표로
     var size = parseFloat(getComputedStyle(el).fontSize);
     // ponytail: 작은 제목(모바일 44~64px)은 간격을 최대 25% 좁힌다. 더 작아지면 아래 0.75에서 멈춘다
@@ -58,9 +59,6 @@
     });
     var d = ox.getImageData(0, 0, off.width, off.height).data, OW = off.width, OH = off.height;
     var dpr = Math.min(3, window.devicePixelRatio || 1);
-    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-    c.style.cssText = 'left:' + (-padX) + 'px;top:' + (-padY) + 'px;width:' + W + 'px;height:' + H + 'px';
-    var x2 = c.getContext('2d'); x2.setTransform(dpr, 0, 0, dpr, 0, 0);
     var r = g * .36, paths = {}, ofs = [-g / 3, 0, g / 3];
     // 격자는 요소 왼쪽 위에 맞춘다
     var x0 = padX % g + g / 2 - g, y0 = padY % g + g / 2 - g;
@@ -78,15 +76,31 @@
       var p = paths[col] || (paths[col] = new Path2D());
       p.moveTo(X + r, y); p.arc(X, y, r, 0, Math.PI * 2);
     }
-    for (var key in paths) { x2.fillStyle = key; x2.fill(paths[key]); }
+    return { el: el, W: W, H: H, padX: padX, padY: padY, dpr: dpr, paths: paths };
+  }
+  function paint(m) {
+    var el = m.el, c = el._dlc;
+    if (c.parentNode !== el) el.appendChild(c); // textContent로 숫자를 바꾸면 캔버스도 지워진다
+    if (!m.paths) return;
+    var W = m.W, H = m.H, dpr = m.dpr;
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    c.style.cssText = 'left:' + (-m.padX) + 'px;top:' + (-m.padY) + 'px;width:' + W + 'px;height:' + H + 'px';
+    var x2 = c.getContext('2d'); x2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (var key in m.paths) { x2.fillStyle = key; x2.fill(m.paths[key]); }
     el.classList.add('dl-on');
   }
+  function drawAll(a) { a.map(measure).forEach(paint); }
 
-  var due = new Set(), raf = 0;
-  function later(el) { due.add(el); if (!raf) raf = requestAnimationFrame(function () { raf = 0; var a = Array.from(due); due.clear(); a.forEach(draw); }); }
+  var due = new Set(), raf = 0, F = window.W && window.W.frame;
+  /* 다음 프레임: 읽기 단계에서 모두 재고, 같은 프레임 쓰기 단계에서 모두 찍는다 */
+  function later(el) {
+    due.add(el); if (raf) return; raf = 1;
+    var run = function () { raf = 0; var a = Array.from(due); due.clear(); var ms = a.map(measure); if (F) F.write(function () { ms.forEach(paint); }); else ms.forEach(paint); };
+    if (F) F.read(run); else requestAnimationFrame(run);
+  }
 
   Promise.all([document.fonts.load('400 1em ' + FACE), document.fonts.load('italic 400 1em ' + FACE)]).catch(function () {}).then(function () { return document.fonts.ready; }).then(function () {
-    els.forEach(draw);
+    drawAll(els);
     var ro = 'ResizeObserver' in window && new ResizeObserver(function (es) { es.forEach(function (e) { later(e.target); }); });
     var mo = new MutationObserver(function (ms) { ms.forEach(function (m) { var el = (m.target.nodeType === 3 ? m.target.parentElement : m.target).closest('.dl'); if (!el) return; if (el._dlc.parentNode !== el) el.appendChild(el._dlc); later(el); }); });
     els.forEach(function (el) { if (ro) ro.observe(el); mo.observe(el, { childList: true, characterData: true, subtree: true }); });

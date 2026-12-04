@@ -90,12 +90,15 @@
   }
   /* 캐릭터는 행 오른쪽 끝(써 보기 버튼 위)에서 솟는다: 커서 옆 미니 모니터와 겹치지 않고, 이름이 미끄러져도 가리지 않는다 */
   function placeChars() {
+    /* 성능: 네 행을 먼저 다 재고, 그다음 한꺼번에 쓴다(행마다 읽기·쓰기를 섞으면 강제 레이아웃) */
+    var out = [];
     rows.forEach(function (row) {
       var c = row.querySelector('.tl-char'), line = row.querySelector('.tl-line');
       if (!c) return;
       var cw = c.offsetWidth || 140, m = parseFloat(getComputedStyle(line).paddingRight) || 24;
-      c.style.setProperty('--cx', Math.max(80, line.clientWidth - cw - m - 40) + 'px');
+      out.push([c, Math.max(80, line.clientWidth - cw - m - 40) + 'px']);
     });
+    out.forEach(function (o) { o[0].style.setProperty('--cx', o[1]); });
   }
 
   /* ---------- 데스크톱: 스포트라이트 + 미니 모니터 ---------- */
@@ -166,19 +169,30 @@
 
   /* ---------- 스크롤 키네틱: 행이 좌우로 미끄러지고, 가운데를 지난 번호가 켜진다 ---------- */
   var cmd = document.getElementById('tlCmd'), cmdX = 0, cmdT = 0, cmdLoop = false;
-  function onScroll() {
-    var vh = innerHeight;
+  /* 성능: 읽기(readRows)와 쓰기(writeRows)를 나눈다. 행 rect는 안쪽 .tl-name의 transform(--sx)과 무관해서 먼저 다 재도 값이 같다.
+     지금 행의 .tl-lit rect만 새 --sx를 따라 움직이므로, 쓰기 전에 잰 값에 --sx 차이를 더한다(.tl-name은 translate3d(--sx)만 받는다) */
+  var sxNow = rows.map(function () { return 0; });
+  function readRows() {
+    var vh = innerHeight, out = [];
     rows.forEach(function (row, i) {
       var r = row.getBoundingClientRect();
       if (r.bottom < -200 || r.top > vh + 200) return;
-      var c = r.top + r.height / 2 - vh / 2;
-      if (!reduce && !mobile.matches) row.style.setProperty('--sx', Math.max(-20, Math.min(160, (i % 2 ? -1 : 1) * c * .25)).toFixed(1) + 'px');
-      if (c < 0) row.classList.add('seen');
-      if (hot === row) { var lit = row.querySelector('.tl-lit'), lr = lit.getBoundingClientRect(); lit.style.setProperty('--mx', (mx - lr.left).toFixed(0) + 'px'); lit.style.setProperty('--my', (my - lr.top).toFixed(0) + 'px'); }
+      var c = r.top + r.height / 2 - vh / 2, o = { i: i, c: c, sx: null, lit: null, lr: null };
+      if (!reduce && !mobile.matches) o.sx = Math.max(-20, Math.min(160, (i % 2 ? -1 : 1) * c * .25)).toFixed(1);
+      if (hot === row) { o.lit = row.querySelector('.tl-lit'); o.lr = o.lit.getBoundingClientRect(); }
+      out.push(o);
+    });
+    return out;
+  }
+  function writeRows(out) {
+    out.forEach(function (o) {
+      var row = rows[o.i], dx = 0;
+      if (o.sx != null) { var v = parseFloat(o.sx); dx = v - sxNow[o.i]; if (dx) { sxNow[o.i] = v; row.style.setProperty('--sx', o.sx + 'px'); } }
+      if (o.c < 0) row.classList.add('seen');
+      if (o.lit) { o.lit.style.setProperty('--mx', (mx - (o.lr.left + dx)).toFixed(0) + 'px'); o.lit.style.setProperty('--my', (my - o.lr.top).toFixed(0) + 'px'); }
     });
   }
-  var tk = false;
-  window.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; onScroll(); }); } }, { passive: true });
+  function onScroll() { writeRows(readRows()); }
   window.addEventListener('resize', function () { placeChars(); onScroll(); });
   if (document.fonts) document.fonts.ready.then(function () { placeChars(); onScroll(); });
   placeChars(); onScroll();
@@ -260,46 +274,83 @@
     if (wmN) wmN.textContent = pad2(i + 1);
     if (wmT) { var t = shortName(W.worlds[keys[i]], keys[i]); wmT.textContent = t; wmT.style.setProperty('--n', t.length); }
   }
-  function rail(i, f) {
+  /* 성능: 레일·지금 단계·무대 끝을 "읽기(read*) → 쓰기(write*)"로 나눴다. 계산식은 그대로 */
+  function readRail(i) {
     /* 레일: 지금 행의 눈금까지 차오르고, 다음 눈금 쪽으로 단계 안 진행만큼 더 */
-    if (!rows[i]) return;
+    if (!rows[i]) return null;
     var n = rows.length - 1, r0 = rows[0].offsetTop + 27, rl = rows[n].offsetTop + 27;
     var a0 = rows[i].offsetTop + 27, a1 = rows[i + 1] ? rows[i + 1].offsetTop + 27 : a0;
-    list.style.setProperty('--r0', r0 + 'px'); list.style.setProperty('--r1', (list.clientHeight - rl) + 'px');
-    list.style.setProperty('--rail', Math.max(0, a0 + (a1 - a0) * Math.max(0, Math.min(1, f)) - r0).toFixed(1) + 'px');
+    return { r0: r0, rl: rl, a0: a0, a1: a1, ch: list.clientHeight };
+  }
+  function writeRail(g, i, f) {
+    if (!g) return;
+    list.style.setProperty('--r0', g.r0 + 'px'); list.style.setProperty('--r1', (g.ch - g.rl) + 'px');
+    list.style.setProperty('--rail', Math.max(0, g.a0 + (g.a1 - g.a0) * Math.max(0, Math.min(1, f)) - g.r0).toFixed(1) + 'px');
     rows.forEach(function (r, j) { r.classList.toggle('past-on', j < i); });
   }
-  function pickLive() {
-    if (!html.classList.contains('duo-on') || (W.stage && W.stage.open) || !pinBox) return;
+  function readLive() {
+    if (!html.classList.contains('duo-on') || (W.stage && W.stage.open) || !pinBox) return null;
     var g = pinGeo(), y = window.scrollY || 0, p = (y - g.top) / g.run;
     var sr = sec.getBoundingClientRect(), at;
     if (sr.top >= innerHeight * .5 || sr.bottom <= innerHeight * .2) at = -1;
     else at = Math.max(0, Math.min(keys.length - 1, Math.floor(p * keys.length)));
+    return { at: at, f: p * keys.length - at, g: at >= 0 ? readRail(at) : null };
+  }
+  /* 단계가 바뀐 프레임이면 true. 그때만 행 펼침이 바뀌므로 레일 눈금을 원래처럼 쓰고 난 뒤에 다시 잰다(드묾) */
+  function writeLive(L) {
+    if (!L) return false;
+    var at = L.at, ch = at !== live;
     if (at >= 0 && at !== live && live >= 0 && !moved) { moved = true; html.classList.add('tl-moved'); }
     setLive(at);
-    if (at >= 0) rail(at, p * keys.length - at);
+    if (at >= 0) writeRail(ch ? readRail(at) : L.g, at, L.f);
+    return ch;
   }
+  function pickLive() { writeLive(readLive()); }
   /* 무대의 끝: 떨어지기 직전 20vh 동안 모니터가 조금 작아지며 옅어진다(transform·opacity만) */
   var duoEl = document.getElementById('duo'), aboutEl = document.getElementById('about'), lastEx = -1, lastExo = -1;
-  function exitBeat() {
-    if (!duoEl || !pinBox) return;
-    if (!html.classList.contains('duo-on') || !pinBox.offsetHeight) { if (lastEx !== 0) { lastEx = 0; duoEl.style.setProperty('--ex', '0'); } return; }
+  /* 성능: --ex·--exo를 쓰는 건 .duo-grid .scene 하나뿐이다. 큰 #duo 대신 #scene에 쓰고, 상속하지 않는 변수로 등록해
+     모니터 속 자식들의 스타일을 매 프레임 다시 계산하지 않게 한다(값·식은 그대로, var(--ex,0) 기본값도 그대로) */
+  var exEl = scene || duoEl;
+  if (window.CSS && CSS.registerProperty) ['--ex', '--exo'].forEach(function (n) { try { CSS.registerProperty({ name: n, syntax: '*', inherits: false }); } catch (e) {} });
+  function readExit() {
+    if (!duoEl || !pinBox) return null;
+    if (!html.classList.contains('duo-on') || !pinBox.offsetHeight) return { off: true };
     /* v3.5 5: 모니터는 다음 섹션(About 종이 시트)이 올라올 때 물러난다(scale .9, -40px). 04 캡션이 화면을 떠난 뒤에야 옅어지고, 시트가 덮는다 */
-    var ab = aboutEl ? aboutEl.getBoundingClientRect().top : 1e9, cap = rows.length ? rows[rows.length - 1].querySelector('.tl-def') : null;
-    var ex = reduce ? 0 : Math.max(0, Math.min(1, (innerHeight - ab) / (innerHeight * .6)));
+    var vh = innerHeight, ab = aboutEl ? aboutEl.getBoundingClientRect().top : 1e9, cap = rows.length ? rows[rows.length - 1].querySelector('.tl-def') : null;
+    var ex = reduce ? 0 : Math.max(0, Math.min(1, (vh - ab) / (vh * .6)));
     var cb = cap ? cap.getBoundingClientRect().bottom : 1e9, exo = reduce ? 0 : Math.max(0, Math.min(1, -cb / 160));
-    if (Math.abs(ex - lastEx) >= .002 || exo !== lastExo) { lastEx = ex; lastExo = exo; duoEl.style.setProperty('--ex', ex.toFixed(3)); duoEl.style.setProperty('--exo', exo.toFixed(3)); }
-    duoEl.classList.toggle('sheet-up', ab < innerHeight - 2);
-    duoEl.classList.toggle('past', sec.getBoundingClientRect().bottom < -80);
+    return { off: false, ex: ex, exo: exo, up: ab < vh - 2, past: sec.getBoundingClientRect().bottom < -80 };
   }
-  /* 무대 근처에서만 잰다(V34 리뷰 10). 한 프레임에 한 번 */
-  var duoNear = true, stTk = false;
-  if ('IntersectionObserver' in window && duoEl) new IntersectionObserver(function (es) { duoNear = es[0].isIntersecting; if (duoNear) { pickLive(); exitBeat(); } }, { rootMargin: '200px 0px' }).observe(duoEl);
-  window.addEventListener('scroll', function () { if (!duoNear || stTk) return; stTk = true; requestAnimationFrame(function () { stTk = false; pickLive(); exitBeat(); }); }, { passive: true });
+  function writeExit(E) {
+    if (!E) return;
+    if (E.off) { if (lastEx !== 0) { lastEx = 0; exEl.style.setProperty('--ex', '0'); } return; }
+    if (Math.abs(E.ex - lastEx) >= .002 || E.exo !== lastExo) { lastEx = E.ex; lastExo = E.exo; exEl.style.setProperty('--ex', E.ex.toFixed(3)); exEl.style.setProperty('--exo', E.exo.toFixed(3)); }
+    duoEl.classList.toggle('sheet-up', E.up);
+    duoEl.classList.toggle('past', E.past);
+  }
+  function exitBeat() { writeExit(readExit()); }
+  function stNow() { var L = readLive(), E = readExit(); if (writeLive(L)) E = readExit(); writeExit(E); }
+  /* 무대 근처에서만 잰다(V34 리뷰 10). 한 프레임에 한 번.
+     성능: 행 키네틱과 무대를 한 번의 W.frame.read(모두 읽기) → W.frame.write(모두 쓰기)로 묶었다 */
+  var duoNear = true, stDue = false, tk = false;
+  function tick() {
+    tk = false;
+    var R = readRows(), st = stDue, L = null, E = null;
+    stDue = false;
+    if (st) { L = readLive(); E = readExit(); }
+    W.frame.write(function () {
+      writeRows(R);
+      if (!st) return;
+      if (writeLive(L)) E = readExit();
+      writeExit(E);
+    });
+  }
+  if ('IntersectionObserver' in window && duoEl) new IntersectionObserver(function (es) { duoNear = es[0].isIntersecting; if (duoNear) stNow(); }, { rootMargin: '200px 0px' }).observe(duoEl);
+  window.addEventListener('scroll', function () { if (duoNear) stDue = true; if (!tk) { tk = true; W.frame.read(tick); } }, { passive: true });
   exitBeat();
   (duoMQ.addEventListener ? duoMQ.addEventListener('change', setDuo) : duoMQ.addListener(setDuo));
   setDuo(); pickLive(); exitBeat();
-  window.addEventListener('resize', function () { requestAnimationFrame(exitBeat); });
+  window.addEventListener('resize', function () { W.frame.read(function () { var E = readExit(); W.frame.write(function () { writeExit(E); }); }); });
 
   /* ---------- 모바일: 가로 카드, 보이는 카드만 재생 ---------- */
   var mini = null, miniRow = null;

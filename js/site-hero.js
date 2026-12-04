@@ -59,42 +59,55 @@
 
   /* ---------- 선택 상자: 낱말에서 낱말로 옮겨 다닌다 (BRIEF 37). 올린 낱말로, 가만두면 혼자 한 바퀴 ---------- */
   var selWd = null;
-  function placeSel(wd) {
+  /* defer: W.frame 읽기 단계에서 부를 때 true. 읽기는 지금, 쓰기는 같은 프레임 쓰기 단계로 미룬다(강제 레이아웃 방지) */
+  function placeSel(wd, defer) {
     if (!sel || !wrap) return;
     wd = wd || selWd || words.filter(function (w) { return w.textContent.replace('.', '') === '직접'; })[0] || words[0];
     if (!wd) return;
     selWd = wd;
     var wr = wrap.getBoundingClientRect(), b = wd.getBoundingClientRect(), x = b.left - wr.left - 4, y = b.top - wr.top + b.height * .1, w = b.width + 8, hh = b.height * .84;
-    sel.style.width = w + 'px'; sel.style.height = hh + 'px';
-    sel.style.setProperty('--sx', x + 'px'); sel.style.setProperty('--sy', y + 'px');
     /* Semin 커서는 상자 바깥 모서리(V34 B-37): 아랫줄 낱말은 오른쪽 아래(훅 위 여백), 윗줄 낱말은 제목 위 여백(글자를 덮지 않는다) */
     var up = wd.closest('.ln') === lines[0];   /* 윗줄 낱말: 아랫줄 글자를 덮지 않게 오른쪽 위 바깥으로 */
     var cyy = up ? -46 : y + hh + 3, hdrH = parseFloat(getComputedStyle(html).getPropertyValue('--hdr')) || 64;
     cyy = Math.max(cyy, hdrH + 12 - wr.top);   /* v3.5 13: 라벨은 헤더·알약 줄 아래에만 */
     var lastW = !!wd.querySelector('.dot');   /* 마지막 낱말: 마침표 옆 반구 자리를 비워 두고 낱말 아래 안쪽에 */
-    ov.style.setProperty('--cx', (lastW ? x + w - 110 : x + w + 6) + 'px'); ov.style.setProperty('--cy', cyy + 'px');
+    var put = function () {
+      sel.style.width = w + 'px'; sel.style.height = hh + 'px';
+      sel.style.setProperty('--sx', x + 'px'); sel.style.setProperty('--sy', y + 'px');
+      ov.style.setProperty('--cx', (lastW ? x + w - 110 : x + w + 6) + 'px'); ov.style.setProperty('--cy', cyy + 'px');
+    };
+    if (defer) W.frame.write(put); else put();
   }
   var tourT = 0, hoverSel = false, selMoved = 0;   /* V34 리뷰 20: 커서가 2.5초 가만있으면 다시 혼자 돈다 */
+  var scY = window.scrollY || 0;   /* 성능: 스크롤 핸들러가 이미 읽은 scrollY를 타이머가 다시 쓰게(타이머에서 읽으면 강제 레이아웃) */
   function tour() {
     clearTimeout(tourT);
     if (reduce) return;
     tourT = setTimeout(function () {
       /* 한 바퀴: 제목 낱말 다섯(제가 → 쓸 → 도구는 → 직접 → 만듭니다)만 돈다 */
       if (hoverSel && performance.now() - selMoved > 2500) hoverSel = false;
-      if (!hoverSel && shown && !document.hidden && (window.scrollY || 0) < innerHeight * .5) placeSel(words[(words.indexOf(selWd) + 1) % words.length]);
+      if (!hoverSel && shown && !document.hidden && scY < innerHeight * .5) W.frame.read(function () { placeSel(words[(words.indexOf(selWd) + 1) % words.length], true); });
       tour();
     }, 1600);
   }
   if (fine && wrap && !reduce) {
+    /* 성능: 이벤트에서는 좌표만 적고, 낱말 rect 판정은 프레임 읽기 단계에서 한 번(placeSel의 쓰기는 같은 프레임 쓰기 단계) */
+    var pmX = 0, pmY = 0, pmQ = false, pmIn = false;
+    var pmRead = function () {
+      pmQ = false;
+      if (!pmIn) return;   /* 같은 프레임에 이미 제목을 떠났으면 판정하지 않는다(원래처럼 떠나는 즉시 투어 재개) */
+      for (var i = 0; i < words.length; i++) {
+        var b = words[i].getBoundingClientRect();
+        if (pmX >= b.left - 4 && pmX <= b.right + 4 && pmY >= b.top && pmY <= b.bottom) { if (words[i] !== selWd) { hoverSel = true; selMoved = performance.now(); placeSel(words[i], true); } else if (performance.now() - selMoved < 2500) hoverSel = true; return; }
+      }
+    };
     wrap.addEventListener('pointermove', function (e) {
       if (!shown) return;
       if (e.movementX || e.movementY) selMoved = performance.now();
-      for (var i = 0; i < words.length; i++) {
-        var b = words[i].getBoundingClientRect();
-        if (e.clientX >= b.left - 4 && e.clientX <= b.right + 4 && e.clientY >= b.top && e.clientY <= b.bottom) { if (words[i] !== selWd) { hoverSel = true; selMoved = performance.now(); placeSel(words[i]); } else if (performance.now() - selMoved < 2500) hoverSel = true; return; }
-      }
+      pmX = e.clientX; pmY = e.clientY; pmIn = true;
+      if (!pmQ) { pmQ = true; W.frame.read(pmRead); }
     });
-    wrap.addEventListener('pointerleave', function () { hoverSel = false; });
+    wrap.addEventListener('pointerleave', function () { pmIn = false; hoverSel = false; });
   }
   var shown = false;
   function showOv() {
@@ -244,10 +257,10 @@
   document.addEventListener('pointerleave', function () { mx = my = -9999; });
 
   var running = false, visible = true, last = 0, lastY = window.scrollY || 0, vel = 0, stageH = 1, t0 = performance.now();
-  function wake() { if (!running && !reduce) { running = true; last = 0; requestAnimationFrame(frame); } }
+  function wake() { if (!running && !reduce) { running = true; last = 0; W.frame.read(frame); } }
   if ('IntersectionObserver' in window && stage) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) wake(); }).observe(stage);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
-  window.addEventListener('scroll', function () { if (!reduce) W.heroP = Math.max(0, Math.min(1, (window.scrollY || 0) / stageH)); wake(); }, { passive: true });
+  window.addEventListener('scroll', function () { if (!reduce) W.heroP = Math.max(0, Math.min(1, (scY = window.scrollY || 0) / stageH)); wake(); }, { passive: true });
 
   /* v3.7 55(관찰): 넓은 화면에서 티커 띠는 모니터가 떠나기(돌기) 시작할 때 이미 사라져 있다. 올라오는 검은 Tools 시트 위에 붙어 남거나 조각 밑에 걸리지 않게.
      화면 높이의 3%→16%를 내려가는 동안 옅어지고, 그 전에라도 받침 발에 닿으면 사라진다. 움직임 줄이기에서도 같다 */
@@ -263,30 +276,44 @@
   if (reduce) window.addEventListener('scroll', function () { tickFade(window.scrollY || 0, html.classList.contains('duo-on'), mobile.matches); }, { passive: true });
   function sstep(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
   var cmdBlur = -1;
+  /* 성능(2026-12-04): 한 프레임을 W.frame의 읽기 단계(scrollY·rect) → 쓰기 단계(스타일)로 나눈다.
+     전에는 제목 줄·글자 굵기·장난감을 쓴 뒤 h1·마침표·장난감·Tools 시트 rect를 읽어 매 프레임 강제 레이아웃이 걸렸다.
+     마침표 rect만 이번 프레임 줄 이동(translateX)이 아직 안 들어가 있어, 그 차이를 더해 예전과 같은 값을 만든다 */
+  var lnX = [], dotLn = dot ? lines.indexOf(dot.closest('.ln')) : -1;   /* 줄마다 지금 걸린 translateX(px), 마침표가 든 줄 */
   function frame(now) {
     if (document.hidden || !visible) { running = false; return; }
+    var y = window.scrollY || 0, small = mobile.matches, duoOn = html.classList.contains('duo-on');
+    var hdrOn = y > 0 && hdrEl && !hdrEl.classList.contains('hide');
+    var hr = kin && chars.length ? h1.getBoundingClientRect() : null, dr = hr && dot ? dot.getBoundingClientRect() : null;
+    var fadeOn = duoOn && !small && !W.heroEdit && toolsEl, shTop = fadeOn ? toolsEl.getBoundingClientRect().top : 0;
+    var trs = T.map(function (t) { return t.k === 'steps' || fadeOn ? t.el.getBoundingClientRect() : null; });
+    W.frame.write(function () { draw(now, y, small, duoOn, hdrOn, hr, dr, fadeOn, shTop, trs); });
+    W.frame.read(frame);
+  }
+  function draw(now, y, small, duoOn, hdrOn, hr, dr, fadeOn, shTop, trs) {
     var dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
-    var y = window.scrollY || 0, dy = y - lastY; lastY = y;
+    var dy = y - lastY; lastY = y;
     vel += ((dy / Math.max(dt, .001)) - vel) * .2;              /* px/s, 부드럽게 */
     var p = Math.max(0, Math.min(1, y / stageH)); W.heroP = p;
-    var vw = innerWidth / 100, vh = innerHeight / 100, small = mobile.matches, duoOn = html.classList.contains('duo-on');
+    var vw = innerWidth / 100, vh = innerHeight / 100;
     var tt = (now - t0) / 1000;
 
     /* 제목: 스크롤 0→600px 동안 두 줄이 서로 반대로 ±6vw 미끄러진다 (V34 A-33) */
     var pl = Math.max(0, Math.min(1, y / 600));
     var l0 = -6 * vw * pl, l1 = 6 * vw * pl;
     /* v3.5 1: 두 줄이 함께 250→520px에서 사라진다(갈라짐이 60px 넘게 보인 뒤). 헤더·알약이 보일 때(위로 스크롤)만 그 밑으로 들어가는 줄을 먼저 지운다 */
-    var fadeAll = 1 - sstep(250, 520, y), hdrOn = y > 0 && hdrEl && !hdrEl.classList.contains('hide');
+    var fadeAll = 1 - sstep(250, 520, y), dotX0 = lnX[dotLn] || 0;
     for (var li = 0; li < lines.length; li++) {
       var lop = hdrOn ? Math.min(fadeAll, Math.max(0, Math.min(1, ((lnTop[li] || 0) - y - pillB) / 30))) : fadeAll;
-      lines[li].style.transform = pl ? 'translate3d(' + (li ? l1 : l0).toFixed(1) + 'px,0,0)' : '';
+      var lxs = (li ? l1 : l0).toFixed(1); lnX[li] = pl ? +lxs : 0;
+      lines[li].style.transform = pl ? 'translate3d(' + lxs + 'px,0,0)' : '';
       lines[li].style.opacity = pl ? lop.toFixed(3) : '';
       lines[li].style.visibility = pl && lop < .01 ? 'hidden' : '';
     }
 
     /* 키네틱 굵기: 커서 바로 아래 글자가 900으로 부풀고, 제목을 떠나면 820으로 돌아간다 */
     if (kin && chars.length) {
-      var r = h1.getBoundingClientRect();
+      var r = hr;
       var near = mx > r.left - 140 && mx < r.right + 140 && my > r.top - 120 && my < r.bottom + 120 ? 1 : 0;
       A += (near - A) * .25;
       for (var i = 0; i < chars.length; i++) {
@@ -297,7 +324,7 @@
         if (Math.abs(c.w - c.set) > .6) { c.set = c.w; c.el.style.setProperty('--w', c.w.toFixed(0)); }
       }
       if (dot) {
-        var dr = dot.getBoundingClientRect(), dcx = dr.left + dr.width / 2, dcy = dr.top + dr.height / 2, dd = Math.hypot(mx - dcx, my - dcy);
+        var dcx = dr.left + dr.width / 2 + (lnX[dotLn] || 0) - dotX0, dcy = dr.top + dr.height / 2, dd = Math.hypot(mx - dcx, my - dcy);
         var k = dd < 120 ? (1 - dd / 120) : 0, txd = k ? (mx - dcx) / (dd || 1) * 10 * k : 0, tyd = k ? (my - dcy) / (dd || 1) * 10 * k : 0;
         dot._x = (dot._x || 0) + (txd - (dot._x || 0)) * .2; dot._y = (dot._y || 0) + (tyd - (dot._y || 0)) * .2;
         dot.style.translate = dot._x.toFixed(1) + 'px ' + dot._y.toFixed(1) + 'px';
@@ -308,7 +335,7 @@
 
     /* v3.6 53-3/55: 넓은 화면에서 모니터와 함께 머무는 조각들은 올라오는 검은 Tools 시트가 제 가운데에 닿기 전에 작아지며 사라진다(시트에 반쪽만 잘려 걸리지 않게).
        조각마다: 시트 윗변 ~ 조각 가운데 거리가 처음 거리(≈ 지금 거리 + 스크롤)의 90%→20%로 줄어드는 동안 */
-    var fadeOn = duoOn && !small && !W.heroEdit && toolsEl, shTop = fadeOn ? toolsEl.getBoundingClientRect().top : 0;
+    /* (fadeOn·shTop은 읽기 단계에서 재 온다) */
     /* 장난감 */
     for (var n = 0; n < T.length; n++) {
       var t = T[n];
@@ -331,7 +358,7 @@
       if (t.k === 'ring') { t.rot += (20 + t.rv + Math.abs(vel) * .6) * dt; sx = spx; sy = spy; }
       else if (t.k === 'steps') {
         /* 계단은 커서 쪽으로 살짝(±8°) 돈다 */
-        var er = t.el.getBoundingClientRect(), want = mx < -9000 ? 0 : Math.max(-8, Math.min(8, (mx - (er.left + er.width / 2)) / 40));
+        var er = trs[n], want = mx < -9000 ? 0 : Math.max(-8, Math.min(8, (mx - (er.left + er.width / 2)) / 40));
         t.aim += (want - t.aim) * .06;
         t.rot = t.aim + t.rv * .05 - 20 * p; sx = spx; sy = spy;
       } else if (t.k === 'arch') { t.rot = Math.sin(tt * .8 + t.ph) * 3 + t.rv * .05 + 12 * p; sx = spx; sy = spy; }
@@ -341,7 +368,7 @@
       }
       /* 53-2 조정 모드: 손으로 놓은 자리 그대로 보이게 흔들림·시차·스크롤 움직임을 멈춘다(회전은 정한 각도만) */
       var tOp = 1;
-      if (fadeOn) { var tr0 = t.el.getBoundingClientRect(), dist = shTop - (tr0.top + tr0.bottom) / 2; tOp = sstep(.2, .9, dist / Math.max(60, dist + y)); }
+      if (fadeOn) { var tr0 = trs[n], dist = shTop - (tr0.top + tr0.bottom) / 2; tOp = sstep(.2, .9, dist / Math.max(60, dist + y)); }
       if (tOp < 1) { sc = .8 + .2 * tOp; t.el.style.transition = 'none'; t.el.style.opacity = tOp.toFixed(3); t.el.style.visibility = tOp < .01 ? 'hidden' : ''; }
       else if (t.el.style.opacity) { t.el.style.opacity = t.el.style.visibility = t.el.style.transition = ''; }
       if (W.heroEdit) { t.el.style.transform = 'rotate(' + (t.r0 || 0).toFixed(1) + 'deg)'; continue; }
@@ -359,7 +386,6 @@
       var skew = Math.max(-8, Math.min(8, -vel * .02));
       track.style.transform = 'translate3d(' + tkX.toFixed(1) + 'px,0,0) skewX(' + skew.toFixed(2) + 'deg)';
     }
-    requestAnimationFrame(frame);
   }
 
   /* ---------- 오브제 배치 (BRIEF 52, V34 A-52): 고정 구도 + 후보 점수.
@@ -552,12 +578,17 @@
   /* ---------- 일하는 방식: 지나간 단계에 점이 켜지고 선이 차오른다 ---------- */
   var steps = [].slice.call(document.querySelectorAll('.m-step')), mLine = $('mLine'), mBox = $('mSteps');
   if (steps.length && mBox) {
+    /* 성능: 스크롤 이벤트에서 바로 rect를 읽지 않고(앞 핸들러가 쓴 직후라 강제 레이아웃) 프레임 읽기 단계에서 한 번 읽고 쓰기 단계에서 쓴다 */
+    var scQ = false;
     var onSc = function () {
-      var mid = innerHeight * .5;
-      steps.forEach(function (s) { s.classList.toggle('on', s.getBoundingClientRect().top < mid); });
-      if (mLine) { var r = mBox.getBoundingClientRect(); mLine.style.setProperty('--p', Math.max(0, Math.min(1, (mid - r.top) / r.height)).toFixed(3)); }
+      scQ = false;
+      var mid = innerHeight * .5, on = steps.map(function (s) { return s.getBoundingClientRect().top < mid; }), r = mLine ? mBox.getBoundingClientRect() : null;
+      W.frame.write(function () {
+        steps.forEach(function (s, i) { s.classList.toggle('on', on[i]); });
+        if (r) mLine.style.setProperty('--p', Math.max(0, Math.min(1, (mid - r.top) / r.height)).toFixed(3));
+      });
     };
-    window.addEventListener('scroll', onSc, { passive: true }); onSc();
+    window.addEventListener('scroll', function () { if (!scQ) { scQ = true; W.frame.read(onSc); } }, { passive: true }); W.frame.read(onSc);
   }
 
   /* ---------- G 키: 12열 격자 보기 ---------- */

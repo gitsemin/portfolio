@@ -47,15 +47,19 @@
   if (hd && n && !hd.querySelector('.skl-count')) hd.insertAdjacentHTML('beforeend', '<span class="skl-count" aria-label="스킬 ' + n + '개">' + n + '</span>');
 
   /* 스크롤: 폴더 안에 잠겨 있던 카드가 솟는다 */
-  function onScroll() {
-    if (reduce) { skf.style.setProperty('--rise', 1); return; }
+  /* 성능(2026-12-04): 읽기(rect)와 쓰기(--rise)를 W.frame 단계로 나누고, 값이 그대로면 큰 상자의 변수를 다시 쓰지 않는다 */
+  var curRise = null;
+  function measure() {
+    if (reduce) return '1';
     var r = box.getBoundingClientRect();
-    skf.style.setProperty('--rise', Math.max(0, Math.min(1, (innerHeight * .95 - r.top) / (innerHeight * .5))).toFixed(3));
+    return Math.max(0, Math.min(1, (innerHeight * .95 - r.top) / (innerHeight * .5))).toFixed(3);
   }
+  function apply(v) { if (v !== curRise) { curRise = v; skf.style.setProperty('--rise', v); } }
+  function onScroll() { apply(measure()); }
   /* 화면 근처에 있을 때만 스크롤을 잰다(V34 리뷰 10) */
   var tk = false, near = true;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { near = es[0].isIntersecting; if (near) onScroll(); }, { rootMargin: '300px 0px' }).observe(box);
-  window.addEventListener('scroll', function () { if (near && !tk) { tk = true; requestAnimationFrame(function () { tk = false; onScroll(); }); } }, { passive: true });
+  window.addEventListener('scroll', function () { if (near && !tk) { tk = true; W.frame.read(function () { tk = false; var v = measure(); W.frame.write(function () { apply(v); }); }); } }, { passive: true });
   onScroll();
   if (W.tilt) W.tilt(box, skf, { max: 3 });
 })();

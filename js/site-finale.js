@@ -19,35 +19,43 @@
     var setSpot = function (px, py) { lit.style.setProperty('--mx', px.toFixed(0) + 'px'); lit.style.setProperty('--my', py.toFixed(0) + 'px'); };
     if (reduce) { if (tada) tada.style.setProperty('--ts', '1'); toys.forEach(function (o) { o.x = o.y = 0; }); fin.classList.add('in'); }
     else {
-      var go = function () { if (!run && vis && !document.hidden) { run = true; last = 0; requestAnimationFrame(frame); } };
+      /* 성능(2026-12-04): 매 프레임을 W.frame 읽기 단계에서 돌린다. 위치(구역·문장 rect)를 먼저 다 읽고, 스타일 쓰기는 같은 프레임의 쓰기 단계로 모은다.
+         조각 transform과 --ts는 문장(lit)의 레이아웃에 영향이 없어 읽는 순서를 앞당겨도 값이 같다 */
+      var go = function () { if (!run && vis && !document.hidden) { run = true; last = 0; W.frame.read(frame); } };
       var frame = function (now) {
         if (!vis || document.hidden) { run = false; return; }
         var dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
         var t = (now - t0) / 1000, vh = innerHeight, vw = innerWidth / 100;
         /* 1. 짜잔: 구역 윗변이 화면 아래 → 위로 오는 동안 q 0→1 */
         var ar = finA ? finA.getBoundingClientRect() : fin.getBoundingClientRect();
+        var lr = lit.getBoundingClientRect();
         /* v3.5 17: 구역이 화면 맨 위에 붙은 순간(고정 시작)이 1.6배, 고정된 채 45vh 내려가는 동안 1배로 내려앉는다. 다 내려앉을 즈음 조각이 착지 */
         var q = Math.max(0, Math.min(1, -ar.top / (vh * .45)));
         var k = 1 - Math.pow(1 - q, 3);
-        if (tada) tada.style.setProperty('--ts', (1.6 - .6 * k).toFixed(4));
+        var ts = (1.6 - .6 * k).toFixed(4);
         var land = q > .7;
-        toys.forEach(function (o) {
+        var tf = toys.map(function (o) {
           var gx = land ? 0 : o.fx * vw, gy = land ? 0 : o.fy * vh / 100;
           if (land && q < .7 + o.delay) { gx = o.fx * vw; gy = o.fy * vh / 100; }
           o.vx += (170 * (gx - o.x) - 13 * o.vx) * dt; o.vy += (170 * (gy - o.y) - 13 * o.vy) * dt;   /* 스프링(살짝 튄다) */
           o.x += o.vx * dt; o.y += o.vy * dt;
           var ox = (.5 - cmx) * 60 * o.d, oy = (.5 - cmy) * 46 * o.d + Math.sin(t * 1.4 + o.ph) * 6;
           o.r += ((land ? Math.sin(t * .8 + o.ph) * 6 : o.fx * .6) - o.r) * .08;
-          o.el.style.transform = 'translate3d(' + (o.x + ox).toFixed(1) + 'px,' + (o.y + oy).toFixed(1) + 'px,0) rotate(' + o.r.toFixed(2) + 'deg)';
+          return 'translate3d(' + (o.x + ox).toFixed(1) + 'px,' + (o.y + oy).toFixed(1) + 'px,0) rotate(' + o.r.toFixed(2) + 'deg)';
         });
         /* 2. 스포트라이트 (v3.6 53-19): 혼자 떠도는 움직임은 없다. 마우스 자리만 따라간다.
            스크롤해도(마우스는 가만있어도) 마지막 마우스 자리를 매 프레임 문장 좌표로 다시 재서 바로 따라온다 */
-        var lr = lit.getBoundingClientRect();
         if (hasMouse) { tx = cx - lr.left; ty = cy - lr.top; } else { tx = ty = -999; }
         if (x < -900 || tx < -900) { x = tx; y = ty; }
-        x += (tx - x) * .3; y += (ty - y) * .3; setSpot(x, y);
+        x += (tx - x) * .3; y += (ty - y) * .3;
+        var sx = x, sy = y;
         cmx += (mx - cmx) * .07; cmy += (my - cmy) * .07;
-        requestAnimationFrame(frame);
+        W.frame.write(function () {
+          if (tada) tada.style.setProperty('--ts', ts);
+          toys.forEach(function (o, i) { o.el.style.transform = tf[i]; });
+          setSpot(sx, sy);
+        });
+        W.frame.read(frame);
       };
       var cx = -1, cy = -1;
       window.addEventListener('pointermove', function (e) {

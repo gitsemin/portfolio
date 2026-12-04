@@ -47,20 +47,20 @@
     }
     return false;
   }
-  function onScroll() {
-    ticking = false;
+  /* 성능(2026-12-04): 읽기(scrollY·rect·elementsFromPoint)를 measure에서 먼저 다 하고, 쓰기는 apply에서 몰아 한다.
+     스크롤 중에는 W.frame 읽기 단계 → 쓰기 단계로 돌아 같은 프레임에 강제 레이아웃이 생기지 않는다. 값이 그대로면 변수를 다시 쓰지 않는다. */
+  var curPr = null, curPp = null;
+  function measure() {
     var y = window.scrollY || 0, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     var pp = Math.min(1, y / max);
-    if (ring) ring.style.setProperty('--pr', (100 - pp * 100).toFixed(2));
-    if (nav) nav.style.setProperty('--pp', pp.toFixed(4));
     var hide = y > 80 && y > lastY + 2;
     if (y < lastY - 2 || y <= 80) hide = false;
-    if (Math.abs(y - lastY) > 2) { hdr.classList.toggle('hide', hide); pillHide = hide; lastY = y; }   /* 모바일 알약: 내려갈 때 숨고 올라오면 나타난다 (V34 B-19) */
+    var moved = Math.abs(y - lastY) > 2;
+    if (moved) { pillHide = hide; lastY = y; }   /* 모바일 알약: 내려갈 때 숨고 올라오면 나타난다 (V34 B-19) */
     /* v3.5 13·16: 모바일 아래 알약은 올라올 때도 그 자리에 단추·글자가 있으면 숨어 있는다(덮지 않는다) */
-    html.classList.toggle('pill-down', pillHide || (innerWidth < 768 && y > 80 && pillOver()));
-    html.classList.toggle('scrolled', y > 8);
+    var down = pillHide || (innerWidth < 768 && y > 80 && pillOver());
     /* 히어로(티커)를 지나야 모바일 아래 알약이 올라온다 */
-    if (stageEl) html.classList.toggle('past-hero', stageEl.getBoundingClientRect().bottom < innerHeight * .5);
+    var past = stageEl ? stageEl.getBoundingClientRect().bottom < innerHeight * .5 : null;
     /* 지금 섹션: 화면 높이 40% 지점을 지나는 것 */
     var mid = innerHeight * .4, sec = null, top = null, pillSec = null, py = innerWidth < 768 ? innerHeight - 36 : 36;
     for (var i = 0; i < secs.length; i++) {
@@ -69,6 +69,17 @@
       if (r.top <= 30 && r.bottom > 30) top = secs[i];
       if (r.top <= py && r.bottom > py) pillSec = secs[i];
     }
+    return { y: y, pp: pp, hide: hide, moved: moved, down: down, past: past, sec: sec, top: top, pillSec: pillSec };
+  }
+  function apply(m) {
+    var y = m.y, pp = m.pp, sec = m.sec, top = m.top, pillSec = m.pillSec;
+    var pr = (100 - pp * 100).toFixed(2), pps = pp.toFixed(4);
+    if (ring && pr !== curPr) { curPr = pr; ring.style.setProperty('--pr', pr); }
+    if (nav && pps !== curPp) { curPp = pps; nav.style.setProperty('--pp', pps); }
+    if (m.moved) hdr.classList.toggle('hide', m.hide);
+    html.classList.toggle('pill-down', m.down);
+    html.classList.toggle('scrolled', y > 8);
+    if (m.past !== null) html.classList.toggle('past-hero', m.past);
     if (nav) nav.classList.toggle('inv', !!(pillSec && pillSec.classList.contains('dark')));
     var id = sec ? (NAVMAP[sec.id] || '') : '';
     if (pillNow) {
@@ -83,7 +94,8 @@
     var th = top && top.classList.contains('dark') ? 'light' : '';
     if (th !== lastTheme) { lastTheme = th; if (th) html.setAttribute('data-hdr', th); else html.removeAttribute('data-hdr'); }
   }
-  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  function onScroll() { ticking = false; apply(measure()); }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; W.frame.read(function () { ticking = false; var m = measure(); W.frame.write(function () { apply(m); }); }); } }, { passive: true });
   window.addEventListener('resize', function () { lastSec = null; onScroll(); setInd(); });
   onScroll();
   if (document.fonts) document.fonts.ready.then(function () { lastSec = null; onScroll(); setInd(); });
@@ -107,21 +119,26 @@
   var posters = [];
   function grabPosters() { posters = [].slice.call(document.querySelectorAll('#dz-adot, #dz-dongle')); sticky(); }
   document.addEventListener('design:ready', grabPosters);
-  function sticky() {
-    if (W.reduce) return;
+  /* 성능(2026-12-04): 위치는 모두 먼저 읽고 쓰기는 목록(ws)에 모았다가 한꺼번에 한다. 각 요소의 rect는 자기 변형만 반영하므로 값은 예전과 같다 */
+  var curWmx = null;
+  function stickyMeasure() {
+    var ws = [];
     var y = window.scrollY || 0;
-    if (dzStar) { var r = dzStar.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) dzStar.style.transform = 'translateY(' + ((r.top - innerHeight / 2) * -.12).toFixed(1) + 'px) rotate(' + (y * .15).toFixed(1) + 'deg)'; }
+    if (dzStar) { var r = dzStar.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) { var dzT = 'translateY(' + ((r.top - innerHeight / 2) * -.12).toFixed(1) + 'px) rotate(' + (y * .15).toFixed(1) + 'deg)'; ws.push(function () { dzStar.style.transform = dzT; }); } }
     posters.forEach(function (b, i) {
       var r = b.getBoundingClientRect(); if (r.bottom < -100 || r.top > innerHeight + 100) return;
-      var k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight));
-      b.style.rotate = ((i ? -4 : 4) * k).toFixed(2) + 'deg';
+      var k = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight)), rot = ((i ? -4 : 4) * k).toFixed(2) + 'deg';
+      ws.push(function () { b.style.rotate = rot; });
     });
-    if (fdSide && innerWidth >= 900) { var q = fdSide.getBoundingClientRect(), t = Math.max(0, Math.min(1, (innerHeight - q.top) / (innerHeight * .7))); fdSide.style.transform = 'rotateX(' + (10 * (1 - t)).toFixed(2) + 'deg)'; }
-    if (fdRail && fdSteps) { var s = fdSteps.getBoundingClientRect(); fdRail.style.setProperty('--p', Math.max(0, Math.min(1, (innerHeight * .6 - s.top) / s.height)).toFixed(3)); }
-    if (wmSpans.length) { var wr = wm.getBoundingClientRect(); if (wr.top < innerHeight) { var m = Math.max(0, Math.min(1, (innerHeight - wr.top) / innerHeight)); wmSpans.forEach(function (sp) { sp.style.setProperty('--wmx', ((1 - m) * innerWidth * .03).toFixed(1) + 'px'); }); } }
+    if (fdSide && innerWidth >= 900) { var q = fdSide.getBoundingClientRect(), t = Math.max(0, Math.min(1, (innerHeight - q.top) / (innerHeight * .7))), fdT = 'rotateX(' + (10 * (1 - t)).toFixed(2) + 'deg)'; ws.push(function () { fdSide.style.transform = fdT; }); }
+    if (fdRail && fdSteps) { var s = fdSteps.getBoundingClientRect(), rp = Math.max(0, Math.min(1, (innerHeight * .6 - s.top) / s.height)).toFixed(3); ws.push(function () { fdRail.style.setProperty('--p', rp); }); }
+    if (wmSpans.length) { var wr = wm.getBoundingClientRect(); if (wr.top < innerHeight) { var m = Math.max(0, Math.min(1, (innerHeight - wr.top) / innerHeight)), wx = ((1 - m) * innerWidth * .03).toFixed(1) + 'px'; ws.push(function () { if (wx === curWmx) return; curWmx = wx; wmSpans.forEach(function (sp) { sp.style.setProperty('--wmx', wx); }); }); } }
+    return ws;
   }
+  function runAll(ws) { for (var i = 0; i < ws.length; i++) ws[i](); }
+  function sticky() { if (W.reduce) return; runAll(stickyMeasure()); }
   var stT = false;
-  window.addEventListener('scroll', function () { if (!stT) { stT = true; requestAnimationFrame(function () { stT = false; sticky(); }); } }, { passive: true });
+  window.addEventListener('scroll', function () { if (!stT) { stT = true; W.frame.read(function () { stT = false; if (W.reduce) return; var ws = stickyMeasure(); W.frame.write(function () { runAll(ws); }); }); } }, { passive: true });
   grabPosters();
 
   /* 창업 숫자: 들어오면 도트가 켜지며 올라간다(Doto 굵기 100 → 900) */

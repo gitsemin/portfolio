@@ -29,22 +29,30 @@
 
   /* ---------- 캡션 ---------- */
   var capTok = 0;
+  /* 성능(2026-12-04): capSpan.getAnimations()는 스타일을 그 자리에서 다시 계산하게 한다(강제 스타일).
+     캡션 애니메이션은 여기서만 만들므로 직접 들고 있다가 같은 기준(취소·끝난 것 제외, fill:forwards로 남은 것은 포함)으로 센다 */
+  var capAn = [];
+  function capAnims() {
+    capAn = capAn.filter(function (a) { var ps = a.playState; return ps !== 'idle' && (ps !== 'finished' || a.effect.getTiming().fill === 'forwards'); });
+    return capAn;
+  }
+  function capAnim(k, o) { var a = capSpan.animate(k, o); capAn.push(a); return a; }
   function setCap(text, quiet) {
     if (!capSpan) return;
     var tok = ++capTok;
-    if (capSpan.textContent === text && !capSpan.getAnimations().length) return;
-    capSpan.getAnimations().forEach(function (a) { a.cancel(); });
+    if (capSpan.textContent === text && !capAnims().length) return;
+    capAnims().forEach(function (a) { a.cancel(); }); capAn = [];
     if (quiet || isStill() || !capSpan.animate) {
       capSpan.textContent = text;
       /* 도구가 바뀔 때: 화면 크로스페이드(300ms, stage.go)와 같은 순간·같은 곡선으로 (V34 리뷰 5) */
-      if (quiet === 'sync' && !isStill() && capSpan.animate) capSpan.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
+      if (quiet === 'sync' && !isStill() && capSpan.animate) capAnim([{ opacity: .15 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
       return;
     }
-    capSpan.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = function () {
+    capAnim([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = function () {
       if (tok !== capTok) return;
       capSpan.textContent = text;
-      capSpan.getAnimations().forEach(function (a) { a.cancel(); });
-      capSpan.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      capAnims().forEach(function (a) { a.cancel(); }); capAn = [];
+      capAnim([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
     };
   }
 
@@ -57,12 +65,16 @@
   function markCells(key, dur, still) {
     if (!cells) return;
     var j = keys.indexOf(key);
+    /* 성능(2026-12-04): 채움 애니메이션을 처음부터 다시 돌리려고 늘 offsetWidth로 레이아웃을 강제했다.
+       새 칸은 class만 붙여도 처음부터 돈다. 이미 돌고 있던 칸(같은 도구를 다시 재생)일 때만 예전처럼 강제한다 */
+    var wasStill = player.classList.contains('still');
     player.classList.toggle('still', !!still);
     [].forEach.call(cells.children, function (c, k) {
+      var had = c.classList.contains('cur');
       c.classList.toggle('done', k < j);
       c.classList.remove('cur');
       c.setAttribute('aria-current', k === j ? 'true' : 'false');
-      if (k === j) { c.style.setProperty('--d', dur + 'ms'); void c.offsetWidth; c.classList.add('cur'); }
+      if (k === j) { c.style.setProperty('--d', dur + 'ms'); if (had && !wasStill) void c.offsetWidth; c.classList.add('cur'); }
     });
     if (plNum) plNum.textContent = pad2(j + 1) + ' / ' + pad2(keys.length);
   }
