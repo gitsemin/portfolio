@@ -5,6 +5,27 @@ var W = window.W = { worlds: {}, order: [] };
 
 W.reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+/* ---------- 프레임 읽기/쓰기 순서(성능, 2026-12-04) ----------
+   여러 파일이 같은 프레임에 "스타일 쓰기 → 위치 읽기"를 섞으면 브라우저가 레이아웃을 여러 번 다시 계산한다(강제 레이아웃).
+   W.frame.read(fn)  : 다음 프레임의 읽기 단계에 fn(t)를 넣는다(getBoundingClientRect, offsetHeight, scrollY, elementFromPoint …)
+   W.frame.write(fn) : 같은 프레임의 쓰기 단계에 fn(t)를 넣는다(style, classList, setProperty …)
+   한 프레임에서 모든 읽기가 먼저, 모든 쓰기가 나중에 돈다. 읽기 안에서 부른 write는 같은 프레임에, 쓰기 안에서 부른 read는 다음 프레임에 돈다. */
+W.frame = (function () {
+  var R = [], Q = [], raf = 0;
+  function flush(t) {
+    raf = 0;
+    var r = R; R = [];
+    for (var i = 0; i < r.length; i++) { try { r[i](t); } catch (e) { setTimeout(function () { throw e; }); } }
+    var w = Q; Q = [];
+    for (var j = 0; j < w.length; j++) { try { w[j](t); } catch (e) { setTimeout(function () { throw e; }); } }
+  }
+  function ask() { if (!raf) raf = requestAnimationFrame(flush); }
+  return {
+    read: function (fn) { R.push(fn); ask(); },
+    write: function (fn) { Q.push(fn); ask(); }
+  };
+})();
+
 /* 도구마다 한 줄 캡션: 모니터 미리보기 기본 캡션, 케이스 목차 줄에 같이 쓴다 */
 W.CAPTION = {
   jebi: '말로 일정을 넣으면 캘린더에 들어갑니다',
