@@ -29,9 +29,12 @@
 
 /* 57-2: Beyond The Rift 무대 — 들어올 때 통통 걸어 들어오고, 누르면 이름표 카드 */
 .dz-stage.in .dz-u-b{animation:dzWalk .32s ease-in-out var(--in,0s) 4,dzBob 2.6s ease-in-out calc(var(--in,0s) + 1.3s + var(--d,0s)) infinite}
+/* 성능: 키프레임에 var(--dir)가 있으면 GPU 합성이 안 돼 메인 스레드가 매 프레임 계산한다. 방향별 키프레임 두 벌로 나눴다(같은 움직임). 아래 hover·atk 규칙이 이기도록 이 줄이 먼저 온다 */
+@media (prefers-reduced-motion:no-preference){.dz-stage.in .dz-unit.m .dz-u-b{animation-name:dzWalkM,dzBob}}
 .dz-stage.in .dz-unit:hover .dz-u-b{animation:dzHop .6s cubic-bezier(.3,.7,.4,1) infinite}
 .dz-stage.in .dz-unit.atk .dz-u-b{animation:dzAtk .9s cubic-bezier(.3,.7,.4,1) 1}
-@keyframes dzWalk{0%,100%{transform:none}50%{transform:translateY(-9%) rotate(calc(var(--dir) * -4deg))}}
+@keyframes dzWalk{0%,100%{transform:none}50%{transform:translateY(-9%) rotate(-4deg)}}
+@keyframes dzWalkM{0%,100%{transform:none}50%{transform:translateY(-9%) rotate(4deg)}}
 .dz-unit.sel img{filter:drop-shadow(0 0 9px rgba(255,200,130,.75))}
 .dz-unit.sel:before{background:radial-gradient(closest-side,rgba(255,170,90,.75),rgba(255,120,40,.25) 60%,transparent);transform:scale(1.5)}
 .dz-card{position:absolute;left:50%;top:12px;z-index:210;display:flex;align-items:center;gap:12px;padding:9px 44px 9px 9px;border-radius:14px;

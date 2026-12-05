@@ -313,4 +313,15 @@
   Promise.all([document.fonts ? document.fonts.ready : null, loaded]).then(function () { ScrollTrigger.refresh(); });
   document.addEventListener('design:ready', function () { ScrollTrigger.refresh(); });
   [].forEach.call(document.querySelectorAll('.plate img:not([height])'), function (img) { if (!img.complete) img.addEventListener('load', function () { ScrollTrigger.refresh(); }, { once: true }); });
+
+  /* 성능(2026-12-04): 화면에서 먼(위아래 한 화면 넘게 떨어진) 섹션은 .anim-off로 CSS 애니메이션을 멈춘다. 다가오면 미리 다시 돈다 */
+  if ('IntersectionObserver' in window) {
+    var aio = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('anim-off', !e.isIntersecting); }); }, { rootMargin: '100% 0px 100% 0px' });
+    /* 섹션 하나가 몇 화면씩 길어서, 섹션과 그 안의 덩어리(section > * > *)를 따로 본다. 바깥이 멈추면 안쪽도 멈춘다 */
+    [].forEach.call(document.querySelectorAll('main section'), function (s) {
+      if (s.parentElement.closest('section')) return;
+      aio.observe(s);
+      [].forEach.call(s.children, function (c) { [].forEach.call(c.children, function (g) { if (g.offsetHeight > 200) aio.observe(g); }); });
+    });
+  }
 })();

@@ -61,3 +61,8 @@ html:not(.duo-on) .tl-char.c-dog .say{left:auto;right:78%;border-radius:16px 16p
 
 /* v2의 주황 화면 전환 막을 되살렸다(stage.js가 .screen 안에 넣는다) */
 .screen>.wipe{position:absolute;inset:0;z-index:7;background:var(--signal);transform:scaleX(0);transform-origin:left;pointer-events:none}
+
+/* 성능(2026-12-04): 화면에서 먼 섹션의 CSS 애니메이션은 멈춰 둔다(site-motion.js가 .anim-off를 붙인다).
+   보이지 않는 동안 메인 스레드가 매 프레임 스타일을 다시 계산하던 비용. 돌아오면 멈춘 자리에서 그대로 이어 돈다 */
+/* 화면에 고정돼 따로 뜨는 미리보기(.tool-peek)는 빼고 */
+.anim-off,.anim-off :not(.tool-peek,.tool-peek *),.anim-off :not(.tool-peek,.tool-peek *)::before,.anim-off :not(.tool-peek,.tool-peek *)::after{animation-play-state:paused!important}
