@@ -19,10 +19,17 @@ W.frame = (function () {
     var w = Q; Q = [];
     for (var j = 0; j < w.length; j++) { try { w[j](t); } catch (e) { setTimeout(function () { throw e; }); } }
   }
-  function ask() { if (!raf) raf = requestAnimationFrame(flush); }
+  var ticker = null;
+  function ask() { if (!ticker && !raf) raf = requestAnimationFrame(flush); }
   return {
     read: function (fn) { R.push(fn); ask(); },
-    write: function (fn) { Q.push(fn); ask(); }
+    write: function (fn) { Q.push(fn); ask(); },
+    /* site-motion이 Lenis를 GSAP ticker에 건 뒤 부른다: 그 뒤로는 매 tick Lenis 다음에 flush해서, Lenis가 스크롤을 쓸 때 레이아웃이 이미 깨끗하다 */
+    drive: function (tk) {
+      if (ticker) return; ticker = tk;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      tk.add(function () { if (R.length || Q.length) flush(performance.now()); });   // rAF와 같은 기준(performance.now)의 시각을 넘긴다
+    }
   };
 })();
 

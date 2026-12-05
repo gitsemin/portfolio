@@ -177,6 +177,7 @@
     lenis = new Lenis({ lerp: .12, smoothWheel: true, syncTouch: false });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+    if (W.frame && W.frame.drive) W.frame.drive(gsap.ticker);   /* 성능: 공용 읽기·쓰기는 Lenis 바로 다음에 */
     gsap.ticker.lagSmoothing(0);
     W.lenis = lenis;
     var jumpT = 0, PILL_CLEAR = 88;
@@ -323,5 +324,6 @@
       aio.observe(s);
       [].forEach.call(s.children, function (c) { [].forEach.call(c.children, function (g) { if (g.offsetHeight > 200) aio.observe(g); }); });
     });
+    var dm = document.getElementById('duoMon'); if (dm) aio.observe(dm);   /* 히어로·Tools를 따라오는 모니터 묶음(섹션 밖에 있다) */
   }
 })();

@@ -58,7 +58,7 @@
       cols.push([x - a - 1, x + z + 1, y - (m.actualBoundingBoxAscent || size * .7) - g, y + (m.actualBoundingBoxDescent || 0) + g, t.color]);
     });
     var d = ox.getImageData(0, 0, off.width, off.height).data, OW = off.width, OH = off.height;
-    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);   // 성능: 캔버스 해상도 상한 2(다른 캔버스와 같게)
     var r = g * .36, paths = {}, ofs = [-g / 3, 0, g / 3];
     // 격자는 요소 왼쪽 위에 맞춘다
     var x0 = padX % g + g / 2 - g, y0 = padY % g + g / 2 - g;
